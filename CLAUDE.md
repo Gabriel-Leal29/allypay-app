@@ -1,0 +1,72 @@
+# AllyPay — App Flutter (frontend do TCC)
+
+App mobile de **divisão de despesas em grupo** (estilo Splitwise), em **pt-BR**, moeda **R$**.
+Frontend do TCC do Gabriel. O backend (Spring Boot) já está **pronto e estável** em
+`C:\Users\gabriel\Desktop\allypay-api\allypay-api` — não alterar a API a partir daqui;
+se faltar algo no backend, avisar o usuário para tratar no projeto da API.
+
+## Convenções de trabalho do usuário
+- **Uma branch e um chat por etapa.** Sempre partir da `main` atualizada; o usuário cria a branch e revisa os arquivos pelo IntelliJ.
+- Responder em **português**. O usuário commita manualmente (não commitar sem pedido).
+- Sempre **compilar/rodar para verificar** antes de dar a etapa por concluída (`flutter analyze`, e quando fizer sentido, rodar o app).
+- Testes automatizados ficam para o fim do projeto (decisão consciente do TCC); análise estática e verificação manual a cada etapa.
+
+## Backend — como rodar e acessar
+- Subir a API: `.\gradlew.bat bootRun` na pasta da API (precisa do MySQL local na 3306, schema `allypay`).
+- Base URL no desenvolvimento:
+  - **Emulador Android: `http://10.0.2.2:8080`** (localhost do host) ← pegadinha clássica
+  - Dispositivo físico: IP da máquina na rede local (ex.: `http://192.168.x.x:8080`)
+  - iOS simulator/desktop: `http://localhost:8080`
+- Swagger/OpenAPI: `http://localhost:8080/swagger-ui.html` e `http://localhost:8080/v3/api-docs` (útil para conferir contrato ou gerar cliente Dart).
+- Usuários de teste (seed): `gabriel@allypay.com` e `bruna@allypay.com`, ambos senha `senha123`.
+- CORS: liberado (`*` em dev). JWT access expira em **1h** (dev); refresh em **30 dias**.
+
+## Contrato da API (resumo fiel)
+
+### Autenticação (`/auth/**` — públicos)
+- `POST /auth/login` `{email, senha}` → `200 {token, refreshToken, usuario:{id,nome,email}}`; credenciais erradas → **401 genérico**.
+- `POST /auth/register` `{name, email, password}` (senha mín. 6) → `201` sem corpo; e-mail em uso → 400.
+- `POST /auth/refresh` `{refreshToken}` → `200` mesmo shape do login. **Rotação**: o refresh usado é revogado e vem um par novo — sempre substituir os dois no storage. Inválido/expirado/revogado → 401.
+- `POST /auth/logout` `{refreshToken}` → `204` (idempotente).
+
+### Regra de ouro dos erros
+- **401** = não autenticado (token ausente/expirado/inválido) → tentar `/auth/refresh`; se falhar, ir para o login.
+- **403** = autenticado mas **sem permissão** (não participa do grupo, não é dono, não pagou a despesa) → mostrar mensagem, não deslogar.
+- Corpo de erro padrão (`ApiErrorResponse`): `{timestamp, status, error, message, path}` — `message` é amigável em pt-BR, pode ir direto pra UI.
+- 400 = validação/regra de negócio; 404 = recurso não existe.
+
+### Endpoints (todos exigem `Authorization: Bearer <token>`, exceto /auth)
+- `GET /me` → `{id, nome, email}`.
+- `GET /dashboard` → `{totalGasto, totalAReceber, totalAPagar, saldoGeral, quantidadeGrupos, ultimasDespesas:[Despesa]}` (5 mais recentes, todos os grupos).
+- `GET /grupos` (paginado) · `POST /grupos` `{nomeGrupo}` → 201 · `GET /grupos/{id}` · `PUT /grupos/{id}` (dono) · `DELETE /grupos/{id}` (dono) → 204.
+- `POST /grupos/{id}/participantes` `{email}` (dono) · `DELETE /grupos/{id}/participantes/{usuarioId}` — dono remove qualquer um; membro só remove **a si mesmo** (= sair do grupo); dono não pode sair (400); bloqueado se o alvo tem despesas/pagamentos no grupo (400).
+- `GET /grupos/{id}/despesas` (paginado, default `data,desc`) · `POST` `{descricao, valor, data?, categoria?}` → 201 (data default hoje; `@PastOrPresent`) · `PUT /{despesaId}` · `DELETE /{despesaId}` — editar/excluir só quem pagou (403).
+- `GET /grupos/{id}/resumo` → `{grupoId, grupoNome, totalDespesas, valorPorPessoa, participantes:[{usuario:{id,nome}, pagou, saldo}]}` (saldo já considera quitações; positivo = a receber, negativo = deve).
+- `GET /grupos/{id}/dividas` → `[{devedor:{id,nome}, credor:{id,nome}, valor}]` (transferências mínimas).
+- `GET /grupos/{id}/pagamentos` (paginado) · `POST` `{recebedorId, valor, data?}` → 201 (pagador = usuário logado) · `DELETE /{pagamentoId}` (só o pagador) — são as "quitações/acertos".
+
+### Shapes importantes
+- **Grupo**: `{id, nomeGrupo, dono:{id,nome}|null, participantes:[{id,nome}]}` — `dono == usuario.id` controla a UI (editar/excluir grupo, gerir participantes). `dono` pode ser null em grupos antigos (tratar como "todos podem").
+- **Despesa**: `{id, descricao, valor, data:"YYYY-MM-DD", categoria|null, grupoId, grupoNome, pagoPor:{id,nome}}`.
+- **Pagamento**: `{id, valor, data, grupoId, grupoNome, pagador:{id,nome}, recebedor:{id,nome}}`.
+- **Paginação** (`GET /grupos`, despesas, pagamentos): `{content:[...], page, size, totalElements, totalPages, first, last}`; params `?page=&size=&sort=campo,asc|desc`.
+- **Categoria** (enum): `ALIMENTACAO 🍽️, TRANSPORTE 🚗, MORADIA 🏠, LAZER 🎉, MERCADO 🛒, CONTAS 🧾, SAUDE 🏥, OUTROS 📦`.
+- Valores monetários: **sempre `BigDecimal` no back** → tratar como `String`/`Decimal` com cuidado no Dart; exibir `R$ 0.000,00`.
+
+## Fluxo de auth no app (planejado com o usuário)
+1. Login → guardar `token` + `refreshToken` no `flutter_secure_storage` **se** o usuário marcar "manter login salvo".
+2. Tela de login com **card de conta salva** (toque para entrar) quando houver sessão no aparelho + opção "Entrar com outra conta" e "Esquecer esta conta".
+3. Interceptor HTTP (Dio): resposta **401** → `POST /auth/refresh` → salvar par novo → repetir a requisição original; refresh falhou → limpar storage → login.
+4. Sair → `POST /auth/logout` + limpar storage (a conta salva do card some só no "Esquecer").
+
+## Referência visual (protótipo aprovado pelo usuário)
+Protótipo navegável: https://claude.ai/code/artifact/78ff8016-a201-4505-a39c-c10790b90b3f
+- Identidade: **âmbar/dourado** como cor da marca (#E0A11C claro / #EBB542 escuro); **verde só para "a receber"**, **vermelho só para "a pagar/deve"** — cores semânticas não competem com a marca. Fundo off-white quente (#EFEDE6), dark mode equivalente.
+- Navegação: **bottom tabs** (Início/Dashboard · Grupos · Perfil). Detalhe do grupo com **abas**: Despesas · Resumo · Dívidas · Acertos. FAB "＋ Despesa". Bottom-sheet para formulários. Categorias com emoji/ícone. Selo "Você é o dono" nos grupos próprios; menu de excluir grupo só para o dono.
+- Datas `dd/MM`, dinheiro `R$ 1.234,56`, empty states amigáveis, toast de confirmação.
+
+## Stack decidida (e o que falta decidir)
+- Flutter 3.41.9 (via **fvm**) / Dart 3.11.5. Projeto: `br.com.allypay.allypay_app`, Android + iOS.
+- Pacotes acordados: `dio`, `flutter_secure_storage`, `provider` (estado — simplicidade p/ TCC), `go_router`, `intl` (pt_BR).
+- **Offline-first é requisito do TCC** mas fica para etapa própria mais adiante (drift/sqflite + fila de sync); antes disso o app funciona online com cache leve.
+- Roadmap sugerido (uma branch/etapa cada): 1) esqueleto + tema + navegação; 2) auth completa (login/registro/refresh/conta salva); 3) dashboard; 4) grupos (lista/criar/detalhe); 5) despesas CRUD; 6) resumo + dívidas + acertos; 7) polimento; 8) offline; 9) testes.
