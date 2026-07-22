@@ -4,4 +4,9 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- A API de desenvolvimento roda em http:// puro (10.0.2.2:8080 no emulador).
+         Desde a API 28 o Android bloqueia tráfego cleartext por padrão, então
+         liberamos aqui — apenas no build de debug. Release segue bloqueado. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

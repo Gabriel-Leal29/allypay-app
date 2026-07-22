@@ -19,6 +19,12 @@ class ApiException implements Exception {
   bool get naoAutenticado => statusCode == 401;
   bool get semPermissao => statusCode == 403;
 
+  /// Nem chegou a haver resposta do servidor (sem internet, timeout, API fora).
+  ///
+  /// Distinção importante: aqui **não sabemos nada** sobre a validade da sessão,
+  /// então nunca se deve apagar os tokens por causa disso.
+  bool get falhaDeRede => statusCode == null;
+
   /// Constrói a partir de um erro do Dio, preferindo a `message` do corpo da API
   /// e caindo em mensagens genéricas amigáveis para falhas de rede.
   factory ApiException.fromDio(DioException erro) {
