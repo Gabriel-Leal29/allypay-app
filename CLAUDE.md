@@ -25,7 +25,7 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 
 ### Autenticação (`/auth/**` — públicos)
 - `POST /auth/login` `{email, senha}` → `200 {token, refreshToken, usuario:{id,nome,email}}`; credenciais erradas → **401 genérico**.
-- `POST /auth/register` `{name, email, password}` (senha mín. 6) → `201` sem corpo; e-mail em uso → 400.
+- `POST /auth/register` `{nome, email, senha}` (senha mín. 6) → `201` **sem corpo** (não devolve token: cadastrar não loga — encadear um `/auth/login` em seguida); e-mail em uso ou dados inválidos → 400.
 - `POST /auth/refresh` `{refreshToken}` → `200` mesmo shape do login. **Rotação**: o refresh usado é revogado e vem um par novo — sempre substituir os dois no storage. Inválido/expirado/revogado → 401.
 - `POST /auth/logout` `{refreshToken}` → `204` (idempotente).
 
