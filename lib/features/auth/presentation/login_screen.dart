@@ -4,13 +4,13 @@ import 'package:provider/provider.dart';
 import '../data/models/saved_account.dart';
 import 'auth_provider.dart';
 
-/// Tela de login.
+/// Tela de login, com três modos:
 ///
-/// Dois modos:
-/// - **express** (há conta salva no aparelho): mostra o card "toque para entrar"
-///   e pede só a senha;
-/// - **completo**: campos de e-mail e senha (primeira vez ou "entrar com outra
-///   conta").
+/// - **sessão salva**: há tokens no aparelho → card "toque para entrar", sem
+///   pedir senha (é a sessão que autentica, não a senha);
+/// - **conta lembrada**: sabemos quem é, mas não há sessão (ex.: depois de sair)
+///   → card + campo de senha;
+/// - **completo**: e-mail e senha (primeiro acesso ou "entrar com outra conta").
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -37,21 +37,32 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  /// Entrada sem senha, usando a sessão guardada.
+  Future<void> _entrarComSessao() async {
+    setState(() => _erro = null);
+
+    final erro = await context.read<AuthProvider>().entrarComSessaoSalva();
+
+    if (!mounted) return;
+    // Sucesso → o redirect do router leva para o app.
+    if (erro != null) setState(() => _erro = erro);
+  }
+
+  /// Entrada com senha (com ou sem e-mail visível).
   Future<void> _entrar({required SavedAccount? conta}) async {
-    final modoExpress = conta != null && !_usarOutraConta;
+    final usaEmailDaConta = conta != null && !_usarOutraConta;
     setState(() => _erro = null);
 
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
 
     final erro = await context.read<AuthProvider>().login(
-      email: modoExpress ? conta.email : _emailCtrl.text.trim(),
+      email: usaEmailDaConta ? conta.email : _emailCtrl.text.trim(),
       senha: _senhaCtrl.text,
       manterLogin: _manterLogin,
     );
 
     if (!mounted) return;
-    // Sucesso → o redirect do router leva para o app; só tratamos o erro aqui.
     if (erro != null) setState(() => _erro = erro);
   }
 
@@ -79,7 +90,13 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final conta = auth.contaSalva;
-    final modoExpress = conta != null && !_usarOutraConta;
+
+    // Sessão guardada → entra só com o toque. Sem sessão, o card vira atalho
+    // para a senha.
+    final modoSessao = conta != null && auth.temSessaoSalva && !_usarOutraConta;
+    final modoContaLembrada =
+        conta != null && !auth.temSessaoSalva && !_usarOutraConta;
+    final mostrarCard = modoSessao || modoContaLembrada;
 
     return Scaffold(
       body: SafeArea(
@@ -96,80 +113,93 @@ class _LoginScreenState extends State<LoginScreen> {
                     const _Marca(),
                     const SizedBox(height: 32),
 
-                    if (modoExpress) ...[
+                    if (mostrarCard) ...[
                       _ContaSalvaCard(
                         conta: conta,
-                        onTap: () => _senhaFocus.requestFocus(),
-                      ),
-                      const SizedBox(height: 16),
-                    ] else ...[
-                      TextFormField(
-                        controller: _emailCtrl,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        autocorrect: false,
-                        decoration: const InputDecoration(
-                          labelText: 'E-mail',
-                          prefixIcon: Icon(Icons.mail_outline),
-                        ),
-                        validator: _validarEmail,
-                        onFieldSubmitted: (_) => _senhaFocus.requestFocus(),
+                        chamada: modoSessao
+                            ? 'Toque para entrar'
+                            : 'Digite sua senha para entrar',
+                        carregando: modoSessao && auth.entrando,
+                        onTap: modoSessao
+                            ? _entrarComSessao
+                            : () => _senhaFocus.requestFocus(),
                       ),
                       const SizedBox(height: 16),
                     ],
 
-                    TextFormField(
-                      controller: _senhaCtrl,
-                      focusNode: _senhaFocus,
-                      obscureText: !_senhaVisivel,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: 'Senha',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          onPressed: () =>
-                              setState(() => _senhaVisivel = !_senhaVisivel),
-                          icon: Icon(
-                            _senhaVisivel
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
+                    // No modo sessão o card é o próprio botão: nada de senha.
+                    if (!modoSessao) ...[
+                      if (!modoContaLembrada) ...[
+                        TextFormField(
+                          controller: _emailCtrl,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autocorrect: false,
+                          decoration: const InputDecoration(
+                            labelText: 'E-mail',
+                            prefixIcon: Icon(Icons.mail_outline),
                           ),
-                          tooltip: _senhaVisivel ? 'Ocultar senha' : 'Mostrar senha',
+                          validator: _validarEmail,
+                          onFieldSubmitted: (_) => _senhaFocus.requestFocus(),
                         ),
+                        const SizedBox(height: 16),
+                      ],
+                      TextFormField(
+                        controller: _senhaCtrl,
+                        focusNode: _senhaFocus,
+                        obscureText: !_senhaVisivel,
+                        textInputAction: TextInputAction.done,
+                        decoration: InputDecoration(
+                          labelText: 'Senha',
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            onPressed: () =>
+                                setState(() => _senhaVisivel = !_senhaVisivel),
+                            icon: Icon(
+                              _senhaVisivel
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                            ),
+                            tooltip:
+                                _senhaVisivel ? 'Ocultar senha' : 'Mostrar senha',
+                          ),
+                        ),
+                        validator: _validarSenha,
+                        onFieldSubmitted: (_) => _entrar(conta: conta),
                       ),
-                      validator: _validarSenha,
-                      onFieldSubmitted: (_) => _entrar(conta: conta),
-                    ),
-                    const SizedBox(height: 8),
-
-                    CheckboxListTile(
-                      value: _manterLogin,
-                      onChanged: (v) =>
-                          setState(() => _manterLogin = v ?? false),
-                      title: const Text('Manter login salvo'),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                    ),
+                      const SizedBox(height: 8),
+                      CheckboxListTile(
+                        value: _manterLogin,
+                        onChanged: (v) =>
+                            setState(() => _manterLogin = v ?? false),
+                        title: const Text('Manter login salvo'),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                      ),
+                    ],
 
                     if (_erro != null) ...[
                       const SizedBox(height: 8),
                       _MensagemErro(_erro!),
                     ],
 
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: auth.entrando ? null : () => _entrar(conta: conta),
-                      child: auth.entrando
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Entrar'),
-                    ),
+                    if (!modoSessao) ...[
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed:
+                            auth.entrando ? null : () => _entrar(conta: conta),
+                        child: auth.entrando
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Entrar'),
+                      ),
+                    ],
 
-                    if (modoExpress) ...[
+                    if (mostrarCard) ...[
                       const SizedBox(height: 8),
                       TextButton(
                         onPressed: auth.entrando ? null : _entrarComOutraConta,
@@ -240,19 +270,27 @@ class _Marca extends StatelessWidget {
   }
 }
 
-/// Card "toque para entrar" com a conta lembrada no aparelho.
+/// Card da conta lembrada no aparelho. Com sessão salva ele é o próprio botão
+/// de entrar; sem sessão, é um atalho para o campo de senha.
 class _ContaSalvaCard extends StatelessWidget {
-  const _ContaSalvaCard({required this.conta, required this.onTap});
+  const _ContaSalvaCard({
+    required this.conta,
+    required this.chamada,
+    required this.onTap,
+    this.carregando = false,
+  });
 
   final SavedAccount conta;
+  final String chamada;
   final VoidCallback onTap;
+  final bool carregando;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
       child: InkWell(
-        onTap: onTap,
+        onTap: carregando ? null : onTap,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -289,10 +327,29 @@ class _ContaSalvaCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      chamada,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
+              const SizedBox(width: 8),
+              if (carregando)
+                const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                Icon(
+                  Icons.chevron_right,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
             ],
           ),
         ),

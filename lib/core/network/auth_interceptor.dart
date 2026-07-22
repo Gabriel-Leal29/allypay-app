@@ -3,12 +3,27 @@ import 'package:dio/dio.dart';
 import '../config/api_config.dart';
 import '../storage/auth_storage.dart';
 
+/// Como terminou uma tentativa de refresh.
+///
+/// A distinção entre [sessaoInvalida] e [falhaDeRede] é o que impede o app de
+/// destruir uma sessão perfeitamente válida por causa de uma queda de sinal.
+enum ResultadoRefresh {
+  /// Par novo salvo, pode repetir a requisição.
+  sucesso,
+
+  /// O servidor recusou o refresh token (401/403): a sessão morreu de verdade.
+  sessaoInvalida,
+
+  /// Não deu para saber (sem internet, timeout, API fora, erro 5xx).
+  falhaDeRede,
+}
+
 /// Interceptor de autenticação:
 /// 1. anexa `Authorization: Bearer <token>` nas requisições protegidas;
 /// 2. em resposta **401**, faz `POST /auth/refresh`, salva o par novo (rotação)
 ///    e **repete** a requisição original de forma transparente;
-/// 3. se o refresh falhar, limpa o storage e avisa via [onSessionExpired] para
-///    o app voltar ao login.
+/// 3. se o servidor recusar o refresh, limpa o storage e avisa via
+///    [onSessionExpired] para o app voltar ao login.
 ///
 /// Detalhes que evitam laços e corridas:
 /// - rotas `/auth/**` são ignoradas (login/refresh/logout são públicos) — assim
@@ -31,11 +46,11 @@ class AuthInterceptor extends Interceptor {
   final AuthStorage storage;
   final Dio _refreshDio;
 
-  /// Chamado quando o refresh falha (sessão realmente expirada/revogada).
+  /// Chamado só quando o servidor **recusa** o refresh — nunca por falha de rede.
   void Function()? onSessionExpired;
 
   /// Refresh em andamento — garante uma única chamada concorrente.
-  Future<bool>? _refreshEmAndamento;
+  Future<ResultadoRefresh>? _refreshEmAndamento;
 
   static const _extraJaTentado = 'auth_retry';
 
@@ -66,9 +81,16 @@ class AuthInterceptor extends Interceptor {
       return handler.next(err);
     }
 
-    final renovou = await _garantirRefresh();
-    if (!renovou) {
+    final resultado = await _garantirRefresh();
+
+    // Servidor recusou: a sessão acabou mesmo, derruba pro login.
+    if (resultado == ResultadoRefresh.sessaoInvalida) {
       onSessionExpired?.call();
+      return handler.next(err);
+    }
+
+    // Sem rede ou servidor fora: preserva a sessão e deixa a tela mostrar o erro.
+    if (resultado == ResultadoRefresh.falhaDeRede) {
       return handler.next(err);
     }
 
@@ -83,16 +105,16 @@ class AuthInterceptor extends Interceptor {
     }
   }
 
-  /// Dispara (ou aguarda) o refresh corrente. `true` = par novo salvo.
-  Future<bool> _garantirRefresh() {
+  /// Dispara (ou aguarda) o refresh corrente.
+  Future<ResultadoRefresh> _garantirRefresh() {
     return _refreshEmAndamento ??= _refresh().whenComplete(() {
       _refreshEmAndamento = null;
     });
   }
 
-  Future<bool> _refresh() async {
+  Future<ResultadoRefresh> _refresh() async {
     final refreshToken = storage.refreshToken;
-    if (refreshToken == null) return false;
+    if (refreshToken == null) return ResultadoRefresh.sessaoInvalida;
 
     try {
       final resposta = await _refreshDio.post<Map<String, dynamic>>(
@@ -104,10 +126,17 @@ class AuthInterceptor extends Interceptor {
         access: data['token'] as String,
         refresh: data['refreshToken'] as String,
       );
-      return true;
-    } on DioException {
-      await storage.limparTokens();
-      return false;
+      return ResultadoRefresh.sucesso;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+
+      // Só o servidor dizendo "não" mata a sessão. Sem resposta (rede) ou 5xx,
+      // os tokens ficam — podem estar perfeitamente válidos.
+      if (status == 401 || status == 403) {
+        await storage.limparTokens();
+        return ResultadoRefresh.sessaoInvalida;
+      }
+      return ResultadoRefresh.falhaDeRede;
     }
   }
 }

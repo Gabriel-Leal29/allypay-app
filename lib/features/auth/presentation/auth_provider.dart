@@ -7,7 +7,7 @@ import '../data/models/saved_account.dart';
 import '../data/models/usuario.dart';
 
 /// Estado de autenticação do app.
-/// - `unknown`: ainda decidindo no start (mostra o splash);
+/// - `unknown`: ainda lendo o storage no start (mostra o splash);
 /// - `authenticated` / `unauthenticated`: definem o redirect do router.
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
@@ -15,6 +15,11 @@ enum AuthStatus { unknown, authenticated, unauthenticated }
 ///
 /// Guarda o usuário logado e a conta salva, e orquestra login/logout/refresh
 /// entre o [AuthRepository] e o [AuthStorage].
+///
+/// Princípio que atravessa a classe: **só o servidor pode encerrar uma sessão**.
+/// Falha de rede nunca apaga tokens — senão uma queda de sinal obrigaria o
+/// usuário a digitar a senha de novo, justamente quando ele não tem internet
+/// para fazer login.
 class AuthProvider extends ChangeNotifier {
   AuthProvider({required AuthRepository repository, required AuthStorage storage})
     : _repository = repository,
@@ -27,26 +32,48 @@ class AuthProvider extends ChangeNotifier {
   Usuario? _usuario;
   SavedAccount? _contaSalva;
   bool _entrando = false;
+  bool _temSessaoSalva = false;
+  bool _emModoOffline = false;
 
   AuthStatus get status => _status;
   Usuario? get usuario => _usuario;
   SavedAccount? get contaSalva => _contaSalva;
 
-  /// Login em andamento (para o botão da tela mostrar progresso).
+  /// Login/entrada em andamento (para mostrar progresso na tela).
   bool get entrando => _entrando;
 
-  /// No start do app: religa a sessão persistida, se houver.
-  ///
-  /// Se existir refresh token salvo, tenta renová-lo (o antigo pode ter
-  /// expirado); sucesso entra direto, falha cai no login mantendo a conta salva.
+  /// Há tokens guardados no aparelho — o card pode oferecer "toque para entrar"
+  /// sem pedir senha.
+  bool get temSessaoSalva => _temSessaoSalva;
+
+  /// Entramos sem conseguir falar com a API: a sessão salva foi aceita, mas os
+  /// dados podem estar desatualizados. Gancho para o cache local da etapa 8.
+  bool get emModoOffline => _emModoOffline;
+
+  /// No start do app: apenas lê o que está guardado. **Não** chama a rede — quem
+  /// dispara o refresh é o toque no card, para o usuário ver o que está
+  /// acontecendo (e para o app abrir instantaneamente).
   Future<void> bootstrap() async {
     _contaSalva = await _storage.lerConta();
+    _temSessaoSalva = await _storage.restaurarSessaoPersistida() != null;
+    _definirStatus(AuthStatus.unauthenticated);
+  }
 
-    final refreshToken = await _storage.restaurarSessaoPersistida();
+  /// Entra usando a sessão guardada, sem senha ("toque para entrar").
+  ///
+  /// Três desfechos: renova e entra; entra em modo offline (sem rede); ou
+  /// descobre que a sessão foi revogada e pede a senha de volta.
+  /// Retorna `null` em sucesso ou a mensagem de erro para a UI.
+  Future<String?> entrarComSessaoSalva() async {
+    final refreshToken = _storage.refreshToken;
     if (refreshToken == null) {
-      _definirStatus(AuthStatus.unauthenticated);
-      return;
+      _temSessaoSalva = false;
+      notifyListeners();
+      return 'Sua sessão não está mais salva. Entre com sua senha.';
     }
+
+    _entrando = true;
+    notifyListeners();
 
     try {
       final sessao = await _repository.refresh(refreshToken);
@@ -57,14 +84,41 @@ class AuthProvider extends ChangeNotifier {
       await _storage.salvarConta(sessao.usuario);
       _usuario = sessao.usuario;
       _contaSalva = SavedAccount.fromUsuario(sessao.usuario);
+      _emModoOffline = false;
+      _entrando = false;
       _definirStatus(AuthStatus.authenticated);
+      return null;
+    } on ApiException catch (e) {
+      _entrando = false;
+
+      // O servidor recusou: a sessão acabou mesmo, precisa da senha.
+      if (e.naoAutenticado || e.semPermissao) {
+        await _storage.limparTokens();
+        _temSessaoSalva = false;
+        notifyListeners();
+        return 'Sua sessão expirou. Entre com sua senha novamente.';
+      }
+
+      // Sem rede (ou API fora): confiamos na sessão salva e entramos offline.
+      final usuarioSalvo = _usuarioDaContaSalva();
+      if (usuarioSalvo != null) {
+        _usuario = usuarioSalvo;
+        _emModoOffline = true;
+        _definirStatus(AuthStatus.authenticated);
+        return null;
+      }
+
+      notifyListeners();
+      return e.message;
     } catch (_) {
-      await _storage.limparTokens();
-      _definirStatus(AuthStatus.unauthenticated);
+      _entrando = false;
+      notifyListeners();
+      return 'Não foi possível entrar. Tente novamente.';
     }
   }
 
-  /// Faz login. Retorna `null` em sucesso ou a mensagem de erro para a UI.
+  /// Faz login com e-mail e senha. Retorna `null` em sucesso ou a mensagem de
+  /// erro para a UI.
   Future<String?> login({
     required String email,
     required String senha,
@@ -83,6 +137,8 @@ class AuthProvider extends ChangeNotifier {
       await _storage.salvarConta(sessao.usuario);
       _usuario = sessao.usuario;
       _contaSalva = SavedAccount.fromUsuario(sessao.usuario);
+      _temSessaoSalva = manterLogin;
+      _emModoOffline = false;
       _entrando = false;
       _definirStatus(AuthStatus.authenticated);
       return null;
@@ -109,6 +165,8 @@ class AuthProvider extends ChangeNotifier {
     }
     await _storage.limparTokens();
     _usuario = null;
+    _temSessaoSalva = false;
+    _emModoOffline = false;
     _definirStatus(AuthStatus.unauthenticated);
   }
 
@@ -117,15 +175,27 @@ class AuthProvider extends ChangeNotifier {
     await _storage.esquecerConta();
     _usuario = null;
     _contaSalva = null;
+    _temSessaoSalva = false;
+    _emModoOffline = false;
     _definirStatus(AuthStatus.unauthenticated);
   }
 
-  /// Chamado pelo interceptor quando o refresh falha no meio de uma sessão:
-  /// o storage já foi limpo, aqui só refletimos no estado para cair no login.
+  /// Chamado pelo interceptor quando o **servidor** recusa o refresh: o storage
+  /// já foi limpo, aqui só refletimos no estado para cair no login.
   void handleSessionExpired() {
     if (_status == AuthStatus.unauthenticated) return;
     _usuario = null;
+    _temSessaoSalva = false;
+    _emModoOffline = false;
     _definirStatus(AuthStatus.unauthenticated);
+  }
+
+  /// Monta o usuário a partir da conta salva, para entrar sem falar com a API.
+  Usuario? _usuarioDaContaSalva() {
+    final conta = _contaSalva;
+    final id = conta?.id;
+    if (conta == null || id == null) return null;
+    return Usuario(id: id, nome: conta.nome, email: conta.email);
   }
 
   void _definirStatus(AuthStatus status) {
