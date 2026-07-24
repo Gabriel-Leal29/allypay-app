@@ -9,6 +9,7 @@ class AppTextField extends StatelessWidget {
     this.controller,
     this.icone,
     this.dica,
+    this.ajuda,
     this.sufixo,
     this.validator,
     this.keyboardType,
@@ -28,6 +29,7 @@ class AppTextField extends StatelessWidget {
     this.controller,
     this.rotulo = 'E-mail',
     this.dica,
+    this.ajuda,
     this.validator = Validators.email,
     this.focusNode,
     this.proximoFoco,
@@ -47,6 +49,9 @@ class AppTextField extends StatelessWidget {
   final IconData? icone;
 
   final String? dica;
+
+  /// Texto fixo abaixo do campo, para a regra ser conhecida antes do erro.
+  final String? ajuda;
 
   final Widget? sufixo;
 
@@ -93,6 +98,7 @@ class AppTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: rotulo,
         hintText: dica,
+        helperText: ajuda,
         prefixIcon: icone == null ? null : Icon(icone),
         suffixIcon: sufixo,
       ),

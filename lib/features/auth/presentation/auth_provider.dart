@@ -153,6 +153,41 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Cria a conta e já entra. Retorna `null` em sucesso ou a mensagem de erro.
+  ///
+  /// O `/auth/register` responde 201 sem token, então o login vem encadeado —
+  /// e é ele quem grava tokens, conta salva e status.
+  Future<String?> cadastrar({
+    required String nome,
+    required String email,
+    required String senha,
+  }) async {
+    _entrando = true;
+    notifyListeners();
+
+    try {
+      await _repository.register(nome: nome, email: email, senha: senha);
+    } on ApiException catch (e) {
+      _entrando = false;
+      notifyListeners();
+      return e.message;
+    } catch (_) {
+      _entrando = false;
+      notifyListeners();
+      return 'Não foi possível criar sua conta. Tente novamente.';
+    }
+
+    final erro = await login(email: email, senha: senha, manterLogin: true);
+
+    // A conta existe; só o login seguinte falhou (a rede caiu no meio, por ex.).
+    // Repetir o cadastro daria "e-mail já em uso", então mandamos para o login.
+    if (erro != null) {
+      return 'Conta criada, mas não foi possível entrar agora. '
+          'Use "Já tenho conta" para acessar.';
+    }
+    return null;
+  }
+
   /// Sair: avisa a API e limpa os tokens. A conta salva permanece (para o card).
   Future<void> logout() async {
     final refreshToken = _storage.refreshToken;

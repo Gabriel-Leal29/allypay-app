@@ -6,8 +6,7 @@ import 'models/usuario.dart';
 
 /// Acesso aos endpoints de autenticação (`/auth/**`) e ao `/me`.
 ///
-/// Traduz falhas do Dio em [ApiException] para a camada de estado/UI não
-/// precisar conhecer o Dio.
+/// Traduz falhas do Dio em [ApiException] para a camada de estado/UI
 class AuthRepository {
   const AuthRepository(this._dio);
 
@@ -29,6 +28,23 @@ class AuthRepository {
           message: 'E-mail ou senha incorretos.',
         );
       }
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// `POST /auth/register {nome, email, senha}` → 201 sem corpo.
+  /// 400 = e-mail em uso ou dados inválidos (a `message` da API já é amigável).
+  Future<void> register({
+    required String nome,
+    required String email,
+    required String senha,
+  }) async {
+    try {
+      await _dio.post<void>(
+        '/auth/register',
+        data: {'nome': nome, 'email': email, 'senha': senha},
+      );
+    } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }
   }

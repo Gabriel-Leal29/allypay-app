@@ -3,17 +3,12 @@ import 'package:flutter/material.dart';
 import '../../core/utils/validators.dart';
 import 'app_text_field.dart';
 
-/// Campo de senha: [AppTextField] com o botão de mostrar/ocultar embutido.
-///
-/// É `StatefulWidget` por um motivo só: a visibilidade do texto é assunto do
-/// campo, não da tela. Deixá-la aqui evita que login, cadastro e uma futura
-/// troca de senha repitam o mesmo `bool` no `State` — e o formulário volta a
-/// falar só de e-mail e senha.
 class AppPasswordField extends StatefulWidget {
   const AppPasswordField({
     super.key,
     this.controller,
     this.rotulo = 'Senha',
+    this.ajuda,
     this.validator = Validators.senha,
     this.focusNode,
     this.proximoFoco,
@@ -27,6 +22,7 @@ class AppPasswordField extends StatefulWidget {
     super.key,
     this.controller,
     this.rotulo = 'Senha',
+    this.ajuda = 'Mínimo de 6 caracteres.',
     this.focusNode,
     this.proximoFoco,
     this.aoEnviar,
@@ -34,6 +30,7 @@ class AppPasswordField extends StatefulWidget {
   }) : validator = Validators.senhaNova;
 
   final String rotulo;
+  final String? ajuda;
   final TextEditingController? controller;
   final FormFieldValidator<String>? validator;
   final FocusNode? focusNode;
@@ -53,6 +50,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     return AppTextField(
       rotulo: widget.rotulo,
       controller: widget.controller,
+      ajuda: widget.ajuda,
       icone: Icons.lock_outline,
       obscureText: !_visivel,
       autocorrect: false,
