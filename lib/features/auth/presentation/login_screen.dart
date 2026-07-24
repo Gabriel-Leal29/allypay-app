@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app/router.dart';
+import '../../../widgets/error_message.dart';
 import '../../../widgets/forms/app_password_field.dart';
 import '../../../widgets/forms/app_text_field.dart';
 import '../data/models/saved_account.dart';
@@ -149,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     if (_erro != null) ...[
                       const SizedBox(height: 8),
-                      _MensagemErro(_erro!),
+                      ErrorMessage(_erro!),
                     ],
 
                     if (!modoSessao) ...[
@@ -164,6 +167,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : const Text('Entrar'),
+                      ),
+                      TextButton(
+                        onPressed: auth.entrando
+                            ? null
+                            : () => context.pushNamed(AppRoutes.registro),
+                        child: const Text('Criar conta'),
                       ),
                     ],
 
@@ -308,37 +317,6 @@ class _ContaSalvaCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Caixa de erro amigável abaixo do formulário.
-class _MensagemErro extends StatelessWidget {
-  const _MensagemErro(this.mensagem);
-
-  final String mensagem;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.error_outline, size: 20, color: scheme.onErrorContainer),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              mensagem,
-              style: TextStyle(color: scheme.onErrorContainer),
-            ),
-          ),
-        ],
       ),
     );
   }

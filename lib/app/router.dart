@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/presentation/auth_provider.dart';
 import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/grupos/presentation/grupos_screen.dart';
@@ -13,6 +14,8 @@ abstract final class AppRoutes {
   static const splashPath = '/splash';
   static const login = 'login';
   static const loginPath = '/login';
+  static const registro = 'registro';
+  static const registroPath = '/registro';
 
   static const inicio = 'inicio';
   static const grupos = 'grupos';
@@ -31,17 +34,18 @@ GoRouter createRouter(AuthProvider auth) {
       final local = state.matchedLocation;
       final noSplash = local == AppRoutes.splashPath;
       final noLogin = local == AppRoutes.loginPath;
+      final noRegistro = local == AppRoutes.registroPath;
 
       switch (status) {
         // Ainda decidindo no start: fica no splash.
         case AuthStatus.unknown:
           return noSplash ? null : AppRoutes.splashPath;
-        // Sem sessão: manda pro login (e segura lá).
+        // Sem sessão: só login e registro são destinos válidos.
         case AuthStatus.unauthenticated:
-          return noLogin ? null : AppRoutes.loginPath;
-        // Logado: tira de splash/login e leva pro app.
+          return (noLogin || noRegistro) ? null : AppRoutes.loginPath;
+        // Logado: tira das telas de entrada e leva pro app.
         case AuthStatus.authenticated:
-          return (noSplash || noLogin) ? '/' : null;
+          return (noSplash || noLogin || noRegistro) ? '/' : null;
       }
     },
     routes: [
@@ -54,6 +58,11 @@ GoRouter createRouter(AuthProvider auth) {
         path: AppRoutes.loginPath,
         name: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.registroPath,
+        name: AppRoutes.registro,
+        builder: (context, state) => const RegisterScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
