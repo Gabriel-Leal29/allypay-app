@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+
+import '../../core/utils/validators.dart';
+
+class AppTextField extends StatelessWidget {
+  const AppTextField({
+    super.key,
+    required this.rotulo,
+    this.controller,
+    this.icone,
+    this.dica,
+    this.sufixo,
+    this.validator,
+    this.keyboardType,
+    this.textCapitalization = TextCapitalization.sentences,
+    this.autocorrect = true,
+    this.obscureText = false,
+    this.focusNode,
+    this.proximoFoco,
+    this.aoEnviar,
+    this.enabled = true,
+    this.maxLength,
+    this.autovalidateMode = AutovalidateMode.onUnfocus,
+  });
+
+  const AppTextField.email({
+    super.key,
+    this.controller,
+    this.rotulo = 'E-mail',
+    this.dica,
+    this.validator = Validators.email,
+    this.focusNode,
+    this.proximoFoco,
+    this.aoEnviar,
+    this.enabled = true,
+    this.autovalidateMode = AutovalidateMode.onUnfocus,
+  }) : icone = Icons.mail_outline,
+       sufixo = null,
+       keyboardType = TextInputType.emailAddress,
+       textCapitalization = TextCapitalization.none,
+       autocorrect = false,
+       obscureText = false,
+       maxLength = null;
+
+  final String rotulo;
+
+  final IconData? icone;
+
+  final String? dica;
+
+  final Widget? sufixo;
+
+  final FocusNode? proximoFoco;
+
+  final VoidCallback? aoEnviar;
+
+  final TextEditingController? controller;
+  final FormFieldValidator<String>? validator;
+  final TextInputType? keyboardType;
+  final TextCapitalization textCapitalization;
+  final bool autocorrect;
+  final bool obscureText;
+  final FocusNode? focusNode;
+  final bool enabled;
+  final int? maxLength;
+  final AutovalidateMode autovalidateMode;
+
+  bool get _ultimoDoFormulario => proximoFoco == null;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      focusNode: focusNode,
+      enabled: enabled,
+      validator: validator,
+      autovalidateMode: autovalidateMode,
+      keyboardType: keyboardType,
+      textCapitalization: textCapitalization,
+      autocorrect: autocorrect,
+      obscureText: obscureText,
+      maxLength: maxLength,
+      textInputAction: _ultimoDoFormulario
+          ? TextInputAction.done
+          : TextInputAction.next,
+      onFieldSubmitted: (_) {
+        if (_ultimoDoFormulario) {
+          aoEnviar?.call();
+        } else {
+          proximoFoco!.requestFocus();
+        }
+      },
+      decoration: InputDecoration(
+        labelText: rotulo,
+        hintText: dica,
+        prefixIcon: icone == null ? null : Icon(icone),
+        suffixIcon: sufixo,
+      ),
+    );
+  }
+}
