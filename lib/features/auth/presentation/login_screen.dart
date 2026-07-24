@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../widgets/forms/app_password_field.dart';
+import '../../../widgets/forms/app_text_field.dart';
 import '../data/models/saved_account.dart';
 import 'auth_provider.dart';
 
-/// Tela de login, com três modos:
-///
-/// - **sessão salva**: há tokens no aparelho → card "toque para entrar", sem
-///   pedir senha (é a sessão que autentica, não a senha);
-/// - **conta lembrada**: sabemos quem é, mas não há sessão (ex.: depois de sair)
-///   → card + campo de senha;
-/// - **completo**: e-mail e senha (primeiro acesso ou "entrar com outra conta").
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -25,7 +20,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _senhaFocus = FocusNode();
 
   bool _manterLogin = true;
-  bool _senhaVisivel = false;
   bool _usarOutraConta = false;
   String? _erro;
 
@@ -130,42 +124,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     // No modo sessão o card é o próprio botão: nada de senha.
                     if (!modoSessao) ...[
                       if (!modoContaLembrada) ...[
-                        TextFormField(
+                        AppTextField.email(
                           controller: _emailCtrl,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          autocorrect: false,
-                          decoration: const InputDecoration(
-                            labelText: 'E-mail',
-                            prefixIcon: Icon(Icons.mail_outline),
-                          ),
-                          validator: _validarEmail,
-                          onFieldSubmitted: (_) => _senhaFocus.requestFocus(),
+                          proximoFoco: _senhaFocus,
                         ),
                         const SizedBox(height: 16),
                       ],
-                      TextFormField(
+                      AppPasswordField(
                         controller: _senhaCtrl,
                         focusNode: _senhaFocus,
-                        obscureText: !_senhaVisivel,
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          labelText: 'Senha',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            onPressed: () =>
-                                setState(() => _senhaVisivel = !_senhaVisivel),
-                            icon: Icon(
-                              _senhaVisivel
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                            ),
-                            tooltip:
-                                _senhaVisivel ? 'Ocultar senha' : 'Mostrar senha',
-                          ),
-                        ),
-                        validator: _validarSenha,
-                        onFieldSubmitted: (_) => _entrar(conta: conta),
+                        aoEnviar: () => _entrar(conta: conta),
                       ),
                       const SizedBox(height: 8),
                       CheckboxListTile(
@@ -220,19 +188,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  String? _validarEmail(String? valor) {
-    final email = valor?.trim() ?? '';
-    if (email.isEmpty) return 'Informe seu e-mail.';
-    if (!email.contains('@') || !email.contains('.')) {
-      return 'E-mail inválido.';
-    }
-    return null;
-  }
-
-  String? _validarSenha(String? valor) {
-    if (valor == null || valor.isEmpty) return 'Informe sua senha.';
-    return null;
-  }
 }
 
 /// Cabeçalho com a identidade da marca (âmbar).
