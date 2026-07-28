@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../core/network/api_exception.dart';
-import '../../../core/storage/auth_storage.dart';
-import '../data/auth_repository.dart';
-import '../data/models/saved_account.dart';
-import '../data/models/usuario.dart';
+import '../core/network/api_exception.dart';
+import '../core/storage/auth_storage.dart';
+import '../model/auth/saved_account.dart';
+import '../model/auth/usuario.dart';
+import '../service/auth_service.dart';
 
 /// Estado de autenticação do app.
 /// - `unknown`: ainda lendo o storage no start (mostra o splash);
@@ -21,11 +21,11 @@ enum AuthStatus { unknown, authenticated, unauthenticated }
 /// usuário a digitar a senha de novo, justamente quando ele não tem internet
 /// para fazer login.
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({required AuthRepository repository, required AuthStorage storage})
-    : _repository = repository,
+  AuthProvider({required AuthService service, required AuthStorage storage})
+    : _service = service,
       _storage = storage;
 
-  final AuthRepository _repository;
+  final AuthService _service;
   final AuthStorage _storage;
 
   AuthStatus _status = AuthStatus.unknown;
@@ -62,21 +62,23 @@ class AuthProvider extends ChangeNotifier {
   /// Entra usando a sessão guardada, sem senha ("toque para entrar").
   ///
   /// Três desfechos: renova e entra; entra em modo offline (sem rede); ou
-  /// descobre que a sessão foi revogada e pede a senha de volta.
-  /// Retorna `null` em sucesso ou a mensagem de erro para a UI.
-  Future<String?> entrarComSessaoSalva() async {
+  /// lança [ApiException] porque a sessão foi revogada e a senha é necessária.
+  Future<void> entrarComSessaoSalva() async {
     final refreshToken = _storage.refreshToken;
     if (refreshToken == null) {
       _temSessaoSalva = false;
       notifyListeners();
-      return 'Sua sessão não está mais salva. Entre com sua senha.';
+      throw const ApiException(
+        tipo: TipoFalha.naoAutenticado,
+        message: 'Sua sessão não está mais salva. Entre com sua senha.',
+      );
     }
 
     _entrando = true;
     notifyListeners();
 
     try {
-      final sessao = await _repository.refresh(refreshToken);
+      final sessao = await _service.refresh(refreshToken);
       await _storage.atualizarTokens(
         access: sessao.token,
         refresh: sessao.refreshToken,
@@ -85,41 +87,34 @@ class AuthProvider extends ChangeNotifier {
       _usuario = sessao.usuario;
       _contaSalva = SavedAccount.fromUsuario(sessao.usuario);
       _emModoOffline = false;
-      _entrando = false;
       _definirStatus(AuthStatus.authenticated);
-      return null;
     } on ApiException catch (e) {
-      _entrando = false;
-
       // O servidor recusou: a sessão acabou mesmo, precisa da senha.
       if (e.naoAutenticado || e.semPermissao) {
         await _storage.limparTokens();
         _temSessaoSalva = false;
-        notifyListeners();
-        return 'Sua sessão expirou. Entre com sua senha novamente.';
+        throw const ApiException(
+          tipo: TipoFalha.naoAutenticado,
+          message: 'Sua sessão expirou. Entre com sua senha novamente.',
+        );
       }
 
-      // Sem rede (ou API fora): confiamos na sessão salva e entramos offline.
+      // Não deu para confirmar (sem rede, API fora, 5xx): confiamos na sessão
+      // salva e entramos offline. Sem conta salva não há o que mostrar — sobe.
       final usuarioSalvo = _usuarioDaContaSalva();
-      if (usuarioSalvo != null) {
-        _usuario = usuarioSalvo;
-        _emModoOffline = true;
-        _definirStatus(AuthStatus.authenticated);
-        return null;
-      }
+      if (usuarioSalvo == null) rethrow;
 
-      notifyListeners();
-      return e.message;
-    } catch (_) {
+      _usuario = usuarioSalvo;
+      _emModoOffline = true;
+      _definirStatus(AuthStatus.authenticated);
+    } finally {
       _entrando = false;
       notifyListeners();
-      return 'Não foi possível entrar. Tente novamente.';
     }
   }
 
-  /// Faz login com e-mail e senha. Retorna `null` em sucesso ou a mensagem de
-  /// erro para a UI.
-  Future<String?> login({
+  /// Faz login com e-mail e senha. Lança [ApiException] se não der certo.
+  Future<void> login({
     required String email,
     required String senha,
     required bool manterLogin,
@@ -128,7 +123,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final sessao = await _repository.login(email, senha);
+      final sessao = await _service.login(email, senha);
       await _storage.definirTokens(
         access: sessao.token,
         refresh: sessao.refreshToken,
@@ -139,25 +134,19 @@ class AuthProvider extends ChangeNotifier {
       _contaSalva = SavedAccount.fromUsuario(sessao.usuario);
       _temSessaoSalva = manterLogin;
       _emModoOffline = false;
-      _entrando = false;
       _definirStatus(AuthStatus.authenticated);
-      return null;
-    } on ApiException catch (e) {
+    } finally {
+      // Roda no sucesso e no erro: a exceção sobe, mas o botão sempre volta.
       _entrando = false;
       notifyListeners();
-      return e.message;
-    } catch (_) {
-      _entrando = false;
-      notifyListeners();
-      return 'Não foi possível entrar. Tente novamente.';
     }
   }
 
-  /// Cria a conta e já entra. Retorna `null` em sucesso ou a mensagem de erro.
+  /// Cria a conta e já entra. Lança [ApiException] se não der certo.
   ///
   /// O `/auth/register` responde 201 sem token, então o login vem encadeado —
   /// e é ele quem grava tokens, conta salva e status.
-  Future<String?> cadastrar({
+  Future<void> cadastrar({
     required String nome,
     required String email,
     required String senha,
@@ -166,26 +155,27 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _repository.register(nome: nome, email: email, senha: senha);
+      await _service.register(nome: nome, email: email, senha: senha);
+    } finally {
+      _entrando = false;
+      notifyListeners();
+    }
+
+    try {
+      await login(email: email, senha: senha, manterLogin: true);
     } on ApiException catch (e) {
-      _entrando = false;
-      notifyListeners();
-      return e.message;
-    } catch (_) {
-      _entrando = false;
-      notifyListeners();
-      return 'Não foi possível criar sua conta. Tente novamente.';
+      // A conta existe; só o login seguinte falhou (a rede caiu no meio, por
+      // ex.). Repetir o cadastro daria "e-mail já em uso", então trocamos a
+      // mensagem para mandar o usuário ao login — o tipo da falha continua o
+      // mesmo, para a tela decidir como mostrar.
+      throw ApiException(
+        tipo: e.tipo,
+        message: 'Conta criada, mas não foi possível entrar agora. '
+            'Use "Já tenho conta" para acessar.',
+        statusCode: e.statusCode,
+        causa: e,
+      );
     }
-
-    final erro = await login(email: email, senha: senha, manterLogin: true);
-
-    // A conta existe; só o login seguinte falhou (a rede caiu no meio, por ex.).
-    // Repetir o cadastro daria "e-mail já em uso", então mandamos para o login.
-    if (erro != null) {
-      return 'Conta criada, mas não foi possível entrar agora. '
-          'Use "Já tenho conta" para acessar.';
-    }
-    return null;
   }
 
   /// Sair: avisa a API e limpa os tokens. A conta salva permanece (para o card).
@@ -193,7 +183,7 @@ class AuthProvider extends ChangeNotifier {
     final refreshToken = _storage.refreshToken;
     if (refreshToken != null) {
       try {
-        await _repository.logout(refreshToken);
+        await _service.logout(refreshToken);
       } catch (_) {
         // Logout é idempotente; se a rede falhar, seguimos limpando local.
       }

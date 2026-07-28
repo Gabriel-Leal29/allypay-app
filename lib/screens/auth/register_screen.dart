@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/router.dart';
-import '../../../core/utils/validators.dart';
-import '../../../widgets/error_message.dart';
-import '../../../widgets/forms/app_password_field.dart';
-import '../../../widgets/forms/app_text_field.dart';
-import 'auth_provider.dart';
+import '../../app/router.dart';
+import '../../core/network/api_exception.dart';
+import '../../core/utils/validators.dart';
+import '../../providers/auth_provider.dart';
+import '../../widgets/error_message.dart';
+import '../../widgets/forms/app_password_field.dart';
+import '../../widgets/forms/app_text_field.dart';
 
 /// Cadastro: nome, e-mail e senha. Em caso de sucesso o usuário já entra —
 /// quem cuida disso é o [AuthProvider.cadastrar].
@@ -44,15 +45,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
 
-    final erro = await context.read<AuthProvider>().cadastrar(
-      nome: _nomeCtrl.text.trim(),
-      email: _emailCtrl.text.trim(),
-      senha: _senhaCtrl.text,
-    );
-
-    if (!mounted) return;
-    // Sucesso → o redirect do router leva para o app.
-    if (erro != null) setState(() => _erro = erro);
+    try {
+      // Sucesso → o redirect do router leva para o app.
+      await context.read<AuthProvider>().cadastrar(
+        nome: _nomeCtrl.text.trim(),
+        email: _emailCtrl.text.trim(),
+        senha: _senhaCtrl.text,
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      // Falha de conexão não é culpa do que o usuário digitou: vira aviso
+      // passageiro, e não uma caixa vermelha no formulário.
+      if (e.falhaDeRede) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+        return;
+      }
+      setState(() => _erro = e.message);
+    } on Exception catch (e) {
+      // Não veio da API (um plugin, o secure storage): mensagem genérica na
+      // tela e o rastro no log.
+      debugPrint('Erro inesperado no cadastro: $e');
+      if (!mounted) return;
+      setState(
+        () => _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido),
+      );
+    }
   }
 
   void _irParaLogin() {

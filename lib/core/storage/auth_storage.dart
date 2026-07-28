@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../features/auth/data/models/saved_account.dart';
-import '../../features/auth/data/models/usuario.dart';
+import '../../model/auth/saved_account.dart';
+import '../../model/auth/usuario.dart';
 
 /// Fonte única de verdade dos tokens e da conta salva.
 ///

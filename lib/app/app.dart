@@ -6,8 +6,9 @@ import 'package:provider/provider.dart';
 import '../core/network/auth_interceptor.dart';
 import '../core/network/dio_client.dart';
 import '../core/storage/auth_storage.dart';
-import '../features/auth/data/auth_repository.dart';
-import '../features/auth/presentation/auth_provider.dart';
+import '../providers/auth_provider.dart';
+import '../service/auth_service.dart';
+import '../service/dashboard_service.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 
@@ -20,6 +21,7 @@ class AllyPayApp extends StatefulWidget {
 
 class _AllyPayAppState extends State<AllyPayApp> {
   late final AuthProvider _auth;
+  late final DashboardService _dashboardService;
   late final GoRouter _router;
 
   @override
@@ -30,9 +32,10 @@ class _AllyPayAppState extends State<AllyPayApp> {
     final storage = AuthStorage();
     final interceptor = AuthInterceptor(storage: storage);
     final dio = DioClient.create(interceptor);
-    final repository = AuthRepository(dio);
+    final authService = AuthService(dio);
 
-    _auth = AuthProvider(repository: repository, storage: storage);
+    _auth = AuthProvider(service: authService, storage: storage);
+    _dashboardService = DashboardService(dio);
     // Refresh que falha no meio de uma sessão → derruba pro login.
     interceptor.onSessionExpired = _auth.handleSessionExpired;
 
@@ -50,8 +53,11 @@ class _AllyPayAppState extends State<AllyPayApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: _auth,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: _auth),
+        Provider.value(value: _dashboardService),
+      ],
       child: MaterialApp.router(
         title: 'AllyPay',
         debugShowCheckedModeBanner: false,
