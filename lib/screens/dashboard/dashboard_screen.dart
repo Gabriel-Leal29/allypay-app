@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/network/api_exception.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/dashboard_provider.dart';
+import '../../widgets/dashboard/resumo_dashboard.dart';
+import '../../widgets/dashboard/sem_grupos.dart';
+import '../../widgets/erro_carregamento.dart';
+
+class DashboardScreen extends StatelessWidget {
+  const DashboardScreen({super.key});
+
+  Future<void> _atualizar(BuildContext context) async {
+    try {
+      await context.read<DashboardProvider>().atualizar();
+    } on ApiException catch (e) {
+      if (!context.mounted) return;
+      _avisar(context, e.message);
+    } on Exception catch (e) {
+      debugPrint('Erro inesperado ao atualizar o dashboard: $e');
+      if (!context.mounted) return;
+      _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
+    }
+  }
+
+  void _avisar(BuildContext context, String mensagem) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(mensagem)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dashboard = context.watch<DashboardProvider>();
+    final usuario = context.watch<AuthProvider>().usuario;
+    final primeiroNome = (usuario?.nome ?? '').trim().split(' ').first;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(primeiroNome.isEmpty ? 'Início' : 'Olá, $primeiroNome'),
+      ),
+      body: switch (dashboard.status) {
+        DashboardStatus.carregando => const Center(
+          child: CircularProgressIndicator(),
+        ),
+        DashboardStatus.erro => ErroCarregamento(
+          erro: dashboard.erro!,
+          aoTentarNovamente: () =>
+              context.read<DashboardProvider>().carregar(),
+        ),
+        DashboardStatus.pronto => RefreshIndicator(
+          onRefresh: () => _atualizar(context),
+          child: dashboard.resumo!.vazio
+              ? const SemGrupos()
+              : ResumoDashboard(
+                  resumo: dashboard.resumo!,
+                  usuarioId: usuario?.id,
+                ),
+        ),
+      },
+    );
+  }
+}

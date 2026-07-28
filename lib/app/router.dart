@@ -1,12 +1,15 @@
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-import '../features/auth/presentation/auth_provider.dart';
-import '../features/auth/presentation/login_screen.dart';
-import '../features/auth/presentation/register_screen.dart';
-import '../features/auth/presentation/splash_screen.dart';
-import '../features/dashboard/presentation/dashboard_screen.dart';
-import '../features/grupos/presentation/grupos_screen.dart';
-import '../features/perfil/presentation/perfil_screen.dart';
+import '../screens/auth/login_screen.dart';
+import '../screens/auth/register_screen.dart';
+import '../screens/auth/splash_screen.dart';
+import '../screens/dashboard/dashboard_screen.dart';
+import '../screens/grupos/grupos_screen.dart';
+import '../screens/perfil/perfil_screen.dart';
+import '../providers/auth_provider.dart';
+import '../providers/dashboard_provider.dart';
+import '../service/dashboard_service.dart';
 import '../widgets/scaffold_with_nav_bar.dart';
 
 abstract final class AppRoutes {
@@ -73,7 +76,16 @@ GoRouter createRouter(AuthProvider auth) {
               GoRoute(
                 path: '/',
                 name: AppRoutes.inicio,
-                builder: (context, state) => const DashboardScreen(),
+                // O provider nasce e morre com a área logada: ao deslogar, a
+                // shell é destruída e os dados do usuário anterior vão junto.
+                builder: (context, state) => ChangeNotifierProvider(
+                  // O `carregar()` já sai daqui: o provider ainda não tem
+                  // ouvintes, então não há notificação durante o build.
+                  create: (context) =>
+                      DashboardProvider(context.read<DashboardService>())
+                        ..carregar(),
+                  child: const DashboardScreen(),
+                ),
               ),
             ],
           ),

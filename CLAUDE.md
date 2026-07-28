@@ -59,6 +59,50 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 3. Interceptor HTTP (Dio): resposta **401** → `POST /auth/refresh` → salvar par novo → repetir a requisição original; refresh falhou → limpar storage → login.
 4. Sair → `POST /auth/logout` + limpar storage (a conta salva do card some só no "Esquecer").
 
+## Estrutura do projeto (`lib/`) — organizada por camada, não por feature
+```
+app/        MaterialApp, router (go_router), tema
+core/       config (base URL), network (Dio, interceptor, ApiException, chamarApi),
+            storage (secure storage), utils (Formatters, Validators, JsonParse)
+model/      models por domínio: model/auth, model/dashboard, model/despesa…
+service/    classes que falam com a API por HTTP (AuthService, DashboardService)
+database/   persistência local (etapa offline): database/repository + migrations
+providers/  todos os ChangeNotifier do app (AuthProvider, DashboardProvider)
+features/   só as telas (login_screen, dashboard_screen…), uma pasta por área
+widgets/    widgets compartilhados na raiz + subpastas por domínio
+            (widgets/dashboard, widgets/despesa)
+```
+- **`service` ≠ `repository`**: service = HTTP/API; repository = banco local. Quem faz chamada
+  de rede **nunca** se chama repository neste projeto.
+- Widget que nasce dentro de uma tela e pode ser reusado sai para `widgets/<domínio>/` — a screen
+  fica só com a composição e os estados (carregando/erro/vazio/pronto).
+
+## Padrão de erros no app (regra fechada com o usuário)
+**Erro nunca vira `String` de retorno.** Método que pode falhar tem tipo de retorno honesto
+(`Future<void>`, `Future<Despesa>`) e **lança `ApiException`** — quem retorna `String?` esconde
+a falha no tipo e joga fora o status.
+- `ApiException` carrega `tipo` (`TipoFalha`), `message` (pronta pra UI, a da API quando existe),
+  `statusCode` e `causa` (erro original, só debug). O `tipo` responde *o que* falhou:
+  `semConexao`, `tempoEsgotado`, `naoAutenticado`, `semPermissao`, `naoEncontrado`,
+  `dadoInvalido`, `servidor`, `desconhecido`.
+- **Sem resposta do servidor = problema de comunicação** (`falhaDeRede`) → nunca apagar tokens
+  nem descartar cache; é o gancho do offline (etapa 8).
+- **Repository**: envolve tudo em `chamarApi()` (`core/network/api_call.dart`) — chamada *e* parse.
+  Nada de erro cru saindo da camada de dados.
+- **Provider**: `try/finally` para desligar o loading e deixar a exceção subir. Exceção: quando
+  "falhou" é um **estado da tela** (carga inicial de uma lista/dashboard), guarda a `ApiException`
+  no estado em vez de lançar — regra: *exceção para ação que o usuário disparou, estado para tela
+  quebrada*.
+- **Tela**: `on ApiException catch (e)` e decide pelo `tipo` — falha de rede vira SnackBar (não é
+  culpa do que o usuário digitou), erro de dado fica inline no formulário. 403 mostra mensagem e
+  **não** desloga.
+- **Sempre um segundo bloco `on Exception catch (e)`** depois do `on ApiException`: `ApiException`
+  é a falha *esperada*; o resto (`PlatformException` do secure storage, plugin) leva mensagem
+  genérica + `debugPrint` para não sumir sem rastro.
+- Pegadinha do Dart: `Error` (TypeError, StateError…) **não** é `Exception`, então `on Exception`
+  não pega bug de programação — é de propósito, bug tem que berrar. Quem blinda o parse é o
+  `chamarApi()`, que captura `Object` e por isso entrega tudo como `ApiException`.
+
 ## Referência visual (protótipo aprovado pelo usuário)
 Protótipo navegável: https://claude.ai/code/artifact/78ff8016-a201-4505-a39c-c10790b90b3f
 - Identidade: **âmbar/dourado** como cor da marca (#E0A11C claro / #EBB542 escuro); **verde só para "a receber"**, **vermelho só para "a pagar/deve"** — cores semânticas não competem com a marca. Fundo off-white quente (#EFEDE6), dark mode equivalente.

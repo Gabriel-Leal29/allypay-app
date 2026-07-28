@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/router.dart';
-import '../../../widgets/error_message.dart';
-import '../../../widgets/forms/app_password_field.dart';
-import '../../../widgets/forms/app_text_field.dart';
-import '../data/models/saved_account.dart';
-import 'auth_provider.dart';
+import '../../app/router.dart';
+import '../../core/network/api_exception.dart';
+import '../../model/auth/saved_account.dart';
+import '../../providers/auth_provider.dart';
+import '../../widgets/error_message.dart';
+import '../../widgets/forms/app_password_field.dart';
+import '../../widgets/forms/app_text_field.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -38,11 +39,14 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _entrarComSessao() async {
     setState(() => _erro = null);
 
-    final erro = await context.read<AuthProvider>().entrarComSessaoSalva();
-
-    if (!mounted) return;
-    // Sucesso → o redirect do router leva para o app.
-    if (erro != null) setState(() => _erro = erro);
+    try {
+      // Sucesso → o redirect do router leva para o app.
+      await context.read<AuthProvider>().entrarComSessaoSalva();
+    } on ApiException catch (e) {
+      _mostrarErro(e);
+    } on Exception catch (e) {
+      _mostrarErroInesperado(e);
+    }
   }
 
   /// Entrada com senha (com ou sem e-mail visível).
@@ -53,14 +57,38 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
 
-    final erro = await context.read<AuthProvider>().login(
-      email: usaEmailDaConta ? conta.email : _emailCtrl.text.trim(),
-      senha: _senhaCtrl.text,
-      manterLogin: _manterLogin,
-    );
+    try {
+      await context.read<AuthProvider>().login(
+        email: usaEmailDaConta ? conta.email : _emailCtrl.text.trim(),
+        senha: _senhaCtrl.text,
+        manterLogin: _manterLogin,
+      );
+    } on ApiException catch (e) {
+      _mostrarErro(e);
+    } on Exception catch (e) {
+      _mostrarErroInesperado(e);
+    }
+  }
 
+  /// Falha de conexão não é culpa do que o usuário digitou: vira aviso
+  /// passageiro. O resto (senha errada, e-mail inválido) fica no formulário.
+  void _mostrarErro(ApiException erro) {
     if (!mounted) return;
-    if (erro != null) setState(() => _erro = erro);
+    if (erro.falhaDeRede) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(erro.message)));
+      return;
+    }
+    setState(() => _erro = erro.message);
+  }
+
+  /// Falha que não veio da API (um plugin, o secure storage): sem mensagem
+  /// amigável para dar, então mostramos a genérica e deixamos o rastro no log.
+  void _mostrarErroInesperado(Exception erro) {
+    debugPrint('Erro inesperado no login: $erro');
+    if (!mounted) return;
+    setState(() => _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido));
   }
 
   void _entrarComOutraConta() {
