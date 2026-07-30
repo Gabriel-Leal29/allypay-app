@@ -38,8 +38,8 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 ### Endpoints (todos exigem `Authorization: Bearer <token>`, exceto /auth)
 - `GET /me` → `{id, nome, email}`.
 - `GET /dashboard` → `{totalGasto, totalAReceber, totalAPagar, saldoGeral, quantidadeGrupos, ultimasDespesas:[Despesa]}` (5 mais recentes, todos os grupos).
-- `GET /grupos` (paginado) · `POST /grupos` `{nomeGrupo}` → 201 · `GET /grupos/{id}` · `PUT /grupos/{id}` (dono) · `DELETE /grupos/{id}` (dono) → 204.
-- `POST /grupos/{id}/participantes` `{email}` (dono) · `DELETE /grupos/{id}/participantes/{usuarioId}` — dono remove qualquer um; membro só remove **a si mesmo** (= sair do grupo); dono não pode sair (400); bloqueado se o alvo tem despesas/pagamentos no grupo (400).
+- `GET /grupos` (paginado, **ordenado por `nomeGrupo` por padrão**, size 20) · `POST /grupos` `{nomeGrupo}` → **201 com o Grupo criado** (quem cria já entra como participante) · `GET /grupos/{id}` · `PUT /grupos/{id}` (dono) → 200 com o Grupo · `DELETE /grupos/{id}` (dono) → 204.
+- `POST /grupos/{id}/participantes` `{email}` (dono) · `DELETE /grupos/{id}/participantes/{usuarioId}` — **ambos devolvem 200 com o Grupo já atualizado**, então a tela não precisa recarregar depois. Dono remove qualquer um; membro só remove **a si mesmo** (= sair do grupo); dono não pode sair (400); bloqueado se o alvo tem despesas/pagamentos no grupo (400); 404 se não existe usuário com o e-mail.
 - `GET /grupos/{id}/despesas` (paginado, default `data,desc`) · `POST` `{descricao, valor, data?, categoria?}` → 201 (data default hoje; `@PastOrPresent`) · `PUT /{despesaId}` · `DELETE /{despesaId}` — editar/excluir só quem pagou (403).
 - `GET /grupos/{id}/resumo` → `{grupoId, grupoNome, totalDespesas, valorPorPessoa, participantes:[{usuario:{id,nome}, pagou, saldo}]}` (saldo já considera quitações; positivo = a receber, negativo = deve).
 - `GET /grupos/{id}/dividas` → `[{devedor:{id,nome}, credor:{id,nome}, valor}]` (transferências mínimas).

@@ -22,6 +22,7 @@ class AppTextField extends StatelessWidget {
     this.enabled = true,
     this.maxLength,
     this.autovalidateMode = AutovalidateMode.onUnfocus,
+    this.autofocus = false,
   });
 
   const AppTextField.email({
@@ -36,6 +37,7 @@ class AppTextField extends StatelessWidget {
     this.aoEnviar,
     this.enabled = true,
     this.autovalidateMode = AutovalidateMode.onUnfocus,
+    this.autofocus = false,
   }) : icone = Icons.mail_outline,
        sufixo = null,
        keyboardType = TextInputType.emailAddress,
@@ -70,6 +72,9 @@ class AppTextField extends StatelessWidget {
   final int? maxLength;
   final AutovalidateMode autovalidateMode;
 
+  /// Abre o teclado já no campo — para formulário em bottom-sheet.
+  final bool autofocus;
+
   bool get _ultimoDoFormulario => proximoFoco == null;
 
   @override
@@ -77,6 +82,7 @@ class AppTextField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       focusNode: focusNode,
+      autofocus: autofocus,
       enabled: enabled,
       validator: validator,
       autovalidateMode: autovalidateMode,

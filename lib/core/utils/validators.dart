@@ -1,3 +1,5 @@
+import 'package:allypay_app/core/utils/formatters.dart';
+
 abstract final class Validators {
   static final RegExp _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -6,6 +8,14 @@ abstract final class Validators {
     String mensagem = 'Preencha este campo.',
   ]) {
     return (valor?.trim().isEmpty ?? true) ? mensagem : null;
+  }
+
+  /// Espelha o `@Positive` do back — barra aqui o que ele recusaria com 400.
+  static String? valorMonetario(String? texto) {
+    final valor = Formatters.valorDeTexto(texto ?? '');
+    if (valor == null) return 'Informe o valor.';
+    if (valor <= 0) return 'O valor deve ser maior que zero.';
+    return null;
   }
 
   static String? email(String? valor) {
