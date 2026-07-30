@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/network/api_exception.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/dashboard_provider.dart';
-import '../../widgets/dashboard/resumo_dashboard.dart';
-import '../../widgets/dashboard/sem_grupos.dart';
-import '../../widgets/erro_carregamento.dart';
+import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/providers/auth_provider.dart';
+import 'package:allypay_app/providers/dashboard_provider.dart';
+import 'package:allypay_app/widgets/dashboard/resumo_dashboard.dart';
+import 'package:allypay_app/widgets/dashboard/sem_grupos.dart';
+import 'package:allypay_app/widgets/erro_carregamento.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});

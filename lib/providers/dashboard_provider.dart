@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-import '../core/network/api_exception.dart';
-import '../model/dashboard/dashboard_resumo.dart';
-import '../service/dashboard_service.dart';
+import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/model/dashboard/dashboard_resumo.dart';
+import 'package:allypay_app/service/dashboard_service.dart';
 
 enum DashboardStatus { carregando, pronto, erro }
 

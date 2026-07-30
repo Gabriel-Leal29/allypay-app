@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../model/auth/saved_account.dart';
-import '../../model/auth/usuario.dart';
+import 'package:allypay_app/model/auth/saved_account.dart';
+import 'package:allypay_app/model/auth/usuario.dart';
 
 /// Fonte única de verdade dos tokens e da conta salva.
 ///

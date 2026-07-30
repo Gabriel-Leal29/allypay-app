@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
-import '../../core/utils/formatters.dart';
-import '../../model/dashboard/dashboard_resumo.dart';
-import '../despesa/item_despesa.dart';
-import 'card_numero.dart';
-import 'card_saldo.dart';
-import 'sem_despesas.dart';
+import 'package:allypay_app/app/theme/app_colors.dart';
+import 'package:allypay_app/core/utils/formatters.dart';
+import 'package:allypay_app/model/dashboard/dashboard_resumo.dart';
+import 'package:allypay_app/widgets/despesa/item_despesa.dart';
+import 'package:allypay_app/widgets/dashboard/card_numero.dart';
+import 'package:allypay_app/widgets/dashboard/card_saldo.dart';
+import 'package:allypay_app/widgets/dashboard/sem_despesas.dart';
 
 /// Corpo do dashboard quando há dados: saldo, números do período e as últimas
 /// despesas.

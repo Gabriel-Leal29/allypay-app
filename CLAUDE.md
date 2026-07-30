@@ -68,10 +68,12 @@ model/      models por domínio: model/auth, model/dashboard, model/despesa…
 service/    classes que falam com a API por HTTP (AuthService, DashboardService)
 database/   persistência local (etapa offline): database/repository + migrations
 providers/  todos os ChangeNotifier do app (AuthProvider, DashboardProvider)
-features/   só as telas (login_screen, dashboard_screen…), uma pasta por área
+screens/    só as telas (login_screen, dashboard_screen…), uma pasta por área
 widgets/    widgets compartilhados na raiz + subpastas por domínio
             (widgets/dashboard, widgets/despesa)
 ```
+- Imports internos são sempre `package:allypay_app/...` (nunca `../../`): mover um arquivo de
+  pasta não quebra mais quem o importa.
 - **`service` ≠ `repository`**: service = HTTP/API; repository = banco local. Quem faz chamada
   de rede **nunca** se chama repository neste projeto.
 - Widget que nasce dentro de uma tela e pode ser reusado sai para `widgets/<domínio>/` — a screen

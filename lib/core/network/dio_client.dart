@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import '../config/api_config.dart';
+import 'package:allypay_app/core/config/api_config.dart';
 
 /// Monta a instância do Dio usada por todo o app: base URL, timeouts e o
 /// interceptor de autenticação (Bearer + refresh automático no 401).

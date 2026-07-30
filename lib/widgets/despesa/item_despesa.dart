@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/utils/formatters.dart';
-import '../../model/despesa/despesa.dart';
+import 'package:allypay_app/core/utils/formatters.dart';
+import 'package:allypay_app/model/despesa/despesa.dart';
 
 /// Linha de despesa das listas (dashboard e, depois, o detalhe do grupo).
 class ItemDespesa extends StatelessWidget {

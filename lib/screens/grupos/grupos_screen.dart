@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/empty_state.dart';
+import 'package:allypay_app/widgets/empty_state.dart';
 
 class GruposScreen extends StatelessWidget {
   const GruposScreen({super.key});
