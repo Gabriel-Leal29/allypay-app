@@ -1,4 +1,4 @@
-import '../../core/utils/json_parse.dart';
+import 'package:allypay_app/core/utils/json_parse.dart';
 
 class UsuarioResumo {
   const UsuarioResumo({required this.id, required this.nome});

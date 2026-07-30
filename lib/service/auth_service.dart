@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 
-import '../core/network/api_call.dart';
-import '../core/network/api_exception.dart';
-import '../model/auth/auth_session.dart';
-import '../model/auth/usuario.dart';
+import 'package:allypay_app/core/network/api_call.dart';
+import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/model/auth/auth_session.dart';
+import 'package:allypay_app/model/auth/usuario.dart';
 
 /// Acesso aos endpoints de autenticação (`/auth/**`) e ao `/me`.
 ///

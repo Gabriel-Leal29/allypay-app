@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../providers/auth_provider.dart';
+import 'package:allypay_app/providers/auth_provider.dart';
 
 /// Perfil do usuário logado: dados do `/me` (via sessão) e a opção "Sair".
 class PerfilScreen extends StatelessWidget {

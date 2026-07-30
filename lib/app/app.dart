@@ -3,14 +3,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../core/network/auth_interceptor.dart';
-import '../core/network/dio_client.dart';
-import '../core/storage/auth_storage.dart';
-import '../providers/auth_provider.dart';
-import '../service/auth_service.dart';
-import '../service/dashboard_service.dart';
-import 'router.dart';
-import 'theme/app_theme.dart';
+import 'package:allypay_app/core/network/auth_interceptor.dart';
+import 'package:allypay_app/core/network/dio_client.dart';
+import 'package:allypay_app/core/storage/auth_storage.dart';
+import 'package:allypay_app/providers/auth_provider.dart';
+import 'package:allypay_app/service/auth_service.dart';
+import 'package:allypay_app/service/dashboard_service.dart';
+import 'package:allypay_app/app/router.dart';
+import 'package:allypay_app/app/theme/app_theme.dart';
 
 class AllyPayApp extends StatefulWidget {
   const AllyPayApp({super.key});

@@ -1,4 +1,4 @@
-import 'usuario.dart';
+import 'package:allypay_app/model/auth/usuario.dart';
 
 /// Resposta de `/auth/login` e `/auth/refresh`:
 /// `{token, refreshToken, usuario:{id,nome,email}}`.

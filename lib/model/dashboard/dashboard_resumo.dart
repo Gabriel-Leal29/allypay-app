@@ -1,5 +1,5 @@
-import '../../core/utils/json_parse.dart';
-import '../despesa/despesa.dart';
+import 'package:allypay_app/core/utils/json_parse.dart';
+import 'package:allypay_app/model/despesa/despesa.dart';
 
 class DashboardResumo {
   const DashboardResumo({

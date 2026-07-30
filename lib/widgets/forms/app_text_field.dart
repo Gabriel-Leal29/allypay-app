@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/utils/validators.dart';
+import 'package:allypay_app/core/utils/validators.dart';
 
 class AppTextField extends StatelessWidget {
   const AppTextField({

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
+import 'package:allypay_app/app/theme/app_colors.dart';
 
 /// Temas claro e escuro da AllyPay (Material 3, seed âmbar).
 abstract final class AppTheme {

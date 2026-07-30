@@ -1,4 +1,4 @@
-import 'usuario.dart';
+import 'package:allypay_app/model/auth/usuario.dart';
 
 /// Conta lembrada no aparelho para o card "toque para entrar" da tela de login.
 ///

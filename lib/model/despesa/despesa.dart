@@ -1,7 +1,7 @@
-import '../../core/utils/formatters.dart';
-import '../../core/utils/json_parse.dart';
-import '../auth/usuario_resumo.dart';
-import 'categoria.dart';
+import 'package:allypay_app/core/utils/formatters.dart';
+import 'package:allypay_app/core/utils/json_parse.dart';
+import 'package:allypay_app/model/auth/usuario_resumo.dart';
+import 'package:allypay_app/model/despesa/categoria.dart';
 
 class Despesa {
   const Despesa({

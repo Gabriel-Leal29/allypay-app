@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/utils/validators.dart';
-import 'app_text_field.dart';
+import 'package:allypay_app/core/utils/validators.dart';
+import 'package:allypay_app/widgets/forms/app_text_field.dart';
 
 class AppPasswordField extends StatefulWidget {
   const AppPasswordField({

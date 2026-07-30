@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-import '../core/network/api_exception.dart';
-import '../core/storage/auth_storage.dart';
-import '../model/auth/saved_account.dart';
-import '../model/auth/usuario.dart';
-import '../service/auth_service.dart';
+import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/core/storage/auth_storage.dart';
+import 'package:allypay_app/model/auth/saved_account.dart';
+import 'package:allypay_app/model/auth/usuario.dart';
+import 'package:allypay_app/service/auth_service.dart';
 
 /// Estado de autenticação do app.
 /// - `unknown`: ainda lendo o storage no start (mostra o splash);
@@ -14,7 +14,7 @@ enum AuthStatus { unknown, authenticated, unauthenticated }
 /// Estado global de autenticação (via `provider`).
 ///
 /// Guarda o usuário logado e a conta salva, e orquestra login/logout/refresh
-/// entre o [AuthRepository] e o [AuthStorage].
+/// entre o [AuthService] e o [AuthStorage].
 ///
 /// Princípio que atravessa a classe: **só o servidor pode encerrar uma sessão**.
 /// Falha de rede nunca apaga tokens — senão uma queda de sinal obrigaria o

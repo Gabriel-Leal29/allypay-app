@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/router.dart';
-import '../empty_state.dart';
+import 'package:allypay_app/app/router.dart';
+import 'package:allypay_app/widgets/empty_state.dart';
 
 /// Usuário sem nenhum grupo. O `SliverFillRemaining` centraliza o conteúdo e
 /// ainda deixa o pull-to-refresh funcionar.

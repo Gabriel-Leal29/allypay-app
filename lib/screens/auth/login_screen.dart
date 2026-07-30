@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../app/router.dart';
-import '../../core/network/api_exception.dart';
-import '../../model/auth/saved_account.dart';
-import '../../providers/auth_provider.dart';
-import '../../widgets/error_message.dart';
-import '../../widgets/forms/app_password_field.dart';
-import '../../widgets/forms/app_text_field.dart';
+import 'package:allypay_app/app/router.dart';
+import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/model/auth/saved_account.dart';
+import 'package:allypay_app/providers/auth_provider.dart';
+import 'package:allypay_app/widgets/error_message.dart';
+import 'package:allypay_app/widgets/forms/app_password_field.dart';
+import 'package:allypay_app/widgets/forms/app_text_field.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

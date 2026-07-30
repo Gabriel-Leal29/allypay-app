@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
-import '../core/network/api_call.dart';
-import '../model/dashboard/dashboard_resumo.dart';
+import 'package:allypay_app/core/network/api_call.dart';
+import 'package:allypay_app/model/dashboard/dashboard_resumo.dart';
 
 class DashboardService {
   const DashboardService(this._dio);

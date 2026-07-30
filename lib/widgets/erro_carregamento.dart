@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../core/network/api_exception.dart';
-import 'empty_state.dart';
+import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/widgets/empty_state.dart';
 
 /// Tela de carga que falhou, com a opção de tentar de novo.
 ///

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
-import '../../core/utils/formatters.dart';
+import 'package:allypay_app/app/theme/app_colors.dart';
+import 'package:allypay_app/core/utils/formatters.dart';
 
 /// Card de destaque do saldo geral: quanto o usuário tem a receber ou a pagar
 /// somando todos os grupos.

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
-import '../config/api_config.dart';
-import '../storage/auth_storage.dart';
+import 'package:allypay_app/core/config/api_config.dart';
+import 'package:allypay_app/core/storage/auth_storage.dart';
 
 /// Como terminou uma tentativa de refresh.
 ///

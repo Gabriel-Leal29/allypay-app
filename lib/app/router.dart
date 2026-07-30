@@ -1,16 +1,16 @@
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../screens/auth/login_screen.dart';
-import '../screens/auth/register_screen.dart';
-import '../screens/auth/splash_screen.dart';
-import '../screens/dashboard/dashboard_screen.dart';
-import '../screens/grupos/grupos_screen.dart';
-import '../screens/perfil/perfil_screen.dart';
-import '../providers/auth_provider.dart';
-import '../providers/dashboard_provider.dart';
-import '../service/dashboard_service.dart';
-import '../widgets/scaffold_with_nav_bar.dart';
+import 'package:allypay_app/providers/auth_provider.dart';
+import 'package:allypay_app/providers/dashboard_provider.dart';
+import 'package:allypay_app/screens/auth/login_screen.dart';
+import 'package:allypay_app/screens/auth/register_screen.dart';
+import 'package:allypay_app/screens/auth/splash_screen.dart';
+import 'package:allypay_app/screens/dashboard/dashboard_screen.dart';
+import 'package:allypay_app/screens/grupos/grupos_screen.dart';
+import 'package:allypay_app/screens/perfil/perfil_screen.dart';
+import 'package:allypay_app/service/dashboard_service.dart';
+import 'package:allypay_app/widgets/scaffold_with_nav_bar.dart';
 
 abstract final class AppRoutes {
   static const splash = 'splash';
