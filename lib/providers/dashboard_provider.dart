@@ -61,6 +61,16 @@ class DashboardProvider extends ChangeNotifier {
     }
   }
 
+  /// Recarrega sem bloquear quem chamou — para quando **outra** tela alterou
+  /// algo que muda os números do Início (criou um grupo, saiu de um). Falha
+  /// aqui não vira aviso: o usuário está em outra tela e o pull-to-refresh do
+  /// Início resolve.
+  void atualizarEmSegundoPlano() {
+    atualizar().catchError(
+      (Object erro) => debugPrint('Dashboard não recarregou: $erro'),
+    );
+  }
+
   // Sem nada na tela (refresh depois de uma carga que falhou), o erro volta a
   // ocupar a tela inteira; com dados, quem avisa é a tela que chamou.
   void _guardarSeNaoHaDados(ApiException erro) {

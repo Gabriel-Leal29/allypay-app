@@ -10,6 +10,9 @@ abstract final class Formatters {
     symbol: r'R$',
   );
 
+  /// Sem símbolo — para preencher campo de formulário: `1234.5` → `1.234,50`.
+  static final NumberFormat _valorSimples = NumberFormat('#,##0.00', 'pt_BR');
+
   static final DateFormat _diaMes = DateFormat('dd/MM', 'pt_BR');
   static final DateFormat _dataCompleta = DateFormat('dd/MM/yyyy', 'pt_BR');
   static final DateFormat _dataApi = DateFormat('yyyy-MM-dd');
@@ -25,6 +28,24 @@ abstract final class Formatters {
       _ => 0,
     };
     return dinheiro(numero);
+  }
+
+  /// Valor para dentro de um campo editável (sem `R$`).
+  static String valorParaEdicao(num valor) => _valorSimples.format(valor);
+
+  /// O que o usuário digitou → número. `null` quando não dá para ler.
+  ///
+  /// Havendo vírgula, ela é o separador decimal e o ponto é de milhar — é como
+  /// se escreve em pt-BR. Sem vírgula, o ponto é tratado como decimal
+  /// (`120.50`), então `1.234` sem centavos vira `1,234`; digitar milhar sem
+  /// centavos é raro o bastante para não valer uma máscara de entrada.
+  static double? valorDeTexto(String texto) {
+    var limpo = texto.trim().replaceAll(RegExp(r'[^\d,.]'), '');
+    if (limpo.isEmpty) return null;
+    if (limpo.contains(',')) {
+      limpo = limpo.replaceAll('.', '').replaceAll(',', '.');
+    }
+    return double.tryParse(limpo);
   }
 
   /// `DateTime` → `dd/MM` (padrão das listas do protótipo).

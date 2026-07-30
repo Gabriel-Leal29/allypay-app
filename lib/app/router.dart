@@ -3,13 +3,19 @@ import 'package:provider/provider.dart';
 
 import 'package:allypay_app/providers/auth_provider.dart';
 import 'package:allypay_app/providers/dashboard_provider.dart';
+import 'package:allypay_app/providers/despesas_provider.dart';
+import 'package:allypay_app/providers/grupo_detalhe_provider.dart';
+import 'package:allypay_app/providers/grupos_provider.dart';
 import 'package:allypay_app/screens/auth/login_screen.dart';
 import 'package:allypay_app/screens/auth/register_screen.dart';
 import 'package:allypay_app/screens/auth/splash_screen.dart';
 import 'package:allypay_app/screens/dashboard/dashboard_screen.dart';
+import 'package:allypay_app/screens/grupos/grupo_detalhe_screen.dart';
 import 'package:allypay_app/screens/grupos/grupos_screen.dart';
 import 'package:allypay_app/screens/perfil/perfil_screen.dart';
 import 'package:allypay_app/service/dashboard_service.dart';
+import 'package:allypay_app/service/despesa_service.dart';
+import 'package:allypay_app/service/grupo_service.dart';
 import 'package:allypay_app/widgets/scaffold_with_nav_bar.dart';
 
 abstract final class AppRoutes {
@@ -23,6 +29,11 @@ abstract final class AppRoutes {
   static const inicio = 'inicio';
   static const grupos = 'grupos';
   static const perfil = 'perfil';
+
+  /// Detalhe do grupo: `/grupos/:grupoId` — sub-rota da aba, para a bottom bar
+  /// continuar visível.
+  static const grupoDetalhe = 'grupo-detalhe';
+  static const grupoIdParam = 'grupoId';
 }
 
 /// Router do app. O redirect depende do [AuthProvider]: `refreshListenable`
@@ -68,24 +79,33 @@ GoRouter createRouter(AuthProvider auth) {
         builder: (context, state) => const RegisterScreen(),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            ScaffoldWithNavBar(navigationShell: navigationShell),
+        // Os providers das abas vivem na casca, não em cada rota: assim uma aba
+        // enxerga a outra (criar grupo precisa atualizar o dashboard) e todos
+        // morrem juntos no logout, sem sobrar dado do usuário anterior.
+        //
+        // O `create` é preguiçoso: cada um só carrega quando a aba dele abre; o
+        // `carregar()` sai daqui porque nesse instante ainda não há ouvintes.
+        builder: (context, state, navigationShell) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider(
+              create: (context) =>
+                  DashboardProvider(context.read<DashboardService>())
+                    ..carregar(),
+            ),
+            ChangeNotifierProvider(
+              create: (context) =>
+                  GruposProvider(context.read<GrupoService>())..carregar(),
+            ),
+          ],
+          child: ScaffoldWithNavBar(navigationShell: navigationShell),
+        ),
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/',
                 name: AppRoutes.inicio,
-                // O provider nasce e morre com a área logada: ao deslogar, a
-                // shell é destruída e os dados do usuário anterior vão junto.
-                builder: (context, state) => ChangeNotifierProvider(
-                  // O `carregar()` já sai daqui: o provider ainda não tem
-                  // ouvintes, então não há notificação durante o build.
-                  create: (context) =>
-                      DashboardProvider(context.read<DashboardService>())
-                        ..carregar(),
-                  child: const DashboardScreen(),
-                ),
+                builder: (context, state) => const DashboardScreen(),
               ),
             ],
           ),
@@ -95,6 +115,42 @@ GoRouter createRouter(AuthProvider auth) {
                 path: '/grupos',
                 name: AppRoutes.grupos,
                 builder: (context, state) => const GruposScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':${AppRoutes.grupoIdParam}',
+                    name: AppRoutes.grupoDetalhe,
+                    // Um provider por grupo aberto, criado com o id da rota e
+                    // descartado ao voltar.
+                    builder: (context, state) {
+                      // Id inválido na URL vira um id que a API não acha: cai
+                      // no 404 e a tela mostra o erro, sem caminho especial.
+                      final id =
+                          int.tryParse(
+                            state.pathParameters[AppRoutes.grupoIdParam] ?? '',
+                          ) ??
+                          -1;
+                      return MultiProvider(
+                        providers: [
+                          ChangeNotifierProvider(
+                            create: (context) =>
+                                GrupoDetalheProvider(
+                                  context.read<GrupoService>(),
+                                  id,
+                                )..carregar(),
+                          ),
+                          ChangeNotifierProvider(
+                            create: (context) =>
+                                DespesasProvider(
+                                  context.read<DespesaService>(),
+                                  id,
+                                )..carregar(),
+                          ),
+                        ],
+                        child: const GrupoDetalheScreen(),
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),

@@ -10,6 +10,7 @@ class ItemDespesa extends StatelessWidget {
     required this.despesa,
     required this.usuarioId,
     this.mostrarGrupo = true,
+    this.onTap,
   });
 
   final Despesa despesa;
@@ -20,6 +21,8 @@ class ItemDespesa extends StatelessWidget {
   /// Dentro de um grupo o nome dele é repetição; no dashboard é essencial.
   final bool mostrarGrupo;
 
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -28,9 +31,12 @@ class ItemDespesa extends StatelessWidget {
         : despesa.pagoPor.nome;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Row(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
           children: [
             CircleAvatar(
               radius: 20,
@@ -86,7 +92,8 @@ class ItemDespesa extends StatelessWidget {
                 ),
               ],
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
