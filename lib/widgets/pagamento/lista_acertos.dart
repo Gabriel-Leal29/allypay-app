@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+
+import 'package:allypay_app/model/pagamento/pagamento.dart';
+import 'package:allypay_app/widgets/pagamento/item_pagamento.dart';
+
+// Lista paginada de acertos do grupo.
+class ListaAcertos extends StatelessWidget {
+  const ListaAcertos({
+    super.key,
+    required this.pagamentos,
+    required this.usuarioId,
+    required this.temMais,
+    required this.carregandoMais,
+    required this.aoCarregarMais,
+    this.aoTocar,
+  });
+
+  final List<Pagamento> pagamentos;
+  final int? usuarioId;
+  final bool temMais;
+  final bool carregandoMais;
+  final VoidCallback aoCarregarMais;
+  final ValueChanged<Pagamento>? aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+      itemCount: pagamentos.length + (temMais ? 1 : 0),
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        if (index == pagamentos.length) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: carregandoMais
+                ? const Center(child: CircularProgressIndicator())
+                : OutlinedButton(
+                    onPressed: aoCarregarMais,
+                    child: const Text('Carregar mais'),
+                  ),
+          );
+        }
+
+        final pagamento = pagamentos[index];
+        return ItemPagamento(
+          pagamento: pagamento,
+          usuarioId: usuarioId,
+          onTap: aoTocar == null ? null : () => aoTocar!(pagamento),
+        );
+      },
+    );
+  }
+}

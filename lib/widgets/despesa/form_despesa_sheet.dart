@@ -7,6 +7,7 @@ import 'package:allypay_app/model/despesa/categoria.dart';
 import 'package:allypay_app/model/despesa/despesa.dart';
 import 'package:allypay_app/widgets/error_message.dart';
 import 'package:allypay_app/widgets/forms/app_text_field.dart';
+import 'package:allypay_app/widgets/forms/campo_data.dart';
 
 /// O que o formulário devolve pronto para o service.
 typedef DadosDespesa = ({
@@ -203,7 +204,7 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
                 ),
                 const SizedBox(height: 16),
 
-                _CampoData(
+                CampoData(
                   data: _dataEscolhida ? _data : null,
                   aoTocar: _escolherData,
                 ),
@@ -236,35 +237,6 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CampoData extends StatelessWidget {
-  const _CampoData({required this.data, required this.aoTocar});
-
-  /// `null` = nenhuma data escolhida ainda.
-  final DateTime? data;
-
-  final VoidCallback aoTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final escolhida = data;
-    return InkWell(
-      onTap: aoTocar,
-      borderRadius: BorderRadius.circular(12),
-      child: InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'Data',
-          prefixIcon: Icon(Icons.event_outlined),
-        ),
-        // Sem escolha, dizemos "Hoje" em vez de carimbar a data do aparelho —
-        // quem define o dia nesse caso é o servidor.
-        child: Text(
-          escolhida == null ? 'Hoje' : Formatters.dataCompleta(escolhida),
         ),
       ),
     );
