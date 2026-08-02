@@ -1,0 +1,52 @@
+import 'package:dio/dio.dart';
+
+import 'package:allypay_app/core/network/api_call.dart';
+import 'package:allypay_app/core/utils/formatters.dart';
+import 'package:allypay_app/model/pagamento/pagamento.dart';
+import 'package:allypay_app/model/pagina.dart';
+
+class PagamentoService {
+  const PagamentoService(this._dio);
+
+  final Dio _dio;
+
+  Future<Pagina<Pagamento>> listar(
+    int grupoId, {
+    int page = 0,
+    int size = 20,
+  }) {
+    return chamarApi(() async {
+      final resposta = await _dio.get<Map<String, dynamic>>(
+        '/grupos/$grupoId/pagamentos',
+        queryParameters: {'page': page, 'size': size},
+      );
+      return Pagina<Pagamento>.fromJson(resposta.data!, Pagamento.fromJson);
+    });
+  }
+
+  Future<Pagamento> registrar(
+    int grupoId, {
+    required int recebedorId,
+    required double valor,
+    DateTime? data,
+  }) {
+    return chamarApi(() async {
+      final resposta = await _dio.post<Map<String, dynamic>>(
+        '/grupos/$grupoId/pagamentos',
+        data: {
+          'recebedorId': recebedorId,
+          'valor': valor,
+          if (data != null) 'data': Formatters.dataParaApi(data),
+        },
+      );
+      return Pagamento.fromJson(resposta.data!);
+    });
+  }
+
+  /// `DELETE` → 204. Só quem registrou pode estornar (403 para os demais).
+  Future<void> excluir(int grupoId, int pagamentoId) {
+    return chamarApi(
+      () => _dio.delete<void>('/grupos/$grupoId/pagamentos/$pagamentoId'),
+    );
+  }
+}

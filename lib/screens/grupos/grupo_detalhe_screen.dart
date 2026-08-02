@@ -7,12 +7,16 @@ import 'package:allypay_app/core/utils/formatters.dart';
 import 'package:allypay_app/core/utils/validators.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/despesa/despesa.dart';
+import 'package:allypay_app/model/grupo/divida.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
+import 'package:allypay_app/model/pagamento/pagamento.dart';
 import 'package:allypay_app/providers/auth_provider.dart';
 import 'package:allypay_app/providers/dashboard_provider.dart';
 import 'package:allypay_app/providers/despesas_provider.dart';
 import 'package:allypay_app/providers/grupo_detalhe_provider.dart';
 import 'package:allypay_app/providers/grupos_provider.dart';
+import 'package:allypay_app/providers/pagamentos_provider.dart';
+import 'package:allypay_app/providers/resumo_provider.dart';
 import 'package:allypay_app/widgets/despesa/aba_despesas.dart';
 import 'package:allypay_app/widgets/despesa/acoes_despesa_sheet.dart';
 import 'package:allypay_app/widgets/despesa/form_despesa_sheet.dart';
@@ -20,6 +24,9 @@ import 'package:allypay_app/widgets/dialogo_confirmacao.dart';
 import 'package:allypay_app/widgets/erro_carregamento.dart';
 import 'package:allypay_app/widgets/form_texto_sheet.dart';
 import 'package:allypay_app/widgets/grupo/aba_participantes.dart';
+import 'package:allypay_app/widgets/pagamento/aba_acertos.dart';
+import 'package:allypay_app/widgets/pagamento/form_acerto_sheet.dart';
+import 'package:allypay_app/widgets/resumo/aba_resumo.dart';
 
 enum _AcaoGrupo { renomear, excluir, sair }
 
@@ -33,8 +40,9 @@ class GrupoDetalheScreen extends StatefulWidget {
 class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     with SingleTickerProviderStateMixin {
   static const _abaDespesas = 0;
+  static const _abaAcertos = 2;
 
-  late final TabController _abas = TabController(length: 2, vsync: this)
+  late final TabController _abas = TabController(length: 4, vsync: this)
     ..addListener(_aoTrocarAba);
 
   int _abaAtual = _abaDespesas;
@@ -45,7 +53,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     super.dispose();
   }
 
-  // O FAB é "＋ Despesa": some quando a aba é a de participantes.
+  // Cada aba tem (ou não) o seu FAB, então a troca precisa redesenhar a tela.
   void _aoTrocarAba() {
     if (_abas.index == _abaAtual) return;
     setState(() => _abaAtual = _abas.index);
@@ -73,20 +81,20 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
         bottom: pronto
             ? TabBar(
                 controller: _abas,
+                // Com 4 abas fixas o rótulo "Participantes" era cortado; assim
+                // cada aba ocupa a largura do próprio texto.
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 tabs: const [
                   Tab(text: 'Despesas'),
+                  Tab(text: 'Resumo'),
+                  Tab(text: 'Acertos'),
                   Tab(text: 'Participantes'),
                 ],
               )
             : null,
       ),
-      floatingActionButton: pronto && _abaAtual == _abaDespesas
-          ? FloatingActionButton.extended(
-              onPressed: _lancarDespesa,
-              icon: const Icon(Icons.add),
-              label: const Text('Despesa'),
-            )
-          : null,
+      floatingActionButton: pronto ? _fabDaAba() : null,
       body: switch (detalhe.status) {
         GrupoDetalheStatus.carregando => const Center(
           child: CircularProgressIndicator(),
@@ -105,6 +113,17 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
               aoLancar: _lancarDespesa,
               aoTocarDespesa: _abrirAcoesDaDespesa,
             ),
+            AbaResumo(
+              usuarioId: usuarioId,
+              aoLancarDespesa: _lancarDespesa,
+              // Registrar acerto já vem com a dívida preenchida.
+              aoAcertar: (divida) => _registrarAcerto(divida: divida),
+            ),
+            AbaAcertos(
+              usuarioId: usuarioId,
+              aoRegistrar: _registrarAcerto,
+              aoTocarPagamento: _estornarAcerto,
+            ),
             RefreshIndicator(
               onRefresh: _atualizarGrupo,
               child: AbaParticipantes(
@@ -120,8 +139,23 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     );
   }
 
+  Widget? _fabDaAba() => switch (_abaAtual) {
+    _abaDespesas => FloatingActionButton.extended(
+      onPressed: _lancarDespesa,
+      icon: const Icon(Icons.add),
+      label: const Text('Despesa'),
+    ),
+    _abaAcertos => FloatingActionButton.extended(
+      onPressed: () => _registrarAcerto(),
+      icon: const Icon(Icons.handshake_outlined),
+      label: const Text('Acerto'),
+    ),
+    _ => null,
+  };
+
   Future<void> _lancarDespesa() async {
     final despesas = context.read<DespesasProvider>();
+    final resumo = context.read<ResumoProvider>();
     final dashboard = context.read<DashboardProvider>();
 
     final lancou = await FormDespesaSheet.mostrar(
@@ -136,8 +170,11 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
       ),
     );
 
-    // Uma despesa nova mexe no total gasto e nos saldos do Início.
-    if (lancou == true) dashboard.atualizarEmSegundoPlano();
+    // Uma despesa nova refaz o rateio do grupo e mexe nos saldos do Início.
+    if (lancou == true) {
+      resumo.atualizarEmSegundoPlano();
+      dashboard.atualizarEmSegundoPlano();
+    }
   }
 
   Future<void> _abrirAcoesDaDespesa(Despesa despesa) async {
@@ -160,6 +197,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
 
   Future<void> _editarDespesa(Despesa despesa) async {
     final despesas = context.read<DespesasProvider>();
+    final resumo = context.read<ResumoProvider>();
     final dashboard = context.read<DashboardProvider>();
 
     final salvou = await FormDespesaSheet.mostrar(
@@ -177,7 +215,10 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     );
 
     // Mudar valor ou data mexe no rateio, e o Início mostra esse total.
-    if (salvou == true) dashboard.atualizarEmSegundoPlano();
+    if (salvou == true) {
+      resumo.atualizarEmSegundoPlano();
+      dashboard.atualizarEmSegundoPlano();
+    }
   }
 
   Future<void> _excluirDespesa(Despesa despesa) async {
@@ -193,15 +234,90 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     if (!confirmou || !mounted) return;
 
     final despesas = context.read<DespesasProvider>();
+    final resumo = context.read<ResumoProvider>();
     final dashboard = context.read<DashboardProvider>();
 
     try {
       await despesas.excluir(despesa.id);
+      resumo.atualizarEmSegundoPlano();
       dashboard.atualizarEmSegundoPlano();
     } on ApiException catch (e) {
       _avisar(e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao excluir despesa: $e');
+      _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
+    }
+  }
+
+  /// Vem do FAB (em branco) ou de uma dívida do resumo (já preenchido).
+  Future<void> _registrarAcerto({Divida? divida}) async {
+    final usuarioId = context.read<AuthProvider>().usuario?.id;
+    final grupo = context.read<GrupoDetalheProvider>().grupo;
+    if (grupo == null) return;
+
+    // Pagar a si mesmo é 400 na API: o usuário logado fica fora da lista.
+    final candidatos = grupo.participantes
+        .where((p) => p.id != usuarioId)
+        .toList();
+    if (candidatos.isEmpty) {
+      _avisar('Você é o único participante — não há para quem pagar.');
+      return;
+    }
+
+    final pagamentos = context.read<PagamentosProvider>();
+    final resumo = context.read<ResumoProvider>();
+    final dashboard = context.read<DashboardProvider>();
+
+    final registrou = await FormAcertoSheet.mostrar(
+      context,
+      candidatos: candidatos,
+      recebedorInicial: divida?.credor,
+      valorInicial: divida?.valor,
+      aoConfirmar: (dados) => pagamentos.registrar(
+        recebedorId: dados.recebedorId,
+        valor: dados.valor,
+        data: dados.data,
+      ),
+    );
+
+    // O acerto abate os saldos: some (ou encolhe) a dívida no resumo.
+    if (registrou == true) {
+      resumo.atualizarEmSegundoPlano();
+      dashboard.atualizarEmSegundoPlano();
+    }
+  }
+
+  Future<void> _estornarAcerto(Pagamento pagamento) async {
+    final usuarioId = context.read<AuthProvider>().usuario?.id;
+    if (!pagamento.podeEstornar(usuarioId)) {
+      _avisar('Só quem registrou o acerto pode estorná-lo.');
+      return;
+    }
+
+    final confirmou = await confirmarAcao(
+      context,
+      titulo: 'Estornar acerto?',
+      mensagem:
+          'O pagamento de ${Formatters.dinheiro(pagamento.valor)} para '
+          '${pagamento.recebedor.nome} sai do grupo e a dívida volta a '
+          'aparecer no resumo.',
+      textoConfirmar: 'Estornar',
+      perigoso: true,
+    );
+    if (!confirmou || !mounted) return;
+
+    final pagamentos = context.read<PagamentosProvider>();
+    final resumo = context.read<ResumoProvider>();
+    final dashboard = context.read<DashboardProvider>();
+
+    try {
+      await pagamentos.excluir(pagamento.id);
+      resumo.atualizarEmSegundoPlano();
+      dashboard.atualizarEmSegundoPlano();
+    } on ApiException catch (e) {
+      _avisar(e.message);
+    } on Exception catch (e) {
+      debugPrint('Erro inesperado ao estornar o acerto: $e');
       _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -344,13 +460,15 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     }
   }
 
-  /// Toda alteração aqui mexe na lista de grupos (nome, nº de participantes) e
-  /// nos números do Início (o rateio muda com quem entra ou sai).
+  /// Toda alteração aqui mexe na lista de grupos (nome, nº de participantes),
+  /// no rateio do grupo e nos números do Início (quem entra ou sai muda o
+  /// valor por pessoa).
   void _refletirAlteracao() {
     final atualizado = context.read<GrupoDetalheProvider>().grupo;
     if (atualizado != null) {
       context.read<GruposProvider>().substituir(atualizado);
     }
+    context.read<ResumoProvider>().atualizarEmSegundoPlano();
     context.read<DashboardProvider>().atualizarEmSegundoPlano();
   }
 

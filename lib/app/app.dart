@@ -11,6 +11,7 @@ import 'package:allypay_app/service/auth_service.dart';
 import 'package:allypay_app/service/dashboard_service.dart';
 import 'package:allypay_app/service/despesa_service.dart';
 import 'package:allypay_app/service/grupo_service.dart';
+import 'package:allypay_app/service/pagamento_service.dart';
 import 'package:allypay_app/app/router.dart';
 import 'package:allypay_app/app/theme/app_theme.dart';
 
@@ -26,6 +27,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
   late final DashboardService _dashboardService;
   late final GrupoService _grupoService;
   late final DespesaService _despesaService;
+  late final PagamentoService _pagamentoService;
   late final GoRouter _router;
 
   @override
@@ -42,6 +44,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
     _dashboardService = DashboardService(dio);
     _grupoService = GrupoService(dio);
     _despesaService = DespesaService(dio);
+    _pagamentoService = PagamentoService(dio);
     // Refresh que falha no meio de uma sessão → derruba pro login.
     interceptor.onSessionExpired = _auth.handleSessionExpired;
 
@@ -65,6 +68,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
         Provider.value(value: _dashboardService),
         Provider.value(value: _grupoService),
         Provider.value(value: _despesaService),
+        Provider.value(value: _pagamentoService),
       ],
       child: MaterialApp.router(
         title: 'AllyPay',

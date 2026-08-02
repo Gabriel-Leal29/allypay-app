@@ -6,6 +6,8 @@ import 'package:allypay_app/providers/dashboard_provider.dart';
 import 'package:allypay_app/providers/despesas_provider.dart';
 import 'package:allypay_app/providers/grupo_detalhe_provider.dart';
 import 'package:allypay_app/providers/grupos_provider.dart';
+import 'package:allypay_app/providers/pagamentos_provider.dart';
+import 'package:allypay_app/providers/resumo_provider.dart';
 import 'package:allypay_app/screens/auth/login_screen.dart';
 import 'package:allypay_app/screens/auth/register_screen.dart';
 import 'package:allypay_app/screens/auth/splash_screen.dart';
@@ -16,6 +18,7 @@ import 'package:allypay_app/screens/perfil/perfil_screen.dart';
 import 'package:allypay_app/service/dashboard_service.dart';
 import 'package:allypay_app/service/despesa_service.dart';
 import 'package:allypay_app/service/grupo_service.dart';
+import 'package:allypay_app/service/pagamento_service.dart';
 import 'package:allypay_app/widgets/scaffold_with_nav_bar.dart';
 
 abstract final class AppRoutes {
@@ -142,6 +145,20 @@ GoRouter createRouter(AuthProvider auth) {
                             create: (context) =>
                                 DespesasProvider(
                                   context.read<DespesaService>(),
+                                  id,
+                                )..carregar(),
+                          ),
+                          ChangeNotifierProvider(
+                            create: (context) =>
+                                ResumoProvider(
+                                  context.read<GrupoService>(),
+                                  id,
+                                )..carregar(),
+                          ),
+                          ChangeNotifierProvider(
+                            create: (context) =>
+                                PagamentosProvider(
+                                  context.read<PagamentoService>(),
                                   id,
                                 )..carregar(),
                           ),
