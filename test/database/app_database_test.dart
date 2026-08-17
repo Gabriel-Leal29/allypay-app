@@ -1,0 +1,91 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:allypay_app/database/app_database.dart';
+import 'package:allypay_app/model/sync/estado_sync.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() => db = AppDatabase.paraTeste(NativeDatabase.memory()));
+  tearDown(() => db.close());
+
+  Future<int> inserirGrupo({
+    int? idRemoto,
+    EstadoSync estado = EstadoSync.sincronizado,
+  }) {
+    return db
+        .into(db.grupos)
+        .insert(
+          GruposCompanion.insert(
+            idRemoto: Value(idRemoto),
+            nomeGrupo: 'Viagem',
+            estadoSync: estado,
+          ),
+        );
+  }
+
+  test('abre no schema v1 com as quatro tabelas vazias', () async {
+    expect(db.schemaVersion, 1);
+
+    expect(await db.select(db.grupos).get(), isEmpty);
+    expect(await db.select(db.participantes).get(), isEmpty);
+    expect(await db.select(db.despesas).get(), isEmpty);
+    expect(await db.select(db.pagamentos).get(), isEmpty);
+  });
+
+  test('participante some junto com o grupo (cascade ligado)', () async {
+    final grupoLocal = await inserirGrupo(idRemoto: 10);
+    await db
+        .into(db.participantes)
+        .insert(
+          ParticipantesCompanion.insert(
+            grupoLocal: grupoLocal,
+            usuarioId: 7,
+            nome: 'Gabriel',
+          ),
+        );
+
+    await (db.delete(db.grupos)..where((g) => g.idLocal.equals(grupoLocal)))
+        .go();
+
+    expect(await db.select(db.participantes).get(), isEmpty);
+  });
+
+  test('dois grupos pendentes convivem sem idRemoto', () async {
+    await inserirGrupo(estado: EstadoSync.criacaoPendente);
+    await inserirGrupo(estado: EstadoSync.criacaoPendente);
+
+    final pendentes = await (db.select(
+      db.grupos,
+    )..where((g) => g.idRemoto.isNull())).get();
+
+    expect(pendentes, hasLength(2));
+    expect(pendentes.every((g) => g.estadoSync.pendente), isTrue);
+  });
+
+  test('despesa nasce presa ao grupo local, mesmo sem id remoto', () async {
+    final grupoLocal = await inserirGrupo(estado: EstadoSync.criacaoPendente);
+
+    await db
+        .into(db.despesas)
+        .insert(
+          DespesasCompanion.insert(
+            grupoLocal: grupoLocal,
+            descricao: 'Gasolina',
+            valor: 120.50,
+            data: DateTime(2026, 8, 2),
+            pagoPorId: 7,
+            pagoPorNome: 'Gabriel',
+            estadoSync: EstadoSync.criacaoPendente,
+          ),
+        );
+
+    final despesa = await db.select(db.despesas).getSingle();
+
+    expect(despesa.idRemoto, isNull);
+    expect(despesa.grupoLocal, grupoLocal);
+    expect(despesa.estadoSync, EstadoSync.criacaoPendente);
+  });
+}

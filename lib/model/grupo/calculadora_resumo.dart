@@ -1,0 +1,119 @@
+import 'dart:math';
+
+import 'package:allypay_app/core/utils/dinheiro.dart';
+import 'package:allypay_app/model/auth/usuario_resumo.dart';
+import 'package:allypay_app/model/despesa/despesa.dart';
+import 'package:allypay_app/model/grupo/divida.dart';
+import 'package:allypay_app/model/grupo/grupo.dart';
+import 'package:allypay_app/model/grupo/resumo_grupo.dart';
+import 'package:allypay_app/model/pagamento/pagamento.dart';
+
+/// Refaz no app a conta que o backend faz em `SaldoCalculator`, para o resumo
+/// continuar de pé offline e já contar a despesa que ainda não subiu.
+abstract final class CalculadoraResumo {
+  static ResumoGrupo resumo({
+    required Grupo grupo,
+    required List<Despesa> despesas,
+    required List<Pagamento> pagamentos,
+  }) {
+    final participantes = grupo.participantes;
+    final total = Dinheiro.somar(despesas.map((d) => d.valor));
+    final porPessoa = Dinheiro.dividirMeioAcima(total, participantes.length);
+
+    return ResumoGrupo(
+      grupoId: grupo.id,
+      grupoNome: grupo.nomeGrupo,
+      totalDespesas: Dinheiro.reais(total),
+      valorPorPessoa: Dinheiro.reais(porPessoa),
+      participantes: [
+        for (final pessoa in participantes)
+          _linhaDe(pessoa, porPessoa, despesas, pagamentos),
+      ],
+    );
+  }
+
+  /// Saldo de uma pessoa só, sem montar o resumo inteiro — é o que o dashboard
+  /// precisa de cada grupo.
+  static double saldoDe({
+    required int usuarioId,
+    required Grupo grupo,
+    required List<Despesa> despesas,
+    required List<Pagamento> pagamentos,
+  }) {
+    final linha = resumo(
+      grupo: grupo,
+      despesas: despesas,
+      pagamentos: pagamentos,
+    ).de(usuarioId);
+    return linha?.saldo ?? 0;
+  }
+
+  /// Transferências mínimas, na mesma ordem do backend: credores e devedores
+  /// ordenados por id e casados dois a dois pelo menor valor.
+  static List<Divida> dividas(ResumoGrupo resumo) {
+    final credores = <_Conta>[];
+    final devedores = <_Conta>[];
+
+    for (final linha in resumo.participantes) {
+      final saldo = Dinheiro.centavos(linha.saldo);
+      if (saldo > 0) credores.add(_Conta(linha.usuario, saldo));
+      if (saldo < 0) devedores.add(_Conta(linha.usuario, -saldo));
+    }
+
+    credores.sort(_porId);
+    devedores.sort(_porId);
+
+    final dividas = <Divida>[];
+    var i = 0;
+    var j = 0;
+    while (i < devedores.length && j < credores.length) {
+      final valor = min(devedores[i].valor, credores[j].valor);
+
+      dividas.add(
+        Divida(
+          devedor: devedores[i].usuario,
+          credor: credores[j].usuario,
+          valor: Dinheiro.reais(valor),
+        ),
+      );
+
+      devedores[i].valor -= valor;
+      credores[j].valor -= valor;
+      if (devedores[i].valor == 0) i++;
+      if (credores[j].valor == 0) j++;
+    }
+    return dividas;
+  }
+
+  static ParticipanteResumo _linhaDe(
+    UsuarioResumo pessoa,
+    int porPessoa,
+    List<Despesa> despesas,
+    List<Pagamento> pagamentos,
+  ) {
+    final pagou = Dinheiro.somar(
+      despesas.where((d) => d.pagoPor.id == pessoa.id).map((d) => d.valor),
+    );
+    final quitou = Dinheiro.somar(
+      pagamentos.where((p) => p.pagador.id == pessoa.id).map((p) => p.valor),
+    );
+    final recebeu = Dinheiro.somar(
+      pagamentos.where((p) => p.recebedor.id == pessoa.id).map((p) => p.valor),
+    );
+
+    return ParticipanteResumo(
+      usuario: pessoa,
+      pagou: Dinheiro.reais(pagou),
+      saldo: Dinheiro.reais(pagou - porPessoa + quitou - recebeu),
+    );
+  }
+
+  static int _porId(_Conta a, _Conta b) => a.usuario.id.compareTo(b.usuario.id);
+}
+
+class _Conta {
+  _Conta(this.usuario, this.valor);
+
+  final UsuarioResumo usuario;
+  int valor;
+}

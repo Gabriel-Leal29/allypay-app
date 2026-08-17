@@ -13,6 +13,7 @@ class ListaAcertos extends StatelessWidget {
     required this.carregandoMais,
     required this.aoCarregarMais,
     this.aoTocar,
+    this.aoReenviar,
   });
 
   final List<Pagamento> pagamentos;
@@ -21,6 +22,7 @@ class ListaAcertos extends StatelessWidget {
   final bool carregandoMais;
   final VoidCallback aoCarregarMais;
   final ValueChanged<Pagamento>? aoTocar;
+  final ValueChanged<Pagamento>? aoReenviar;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +48,9 @@ class ListaAcertos extends StatelessWidget {
           pagamento: pagamento,
           usuarioId: usuarioId,
           onTap: aoTocar == null ? null : () => aoTocar!(pagamento),
+          aoReenviar: aoReenviar == null
+              ? null
+              : () => aoReenviar!(pagamento),
         );
       },
     );
