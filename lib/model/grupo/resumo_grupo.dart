@@ -1,4 +1,3 @@
-import 'package:allypay_app/core/utils/json_parse.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 
 class ParticipanteResumo {
@@ -24,13 +23,6 @@ class ParticipanteResumo {
   // Sempre positivo — o sinal vira cor e texto na tela, não número negativo.
   double get valorAbsoluto => saldo.abs();
 
-  factory ParticipanteResumo.fromJson(Map<String, dynamic> json) {
-    return ParticipanteResumo(
-      usuario: UsuarioResumo.fromJson(json['usuario'] as Map<String, dynamic>),
-      pagou: JsonParse.decimal(json['pagou']),
-      saldo: JsonParse.decimal(json['saldo']),
-    );
-  }
 }
 
 class ResumoGrupo {
@@ -42,7 +34,8 @@ class ResumoGrupo {
     required this.participantes,
   });
 
-  final int grupoId;
+  // Null enquanto o grupo só existe no aparelho.
+  final int? grupoId;
   final String grupoNome;
   final double totalDespesas;
 
@@ -61,18 +54,5 @@ class ResumoGrupo {
       if (participante.usuario.id == usuarioId) return participante;
     }
     return null;
-  }
-
-  factory ResumoGrupo.fromJson(Map<String, dynamic> json) {
-    final lista = json['participantes'] as List<dynamic>? ?? const [];
-    return ResumoGrupo(
-      grupoId: JsonParse.inteiro(json['grupoId']),
-      grupoNome: json['grupoNome'] as String? ?? '',
-      totalDespesas: JsonParse.decimal(json['totalDespesas']),
-      valorPorPessoa: JsonParse.decimal(json['valorPorPessoa']),
-      participantes: lista
-          .map((e) => ParticipanteResumo.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
   }
 }

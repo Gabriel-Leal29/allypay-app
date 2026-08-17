@@ -1,16 +1,16 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/database/repository/resumo_repository.dart';
 import 'package:allypay_app/model/grupo/divida.dart';
 import 'package:allypay_app/model/grupo/resumo_grupo.dart';
-import 'package:allypay_app/service/grupo_service.dart';
 
 enum ResumoStatus { carregando, pronto, erro }
 
 class ResumoProvider extends ChangeNotifier {
-  ResumoProvider(this._service, this.grupoId);
+  ResumoProvider(this._repository, this.grupoId);
 
-  final GrupoService _service;
+  final ResumoRepository _repository;
   final int grupoId;
 
   ResumoStatus _status = ResumoStatus.carregando;
@@ -30,22 +30,23 @@ class ResumoProvider extends ChangeNotifier {
     _erro = null;
     notifyListeners();
 
+    await _mostrarCache();
+
     try {
-      await _buscar();
+      _aplicar(await _repository.sincronizar(grupoId));
       _status = ResumoStatus.pronto;
+      _erro = null;
     } on ApiException catch (e) {
-      _erro = e;
-      _status = ResumoStatus.erro;
+      _guardarSeNaoHaDados(e);
     } on Exception catch (e) {
-      _erro = ApiException.inesperada(e);
-      _status = ResumoStatus.erro;
+      _guardarSeNaoHaDados(ApiException.inesperada(e));
     }
     notifyListeners();
   }
 
   Future<void> atualizar() async {
     try {
-      await _buscar();
+      _aplicar(await _repository.sincronizar(grupoId));
       _status = ResumoStatus.pronto;
       _erro = null;
       notifyListeners();
@@ -58,23 +59,38 @@ class ResumoProvider extends ChangeNotifier {
     }
   }
 
-  // Chamado depois de mexer em despesa ou acerto, com o usuário em outra aba:
-  // recarrega calado, sem loading e sem transformar falha em aviso.
+  /// Outra aba mexeu em despesa ou acerto. Não vai à rede: a alteração já está
+  /// no banco local, então refazer a conta em cima dele é instantâneo e —
+  /// principalmente — funciona offline, que é quando a despesa fica pendente.
   void atualizarEmSegundoPlano() {
-    atualizar().catchError(
-      (Object erro) => debugPrint('Resumo não recarregou: $erro'),
+    _recalcular().catchError(
+      (Object erro) => debugPrint('Resumo não recalculou: $erro'),
     );
   }
 
-  // As duas chamadas saem juntas: a aba espera a mais lenta, não a soma das
-  // duas. Future.wait devolve na ordem da lista — daí os casts.
-  Future<void> _buscar() async {
-    final respostas = await Future.wait([
-      _service.resumo(grupoId),
-      _service.dividas(grupoId),
-    ]);
-    _resumo = respostas[0] as ResumoGrupo;
-    _dividas = respostas[1] as List<Divida>;
+  Future<void> _recalcular() async {
+    final local = await _repository.lerCache(grupoId);
+    if (local == null) return;
+    _aplicar(local);
+    _status = ResumoStatus.pronto;
+    notifyListeners();
+  }
+
+  Future<void> _mostrarCache() async {
+    try {
+      final cache = await _repository.lerCache(grupoId);
+      if (cache == null) return;
+      _aplicar(cache);
+      _status = ResumoStatus.pronto;
+      notifyListeners();
+    } on Exception catch (e) {
+      debugPrint('Resumo local não pôde ser calculado: $e');
+    }
+  }
+
+  void _aplicar(Fechamento fechamento) {
+    _resumo = fechamento.resumo;
+    _dividas = fechamento.dividas;
   }
 
   void _guardarSeNaoHaDados(ApiException erro) {

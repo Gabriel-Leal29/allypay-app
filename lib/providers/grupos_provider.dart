@@ -1,16 +1,20 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/database/repository/grupo_repository.dart';
+import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/model/pagina.dart';
-import 'package:allypay_app/service/grupo_service.dart';
 
 enum GruposStatus { carregando, pronto, erro }
 
 class GruposProvider extends ChangeNotifier {
-  GruposProvider(this._service);
+  GruposProvider(this._repository, this.dono);
 
-  final GrupoService _service;
+  final GrupoRepository _repository;
+
+  /// Quem cria o grupo offline: sem servidor para carimbar, o app já grava o
+  /// criador como dono e primeiro participante.
+  final UsuarioResumo dono;
 
   GruposStatus _status = GruposStatus.carregando;
   final List<Grupo> _grupos = [];
@@ -25,29 +29,32 @@ class GruposProvider extends ChangeNotifier {
   bool get carregandoMais => _carregandoMais;
   bool get temMais => _proximaPagina != null;
 
-  /// Primeira página. A falha vira estado — é assim que a tela se desenha.
+  /// Cache primeiro, rede depois: a tela mostra o que o aparelho já sabe e
+  /// troca pelos dados novos quando (e se) eles chegarem.
   Future<void> carregar() async {
     _status = GruposStatus.carregando;
     _erro = null;
     notifyListeners();
 
+    await _lerDoBanco();
+    if (_grupos.isNotEmpty) notifyListeners();
+
     try {
-      _substituirPor(await _service.listar());
+      await _sincronizar();
       _status = GruposStatus.pronto;
+      _erro = null;
     } on ApiException catch (e) {
-      _erro = e;
-      _status = GruposStatus.erro;
+      _guardarSeNaoHaDados(e);
     } on Exception catch (e) {
-      _erro = ApiException.inesperada(e);
-      _status = GruposStatus.erro;
+      _guardarSeNaoHaDados(ApiException.inesperada(e));
     }
     notifyListeners();
   }
 
-  /// Pull-to-refresh: volta para a primeira página e a falha sobe para a tela.
+  /// Pull-to-refresh: a falha sobe para a tela.
   Future<void> atualizar() async {
     try {
-      _substituirPor(await _service.listar());
+      await _sincronizar();
       _status = GruposStatus.pronto;
       _erro = null;
       notifyListeners();
@@ -60,8 +67,6 @@ class GruposProvider extends ChangeNotifier {
     }
   }
 
-  /// Próxima página, somando à lista atual. A falha sobe: os grupos já
-  /// carregados continuam na tela, só o "carregar mais" que não funcionou.
   Future<void> carregarMais() async {
     final pagina = _proximaPagina;
     if (pagina == null || _carregandoMais) return;
@@ -70,47 +75,70 @@ class GruposProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final nova = await _service.listar(page: pagina);
-      _grupos.addAll(nova.content);
-      _proximaPagina = nova.proximaPagina;
+      _proximaPagina = (await _repository.sincronizar(
+        page: pagina,
+      )).proximaPagina;
+      await _lerDoBanco();
     } finally {
       _carregandoMais = false;
       notifyListeners();
     }
   }
 
-  /// O `POST` devolve o grupo pronto, então ele entra direto na lista — sem uma
-  /// segunda ida à rede só para descobrir o que acabamos de criar.
+  /// O grupo nasce no aparelho e entra na lista na hora, com ou sem rede.
   Future<Grupo> criar(String nomeGrupo) async {
-    final grupo = await _service.criar(nomeGrupo);
-    _grupos
-      ..add(grupo)
-      ..sort(_porNome);
+    final grupo = await _repository.criar(nomeGrupo, dono: dono);
+    await _lerDoBanco();
     notifyListeners();
     return grupo;
   }
 
-  /// Reflete na lista o que a tela de detalhe alterou (nome, participantes),
-  /// sem recarregar a página inteira.
+  /// Reflete na lista o que a tela de detalhe alterou (nome, participantes).
   void substituir(Grupo grupo) {
-    final indice = _grupos.indexWhere((g) => g.id == grupo.id);
+    final indice = _grupos.indexWhere((g) => g.idLocal == grupo.idLocal);
     if (indice == -1) return;
     _grupos[indice] = grupo;
     _grupos.sort(_porNome);
     notifyListeners();
   }
 
-  /// Grupo excluído, ou do qual o usuário saiu — some da lista sem ir à rede.
-  void remover(int grupoId) {
-    _grupos.removeWhere((g) => g.id == grupoId);
+  /// Grupo excluído, ou do qual o usuário saiu. Quem apagou do banco foi o
+  /// repositório; aqui é só tirar da lista em memória.
+  void remover(int idLocal) {
+    _grupos.removeWhere((g) => g.idLocal == idLocal);
     notifyListeners();
   }
 
-  void _substituirPor(Pagina<Grupo> pagina) {
+  /// Reenvio manual de um grupo que ficou para trás.
+  Future<void> reenviar(Grupo grupo) async {
+    final idLocal = grupo.idLocal;
+    if (idLocal == null) return;
+    try {
+      await _repository.enviarPendente(idLocal);
+    } finally {
+      await _lerDoBanco();
+      notifyListeners();
+    }
+  }
+
+  Future<void> _sincronizar() async {
+    // Sobe os grupos criados offline antes de baixar: senão a listagem nova
+    // chegaria sem eles.
+    await _repository.enviarPendentes();
+    _proximaPagina = (await _repository.sincronizar()).proximaPagina;
+    await _lerDoBanco();
+  }
+
+  Future<void> _lerDoBanco() async {
+    final cache = await _repository.lerCache();
     _grupos
       ..clear()
-      ..addAll(pagina.content);
-    _proximaPagina = pagina.proximaPagina;
+      ..addAll(cache);
+
+    if (_grupos.isNotEmpty) {
+      _status = GruposStatus.pronto;
+      _erro = null;
+    }
   }
 
   // Mesma ordenação da API, para o grupo novo cair no lugar certo da lista.

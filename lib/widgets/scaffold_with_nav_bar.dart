@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:allypay_app/widgets/faixa_conexao.dart';
+
 /// Casca com as bottom tabs (Início · Grupos · Perfil) usada pelo
 /// `StatefulShellRoute` do go_router. Cada aba mantém sua própria pilha de
 /// navegação.
@@ -12,7 +14,13 @@ class ScaffoldWithNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: navigationShell,
+      // A faixa fica acima de tudo: o aviso de offline vale para as três abas.
+      body: Column(
+        children: [
+          const FaixaConexao(),
+          Expanded(child: navigationShell),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) => navigationShell.goBranch(

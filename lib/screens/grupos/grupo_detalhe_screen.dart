@@ -112,6 +112,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
               usuarioId: usuarioId,
               aoLancar: _lancarDespesa,
               aoTocarDespesa: _abrirAcoesDaDespesa,
+              aoReenviarDespesa: _reenviarDespesa,
             ),
             AbaResumo(
               usuarioId: usuarioId,
@@ -123,6 +124,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
               usuarioId: usuarioId,
               aoRegistrar: _registrarAcerto,
               aoTocarPagamento: _estornarAcerto,
+              aoReenviarPagamento: _reenviarAcerto,
             ),
             RefreshIndicator(
               onRefresh: _atualizarGrupo,
@@ -177,13 +179,31 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     }
   }
 
+  Future<void> _reenviarDespesa(Despesa despesa) async {
+    final despesas = context.read<DespesasProvider>();
+    final resumo = context.read<ResumoProvider>();
+    final dashboard = context.read<DashboardProvider>();
+
+    try {
+      await despesas.reenviar(despesa);
+      resumo.atualizarEmSegundoPlano();
+      dashboard.atualizarEmSegundoPlano();
+      _avisar('Despesa enviada.');
+    } on ApiException catch (e) {
+      _avisar(e.message);
+    } on Exception catch (e) {
+      debugPrint('Erro inesperado ao reenviar a despesa: $e');
+      _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
+    }
+  }
+
   Future<void> _abrirAcoesDaDespesa(Despesa despesa) async {
     final usuarioId = context.read<AuthProvider>().usuario?.id;
 
     final acao = await AcoesDespesaSheet.mostrar(
       context,
       despesa: despesa,
-      podeEditar: despesa.pagoPor.id == usuarioId,
+      podeEditar: despesa.podeEditar(usuarioId),
     );
     if (acao == null || !mounted) return;
 
@@ -206,7 +226,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
       textoBotao: 'Salvar',
       despesa: despesa,
       aoConfirmar: (dados) => despesas.editar(
-        despesa.id,
+        despesa,
         descricao: dados.descricao,
         valor: dados.valor,
         data: dados.data,
@@ -238,7 +258,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     final dashboard = context.read<DashboardProvider>();
 
     try {
-      await despesas.excluir(despesa.id);
+      await despesas.excluir(despesa);
       resumo.atualizarEmSegundoPlano();
       dashboard.atualizarEmSegundoPlano();
     } on ApiException catch (e) {
@@ -274,7 +294,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
       recebedorInicial: divida?.credor,
       valorInicial: divida?.valor,
       aoConfirmar: (dados) => pagamentos.registrar(
-        recebedorId: dados.recebedorId,
+        recebedor: dados.recebedor,
         valor: dados.valor,
         data: dados.data,
       ),
@@ -284,6 +304,24 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     if (registrou == true) {
       resumo.atualizarEmSegundoPlano();
       dashboard.atualizarEmSegundoPlano();
+    }
+  }
+
+  Future<void> _reenviarAcerto(Pagamento pagamento) async {
+    final pagamentos = context.read<PagamentosProvider>();
+    final resumo = context.read<ResumoProvider>();
+    final dashboard = context.read<DashboardProvider>();
+
+    try {
+      await pagamentos.reenviar(pagamento);
+      resumo.atualizarEmSegundoPlano();
+      dashboard.atualizarEmSegundoPlano();
+      _avisar('Acerto enviado.');
+    } on ApiException catch (e) {
+      _avisar(e.message);
+    } on Exception catch (e) {
+      debugPrint('Erro inesperado ao reenviar o acerto: $e');
+      _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
 
@@ -311,7 +349,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     final dashboard = context.read<DashboardProvider>();
 
     try {
-      await pagamentos.excluir(pagamento.id);
+      await pagamentos.excluir(pagamento);
       resumo.atualizarEmSegundoPlano();
       dashboard.atualizarEmSegundoPlano();
     } on ApiException catch (e) {
@@ -449,7 +487,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
 
     try {
       await acao();
-      grupos.remover(grupo.id);
+      grupos.remover(grupo.idLocal!);
       dashboard.atualizarEmSegundoPlano();
       router.pop();
     } on ApiException catch (e) {

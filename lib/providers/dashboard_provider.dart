@@ -1,15 +1,16 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/database/repository/dashboard_repository.dart';
 import 'package:allypay_app/model/dashboard/dashboard_resumo.dart';
-import 'package:allypay_app/service/dashboard_service.dart';
 
 enum DashboardStatus { carregando, pronto, erro }
 
 class DashboardProvider extends ChangeNotifier {
-  DashboardProvider(this._service);
+  DashboardProvider(this._repository, this.usuarioId);
 
-  final DashboardService _service;
+  final DashboardRepository _repository;
+  final int usuarioId;
 
   DashboardStatus _status = DashboardStatus.carregando;
   DashboardResumo? _resumo;
@@ -22,33 +23,30 @@ class DashboardProvider extends ChangeNotifier {
   /// novo, avisar que está offline) a partir do `tipo`.
   ApiException? get erro => _erro;
 
-  /// Primeira carga. Aqui a falha **não** é lançada: "não carregou" é um estado
-  /// desta tela, e é assim que ela se desenha.
   Future<void> carregar() async {
     _status = DashboardStatus.carregando;
     _erro = null;
     notifyListeners();
 
+    await _mostrarCache();
+
     try {
-      _resumo = await _service.carregar();
+      _resumo = await _repository.sincronizar(usuarioId);
       _status = DashboardStatus.pronto;
+      _erro = null;
     } on ApiException catch (e) {
-      _erro = e;
-      _status = DashboardStatus.erro;
+      _guardarSeNaoHaDados(e);
     } on Exception catch (e) {
-      // Não veio da API. Sem este bloco a tela ficaria presa em "carregando".
-      _erro = ApiException.inesperada(e);
-      _status = DashboardStatus.erro;
+      _guardarSeNaoHaDados(ApiException.inesperada(e));
     }
     notifyListeners();
   }
 
   /// Pull-to-refresh: não passa por "carregando" porque o RefreshIndicator já
-  /// mostra o progresso e os números atuais continuam na tela. A falha sobe —
-  /// foi uma ação do usuário, quem avisa é a tela.
+  /// mostra o progresso e os números atuais continuam na tela.
   Future<void> atualizar() async {
     try {
-      _resumo = await _service.carregar();
+      _resumo = await _repository.sincronizar(usuarioId);
       _status = DashboardStatus.pronto;
       _erro = null;
       notifyListeners();
@@ -61,14 +59,33 @@ class DashboardProvider extends ChangeNotifier {
     }
   }
 
-  /// Recarrega sem bloquear quem chamou — para quando **outra** tela alterou
-  /// algo que muda os números do Início (criou um grupo, saiu de um). Falha
-  /// aqui não vira aviso: o usuário está em outra tela e o pull-to-refresh do
-  /// Início resolve.
+  /// Outra tela mexeu em despesa ou acerto. Não vai à rede: a alteração já foi
+  /// gravada no banco local, então basta refazer a conta em cima dele — e a
+  /// sincronização completa é cara demais para rodar a cada lançamento.
   void atualizarEmSegundoPlano() {
-    atualizar().catchError(
-      (Object erro) => debugPrint('Dashboard não recarregou: $erro'),
+    _recalcular().catchError(
+      (Object erro) => debugPrint('Dashboard não recalculou: $erro'),
     );
+  }
+
+  Future<void> _recalcular() async {
+    _resumo = await _repository.lerCache(usuarioId);
+    _status = DashboardStatus.pronto;
+    notifyListeners();
+  }
+
+  Future<void> _mostrarCache() async {
+    try {
+      final cache = await _repository.lerCache(usuarioId);
+      // Sem grupo em cache não dá para saber se o usuário não tem grupo ou se
+      // é a primeira abertura: seguir "carregando" evita piscar o empty state.
+      if (cache.vazio) return;
+      _resumo = cache;
+      _status = DashboardStatus.pronto;
+      notifyListeners();
+    } on Exception catch (e) {
+      debugPrint('Dashboard local não pôde ser calculado: $e');
+    }
   }
 
   // Sem nada na tela (refresh depois de uma carga que falhou), o erro volta a

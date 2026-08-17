@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:allypay_app/model/grupo/grupo.dart';
+import 'package:allypay_app/widgets/selo_pendente.dart';
 
 class ItemGrupo extends StatelessWidget {
   const ItemGrupo({
@@ -8,11 +9,15 @@ class ItemGrupo extends StatelessWidget {
     required this.grupo,
     required this.usuarioId,
     this.onTap,
+    this.aoReenviar,
   });
 
   final Grupo grupo;
   final int? usuarioId;
   final VoidCallback? onTap;
+
+  // Tentar subir de novo este grupo. Só aparece quando ele está pendente.
+  final VoidCallback? aoReenviar;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +70,10 @@ class ItemGrupo extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    if (grupo.pendente) ...[
+                      const SizedBox(height: 4),
+                      SeloPendente(aoReenviar: aoReenviar),
+                    ],
                   ],
                 ),
               ),

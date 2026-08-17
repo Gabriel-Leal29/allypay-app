@@ -9,7 +9,11 @@ import 'package:allypay_app/widgets/forms/app_text_field.dart';
 import 'package:allypay_app/widgets/forms/campo_data.dart';
 
 // O que o formulário devolve pronto para o service.
-typedef DadosAcerto = ({int recebedorId, double valor, DateTime? data});
+typedef DadosAcerto = ({
+  UsuarioResumo recebedor,
+  double valor,
+  DateTime? data,
+});
 
 // Bottom-sheet de "registrar acerto". Só fecha quando a API aceita: o erro
 // aparece aqui dentro, com os campos preenchidos.
@@ -122,7 +126,7 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
     try {
       await widget.aoConfirmar((
         // Os validators já garantiram os dois.
-        recebedorId: _recebedor!.id,
+        recebedor: _recebedor!,
         valor: Formatters.valorDeTexto(_valorCtrl.text)!,
         data: _dataEscolhida ? _data : null,
       ));
