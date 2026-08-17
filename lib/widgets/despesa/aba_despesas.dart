@@ -15,11 +15,15 @@ class AbaDespesas extends StatelessWidget {
     required this.usuarioId,
     required this.aoLancar,
     this.aoTocarDespesa,
+    this.aoReenviarDespesa,
   });
 
   final int? usuarioId;
   final VoidCallback aoLancar;
   final ValueChanged<Despesa>? aoTocarDespesa;
+
+  // Reenvio manual de uma despesa que ficou pendente.
+  final ValueChanged<Despesa>? aoReenviarDespesa;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,7 @@ class AbaDespesas extends StatelessWidget {
                 carregandoMais: despesas.carregandoMais,
                 aoCarregarMais: () => _carregarMais(context),
                 aoTocar: aoTocarDespesa,
+                aoReenviar: aoReenviarDespesa,
               ),
       ),
     };

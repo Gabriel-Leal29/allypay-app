@@ -1,4 +1,3 @@
-import 'package:allypay_app/core/utils/json_parse.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 
 class Divida {
@@ -17,11 +16,4 @@ class Divida {
 
   bool euRecebo(int? usuarioId) => usuarioId != null && credor.id == usuarioId;
 
-  factory Divida.fromJson(Map<String, dynamic> json) {
-    return Divida(
-      devedor: UsuarioResumo.fromJson(json['devedor'] as Map<String, dynamic>),
-      credor: UsuarioResumo.fromJson(json['credor'] as Map<String, dynamic>),
-      valor: JsonParse.decimal(json['valor']),
-    );
-  }
 }

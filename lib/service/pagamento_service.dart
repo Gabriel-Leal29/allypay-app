@@ -29,6 +29,7 @@ class PagamentoService {
     required int recebedorId,
     required double valor,
     DateTime? data,
+    String? chaveIdempotencia,
   }) {
     return chamarApi(() async {
       final resposta = await _dio.post<Map<String, dynamic>>(
@@ -38,6 +39,9 @@ class PagamentoService {
           'valor': valor,
           if (data != null) 'data': Formatters.dataParaApi(data),
         },
+        options: chaveIdempotencia == null
+            ? null
+            : Options(headers: {'Idempotency-Key': chaveIdempotencia}),
       );
       return Pagamento.fromJson(resposta.data!);
     });

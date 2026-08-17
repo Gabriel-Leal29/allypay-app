@@ -1,5 +1,8 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
+import 'package:allypay_app/model/auth/usuario_resumo.dart';
 
 import 'package:allypay_app/providers/auth_provider.dart';
 import 'package:allypay_app/providers/dashboard_provider.dart';
@@ -15,10 +18,11 @@ import 'package:allypay_app/screens/dashboard/dashboard_screen.dart';
 import 'package:allypay_app/screens/grupos/grupo_detalhe_screen.dart';
 import 'package:allypay_app/screens/grupos/grupos_screen.dart';
 import 'package:allypay_app/screens/perfil/perfil_screen.dart';
-import 'package:allypay_app/service/dashboard_service.dart';
-import 'package:allypay_app/service/despesa_service.dart';
-import 'package:allypay_app/service/grupo_service.dart';
-import 'package:allypay_app/service/pagamento_service.dart';
+import 'package:allypay_app/database/repository/dashboard_repository.dart';
+import 'package:allypay_app/database/repository/despesa_repository.dart';
+import 'package:allypay_app/database/repository/grupo_repository.dart';
+import 'package:allypay_app/database/repository/pagamento_repository.dart';
+import 'package:allypay_app/database/repository/resumo_repository.dart';
 import 'package:allypay_app/widgets/scaffold_with_nav_bar.dart';
 
 abstract final class AppRoutes {
@@ -34,9 +38,17 @@ abstract final class AppRoutes {
   static const perfil = 'perfil';
 
   /// Detalhe do grupo: `/grupos/:grupoId` — sub-rota da aba, para a bottom bar
-  /// continuar visível.
+  /// continuar visível. O id da rota é o **local**: um grupo criado offline
+  /// precisa poder ser aberto antes de existir no servidor.
   static const grupoDetalhe = 'grupo-detalhe';
   static const grupoIdParam = 'grupoId';
+}
+
+/// Quem está lançando: offline não há servidor para carimbar o "pago por".
+/// Estas rotas só existem autenticadas, então o usuário está sempre lá.
+UsuarioResumo _autorLogado(BuildContext context) {
+  final usuario = context.read<AuthProvider>().usuario;
+  return UsuarioResumo(id: usuario?.id ?? 0, nome: usuario?.nome ?? '');
 }
 
 /// Router do app. O redirect depende do [AuthProvider]: `refreshListenable`
@@ -92,12 +104,18 @@ GoRouter createRouter(AuthProvider auth) {
           providers: [
             ChangeNotifierProvider(
               create: (context) =>
-                  DashboardProvider(context.read<DashboardService>())
-                    ..carregar(),
+                  DashboardProvider(
+                    context.read<DashboardRepository>(),
+                    // A casca só existe autenticada, então o usuário está lá.
+                    context.read<AuthProvider>().usuario?.id ?? 0,
+                  )..carregar(),
             ),
             ChangeNotifierProvider(
               create: (context) =>
-                  GruposProvider(context.read<GrupoService>())..carregar(),
+                  GruposProvider(
+                    context.read<GrupoRepository>(),
+                    _autorLogado(context),
+                  )..carregar(),
             ),
           ],
           child: ScaffoldWithNavBar(navigationShell: navigationShell),
@@ -125,8 +143,8 @@ GoRouter createRouter(AuthProvider auth) {
                     // Um provider por grupo aberto, criado com o id da rota e
                     // descartado ao voltar.
                     builder: (context, state) {
-                      // Id inválido na URL vira um id que a API não acha: cai
-                      // no 404 e a tela mostra o erro, sem caminho especial.
+                      // Id inválido na URL vira um id que não existe no banco:
+                      // a tela mostra o erro, sem caminho especial.
                       final id =
                           int.tryParse(
                             state.pathParameters[AppRoutes.grupoIdParam] ?? '',
@@ -137,29 +155,31 @@ GoRouter createRouter(AuthProvider auth) {
                           ChangeNotifierProvider(
                             create: (context) =>
                                 GrupoDetalheProvider(
-                                  context.read<GrupoService>(),
+                                  context.read<GrupoRepository>(),
                                   id,
                                 )..carregar(),
                           ),
                           ChangeNotifierProvider(
                             create: (context) =>
                                 DespesasProvider(
-                                  context.read<DespesaService>(),
+                                  context.read<DespesaRepository>(),
                                   id,
+                                  _autorLogado(context),
                                 )..carregar(),
                           ),
                           ChangeNotifierProvider(
                             create: (context) =>
                                 ResumoProvider(
-                                  context.read<GrupoService>(),
+                                  context.read<ResumoRepository>(),
                                   id,
                                 )..carregar(),
                           ),
                           ChangeNotifierProvider(
                             create: (context) =>
                                 PagamentosProvider(
-                                  context.read<PagamentoService>(),
+                                  context.read<PagamentoRepository>(),
                                   id,
+                                  _autorLogado(context),
                                 )..carregar(),
                           ),
                         ],

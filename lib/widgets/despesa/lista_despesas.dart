@@ -13,6 +13,7 @@ class ListaDespesas extends StatelessWidget {
     required this.carregandoMais,
     required this.aoCarregarMais,
     this.aoTocar,
+    this.aoReenviar,
   });
 
   final List<Despesa> despesas;
@@ -21,6 +22,7 @@ class ListaDespesas extends StatelessWidget {
   final bool carregandoMais;
   final VoidCallback aoCarregarMais;
   final ValueChanged<Despesa>? aoTocar;
+  final ValueChanged<Despesa>? aoReenviar;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +50,7 @@ class ListaDespesas extends StatelessWidget {
           // Dentro do grupo, repetir o nome dele em toda linha é ruído.
           mostrarGrupo: false,
           onTap: aoTocar == null ? null : () => aoTocar!(despesa),
+          aoReenviar: aoReenviar == null ? null : () => aoReenviar!(despesa),
         );
       },
     );

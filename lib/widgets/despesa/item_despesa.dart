@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:allypay_app/core/utils/formatters.dart';
 import 'package:allypay_app/model/despesa/despesa.dart';
+import 'package:allypay_app/widgets/selo_pendente.dart';
 
 /// Linha de despesa das listas (dashboard e, depois, o detalhe do grupo).
 class ItemDespesa extends StatelessWidget {
@@ -11,6 +12,7 @@ class ItemDespesa extends StatelessWidget {
     required this.usuarioId,
     this.mostrarGrupo = true,
     this.onTap,
+    this.aoReenviar,
   });
 
   final Despesa despesa;
@@ -22,6 +24,9 @@ class ItemDespesa extends StatelessWidget {
   final bool mostrarGrupo;
 
   final VoidCallback? onTap;
+
+  /// Tentar subir de novo esta despesa. Só aparece quando ela está pendente.
+  final VoidCallback? aoReenviar;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +75,10 @@ class ItemDespesa extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (despesa.pendente) ...[
+                    const SizedBox(height: 4),
+                    SeloPendente(aoReenviar: aoReenviar),
+                  ],
                 ],
               ),
             ),
@@ -99,3 +108,4 @@ class ItemDespesa extends StatelessWidget {
     );
   }
 }
+

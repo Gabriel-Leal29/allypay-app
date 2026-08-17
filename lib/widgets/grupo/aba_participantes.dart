@@ -24,6 +24,7 @@ class AbaParticipantes extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final podeGerenciar = grupo.podeGerenciar(usuarioId);
+    final podeConvidar = grupo.podeConvidar(usuarioId);
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -35,7 +36,7 @@ class AbaParticipantes extends StatelessWidget {
             Expanded(
               child: Text('Participantes', style: theme.textTheme.titleMedium),
             ),
-            if (podeGerenciar)
+            if (podeConvidar)
               TextButton.icon(
                 onPressed: aoAdicionar,
                 icon: const Icon(Icons.person_add_alt),

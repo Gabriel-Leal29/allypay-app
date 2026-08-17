@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/database/repository/grupo_repository.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/service/grupo_service.dart';
 
 enum GrupoDetalheStatus { carregando, pronto, erro }
 
 class GrupoDetalheProvider extends ChangeNotifier {
-  GrupoDetalheProvider(this._service, this.grupoId);
+  GrupoDetalheProvider(this._repository, this.grupoId);
 
-  final GrupoService _service;
+  final GrupoRepository _repository;
   final int grupoId;
 
   GrupoDetalheStatus _status = GrupoDetalheStatus.carregando;
@@ -25,27 +25,42 @@ class GrupoDetalheProvider extends ChangeNotifier {
   /// desabilita os botões para não disparar duas vezes.
   bool get emAcao => _emAcao;
 
+  /// Cache primeiro: sem isso, a tela inteira (e as abas com dado em cache)
+  /// morre no erro de rede.
   Future<void> carregar() async {
     _status = GrupoDetalheStatus.carregando;
     _erro = null;
     notifyListeners();
 
+    await _mostrarCache();
+
     try {
-      _grupo = await _service.buscar(grupoId);
+      _grupo = await _repository.buscar(grupoId);
       _status = GrupoDetalheStatus.pronto;
+      _erro = null;
     } on ApiException catch (e) {
-      _erro = e;
-      _status = GrupoDetalheStatus.erro;
+      _guardarSeNaoHaDados(e);
     } on Exception catch (e) {
-      _erro = ApiException.inesperada(e);
-      _status = GrupoDetalheStatus.erro;
+      _guardarSeNaoHaDados(ApiException.inesperada(e));
     }
     notifyListeners();
   }
 
+  Future<void> _mostrarCache() async {
+    try {
+      final cache = await _repository.lerCacheDeUm(grupoId);
+      if (cache == null) return;
+      _grupo = cache;
+      _status = GrupoDetalheStatus.pronto;
+      notifyListeners();
+    } on Exception catch (e) {
+      debugPrint('Cache do grupo não pôde ser lido: $e');
+    }
+  }
+
   Future<void> atualizar() async {
     try {
-      _grupo = await _service.buscar(grupoId);
+      _grupo = await _repository.buscar(grupoId);
       _status = GrupoDetalheStatus.pronto;
       _erro = null;
       notifyListeners();
@@ -59,20 +74,20 @@ class GrupoDetalheProvider extends ChangeNotifier {
   }
 
   Future<void> renomear(String nomeGrupo) =>
-      _aplicar(() => _service.renomear(grupoId, nomeGrupo));
+      _aplicar(() => _repository.renomear(grupoId, nomeGrupo));
 
   Future<void> adicionarParticipante(String email) =>
-      _aplicar(() => _service.adicionarParticipante(grupoId, email));
+      _aplicar(() => _repository.adicionarParticipante(grupoId, email));
 
   Future<void> removerParticipante(int usuarioId) =>
-      _aplicar(() => _service.removerParticipante(grupoId, usuarioId));
+      _aplicar(() => _repository.removerParticipante(grupoId, usuarioId));
 
   /// `DELETE` é o único que não devolve grupo: depois dele não há mais tela.
   Future<void> excluir() async {
     _emAcao = true;
     notifyListeners();
     try {
-      await _service.excluir(grupoId);
+      await _repository.excluir(grupoId);
     } finally {
       _emAcao = false;
       notifyListeners();
