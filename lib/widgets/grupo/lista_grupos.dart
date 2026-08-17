@@ -14,6 +14,7 @@ class ListaGrupos extends StatelessWidget {
     required this.carregandoMais,
     required this.aoCarregarMais,
     required this.aoAbrir,
+    this.aoReenviar,
   });
 
   final List<Grupo> grupos;
@@ -22,6 +23,7 @@ class ListaGrupos extends StatelessWidget {
   final bool carregandoMais;
   final VoidCallback aoCarregarMais;
   final ValueChanged<Grupo> aoAbrir;
+  final ValueChanged<Grupo>? aoReenviar;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +48,7 @@ class ListaGrupos extends StatelessWidget {
           grupo: grupo,
           usuarioId: usuarioId,
           onTap: () => aoAbrir(grupo),
+          aoReenviar: aoReenviar == null ? null : () => aoReenviar!(grupo),
         );
       },
     );

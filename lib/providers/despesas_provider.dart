@@ -1,18 +1,22 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/database/repository/despesa_repository.dart';
+import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/despesa/categoria.dart';
 import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/model/pagina.dart';
-import 'package:allypay_app/service/despesa_service.dart';
 
 enum DespesasStatus { carregando, pronto, erro }
 
 class DespesasProvider extends ChangeNotifier {
-  DespesasProvider(this._service, this.grupoId);
+  DespesasProvider(this._repository, this.grupoId, this.autor);
 
-  final DespesaService _service;
+  final DespesaRepository _repository;
   final int grupoId;
+
+  /// Quem lança offline: sem servidor para preencher o "pago por", o app
+  /// precisa saber de quem é a despesa para desenhar a linha.
+  final UsuarioResumo autor;
 
   DespesasStatus _status = DespesasStatus.carregando;
   final List<Despesa> _despesas = [];
@@ -27,27 +31,32 @@ class DespesasProvider extends ChangeNotifier {
   bool get carregandoMais => _carregandoMais;
   bool get temMais => _proximaPagina != null;
 
+  bool get temPendentes => _despesas.any((d) => d.pendente);
+
+  /// Cache primeiro, rede depois — a falha só ocupa a tela sem nada em cache.
   Future<void> carregar() async {
     _status = DespesasStatus.carregando;
     _erro = null;
     notifyListeners();
 
+    await _lerDoBanco();
+    if (_despesas.isNotEmpty) notifyListeners();
+
     try {
-      _substituirPor(await _service.listar(grupoId));
+      await _sincronizar();
       _status = DespesasStatus.pronto;
+      _erro = null;
     } on ApiException catch (e) {
-      _erro = e;
-      _status = DespesasStatus.erro;
+      _guardarSeNaoHaDados(e);
     } on Exception catch (e) {
-      _erro = ApiException.inesperada(e);
-      _status = DespesasStatus.erro;
+      _guardarSeNaoHaDados(ApiException.inesperada(e));
     }
     notifyListeners();
   }
 
   Future<void> atualizar() async {
     try {
-      _substituirPor(await _service.listar(grupoId));
+      await _sincronizar();
       _status = DespesasStatus.pronto;
       _erro = null;
       notifyListeners();
@@ -68,9 +77,11 @@ class DespesasProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final nova = await _service.listar(grupoId, page: pagina);
-      _despesas.addAll(nova.content);
-      _proximaPagina = nova.proximaPagina;
+      _proximaPagina = (await _repository.sincronizar(
+        grupoId,
+        page: pagina,
+      )).proximaPagina;
+      await _lerDoBanco();
     } finally {
       _carregandoMais = false;
       notifyListeners();
@@ -83,63 +94,77 @@ class DespesasProvider extends ChangeNotifier {
     DateTime? data,
     Categoria? categoria,
   }) async {
-    final despesa = await _service.criar(
+    final despesa = await _repository.criar(
       grupoId,
+      autor: autor,
       descricao: descricao,
       valor: valor,
       data: data,
       categoria: categoria,
     );
-    _despesas
-      ..add(despesa)
-      ..sort(_maisRecentePrimeiro);
+    await _lerDoBanco();
     notifyListeners();
     return despesa;
   }
 
   /// Reordena junto: mudar a data de uma despesa muda o lugar dela na lista.
   Future<Despesa> editar(
-    int despesaId, {
+    Despesa despesa, {
     required String descricao,
     required double valor,
     DateTime? data,
     Categoria? categoria,
   }) async {
-    final atualizada = await _service.editar(
-      grupoId,
-      despesaId,
+    final atualizada = await _repository.editar(
+      despesa.idLocal!,
       descricao: descricao,
       valor: valor,
       data: data,
       categoria: categoria,
     );
-
-    final indice = _despesas.indexWhere((d) => d.id == despesaId);
-    if (indice != -1) {
-      _despesas[indice] = atualizada;
-      _despesas.sort(_maisRecentePrimeiro);
-      notifyListeners();
-    }
+    await _lerDoBanco();
+    notifyListeners();
     return atualizada;
   }
 
-  Future<void> excluir(int despesaId) async {
-    await _service.excluir(grupoId, despesaId);
-    _despesas.removeWhere((d) => d.id == despesaId);
+  Future<void> excluir(Despesa despesa) async {
+    await _repository.excluir(despesa.idLocal!);
+    await _lerDoBanco();
     notifyListeners();
   }
 
-  void _substituirPor(Pagina<Despesa> pagina) {
-    _despesas
-      ..clear()
-      ..addAll(pagina.content);
-    _proximaPagina = pagina.proximaPagina;
+  /// Reenvio manual de uma despesa que ficou para trás.
+  Future<void> reenviar(Despesa despesa) async {
+    final idLocal = despesa.idLocal;
+    if (idLocal == null) return;
+    try {
+      await _repository.enviarPendente(idLocal);
+    } finally {
+      await _lerDoBanco();
+      notifyListeners();
+    }
   }
 
-  // Mesma ordem da API (`data,id` desc), para o item novo cair no lugar certo.
-  int _maisRecentePrimeiro(Despesa a, Despesa b) {
-    final porData = b.data.compareTo(a.data);
-    return porData != 0 ? porData : b.id.compareTo(a.id);
+  Future<void> _sincronizar() async {
+    // Sobe o que ficou pendente antes de baixar: senão a lista nova chegaria
+    // sem a despesa que o usuário lançou offline e ela pareceria perdida.
+    await _repository.enviarPendentes(grupoId);
+    _proximaPagina = (await _repository.sincronizar(grupoId)).proximaPagina;
+    await _lerDoBanco();
+  }
+
+  Future<void> _lerDoBanco() async {
+    final cache = await _repository.lerCache(grupoId);
+    _despesas
+      ..clear()
+      ..addAll(cache);
+
+    // Ter o que mostrar vence a falha anterior: uma despesa lançada offline
+    // tira a tela do estado de erro, mesmo sem a rede ter voltado.
+    if (_despesas.isNotEmpty) {
+      _status = DespesasStatus.pronto;
+      _erro = null;
+    }
   }
 
   void _guardarSeNaoHaDados(ApiException erro) {

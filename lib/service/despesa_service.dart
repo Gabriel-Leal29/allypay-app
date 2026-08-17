@@ -24,12 +24,16 @@ class DespesaService {
   }
 
   /// `POST` → 201 com a despesa criada. Quem paga é o usuário logado.
+  /// A [chaveIdempotencia] vai no header `Idempotency-Key`: se a resposta se
+  /// perder e a fila reenviar, o servidor devolve o mesmo registro em vez de
+  /// criar uma segunda despesa.
   Future<Despesa> criar(
     int grupoId, {
     required String descricao,
     required double valor,
     DateTime? data,
     Categoria? categoria,
+    String? chaveIdempotencia,
   }) {
     return chamarApi(() async {
       final resposta = await _dio.post<Map<String, dynamic>>(
@@ -40,6 +44,9 @@ class DespesaService {
           data: data,
           categoria: categoria,
         ),
+        options: chaveIdempotencia == null
+            ? null
+            : Options(headers: {'Idempotency-Key': chaveIdempotencia}),
       );
       return Despesa.fromJson(resposta.data!);
     });

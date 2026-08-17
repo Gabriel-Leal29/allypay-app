@@ -1,9 +1,7 @@
 import 'package:dio/dio.dart';
 
 import 'package:allypay_app/core/network/api_call.dart';
-import 'package:allypay_app/model/grupo/divida.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/model/grupo/resumo_grupo.dart';
 import 'package:allypay_app/model/pagina.dart';
 
 class GrupoService {
@@ -28,11 +26,14 @@ class GrupoService {
     });
   }
 
-  Future<Grupo> criar(String nomeGrupo) {
+  Future<Grupo> criar(String nomeGrupo, {String? chaveIdempotencia}) {
     return chamarApi(() async {
       final resposta = await _dio.post<Map<String, dynamic>>(
         '/grupos',
         data: {'nomeGrupo': nomeGrupo},
+        options: chaveIdempotencia == null
+            ? null
+            : Options(headers: {'Idempotency-Key': chaveIdempotencia}),
       );
       return Grupo.fromJson(resposta.data!);
     });
@@ -75,23 +76,4 @@ class GrupoService {
     });
   }
 
-  Future<ResumoGrupo> resumo(int grupoId) {
-    return chamarApi(() async {
-      final resposta = await _dio.get<Map<String, dynamic>>(
-        '/grupos/$grupoId/resumo',
-      );
-      return ResumoGrupo.fromJson(resposta.data!);
-    });
-  }
-
-  Future<List<Divida>> dividas(int grupoId) {
-    return chamarApi(() async {
-      final resposta = await _dio.get<List<dynamic>>(
-        '/grupos/$grupoId/dividas',
-      );
-      return (resposta.data ?? const [])
-          .map((e) => Divida.fromJson(e as Map<String, dynamic>))
-          .toList();
-    });
-  }
 }

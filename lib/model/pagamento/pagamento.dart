@@ -1,29 +1,49 @@
 import 'package:allypay_app/core/utils/formatters.dart';
 import 'package:allypay_app/core/utils/json_parse.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
+import 'package:allypay_app/model/sync/estado_sync.dart';
 
 class Pagamento {
   const Pagamento({
-    required this.id,
+    this.id,
+    this.idLocal,
     required this.valor,
     required this.data,
     required this.grupoId,
     required this.grupoNome,
     required this.pagador,
     required this.recebedor,
+    this.estadoSync = EstadoSync.sincronizado,
   });
 
-  final int id;
+  /// Id no servidor. Null enquanto o acerto não subiu.
+  final int? id;
+
+  /// Id no banco do aparelho.
+  final int? idLocal;
+
   final double valor;
   final DateTime data;
-  final int grupoId;
+  // Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
+  final int? grupoId;
   final String grupoNome;
   final UsuarioResumo pagador;
   final UsuarioResumo recebedor;
 
+  final EstadoSync estadoSync;
+
+  bool get pendente => estadoSync.pendente;
+
   // Só quem registrou pode estornar (403 para os demais).
   bool podeEstornar(int? usuarioId) =>
-      usuarioId != null && pagador.id == usuarioId;
+      idLocal != null && usuarioId != null && pagador.id == usuarioId;
+
+  static int maisRecentePrimeiro(Pagamento a, Pagamento b) {
+    final porData = b.data.compareTo(a.data);
+    if (porData != 0) return porData;
+    if ((a.id == null) != (b.id == null)) return a.id == null ? -1 : 1;
+    return (b.id ?? 0).compareTo(a.id ?? 0);
+  }
 
   factory Pagamento.fromJson(Map<String, dynamic> json) {
     return Pagamento(

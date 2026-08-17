@@ -7,6 +7,7 @@ import 'package:allypay_app/app/router.dart';
 import 'package:allypay_app/core/network/api_exception.dart';
 import 'package:allypay_app/providers/auth_provider.dart';
 import 'package:allypay_app/providers/dashboard_provider.dart';
+import 'package:allypay_app/model/grupo/grupo.dart';
 import 'package:allypay_app/providers/grupos_provider.dart';
 import 'package:allypay_app/core/utils/validators.dart';
 import 'package:allypay_app/widgets/erro_carregamento.dart';
@@ -38,6 +39,23 @@ class GruposScreen extends StatelessWidget {
       _avisar(context, e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao carregar mais grupos: $e');
+      if (!context.mounted) return;
+      _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
+    }
+  }
+
+  Future<void> _reenviar(BuildContext context, Grupo grupo) async {
+    final dashboard = context.read<DashboardProvider>();
+    try {
+      await context.read<GruposProvider>().reenviar(grupo);
+      dashboard.atualizarEmSegundoPlano();
+      if (!context.mounted) return;
+      _avisar(context, 'Grupo enviado.');
+    } on ApiException catch (e) {
+      if (!context.mounted) return;
+      _avisar(context, e.message);
+    } on Exception catch (e) {
+      debugPrint('Erro inesperado ao reenviar o grupo: $e');
       if (!context.mounted) return;
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
@@ -104,8 +122,9 @@ class GruposScreen extends StatelessWidget {
                   aoCarregarMais: () => _carregarMais(context),
                   aoAbrir: (grupo) => context.goNamed(
                     AppRoutes.grupoDetalhe,
-                    pathParameters: {AppRoutes.grupoIdParam: '${grupo.id}'},
+                    pathParameters: {AppRoutes.grupoIdParam: '${grupo.idLocal}'},
                   ),
+                  aoReenviar: (grupo) => _reenviar(context, grupo),
                 ),
         ),
       },

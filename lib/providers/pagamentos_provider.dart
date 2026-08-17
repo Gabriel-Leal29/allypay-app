@@ -1,17 +1,21 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
+import 'package:allypay_app/database/repository/pagamento_repository.dart';
+import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/pagamento/pagamento.dart';
-import 'package:allypay_app/model/pagina.dart';
-import 'package:allypay_app/service/pagamento_service.dart';
 
 enum PagamentosStatus { carregando, pronto, erro }
 
 class PagamentosProvider extends ChangeNotifier {
-  PagamentosProvider(this._service, this.grupoId);
+  PagamentosProvider(this._repository, this.grupoId, this.pagador);
 
-  final PagamentoService _service;
+  final PagamentoRepository _repository;
   final int grupoId;
+
+  /// Quem paga é sempre o usuário logado — offline não há servidor para dizer
+  /// isso, então o provider já nasce sabendo.
+  final UsuarioResumo pagador;
 
   PagamentosStatus _status = PagamentosStatus.carregando;
   final List<Pagamento> _pagamentos = [];
@@ -26,27 +30,30 @@ class PagamentosProvider extends ChangeNotifier {
   bool get carregandoMais => _carregandoMais;
   bool get temMais => _proximaPagina != null;
 
+  /// Cache primeiro, rede depois — a falha só ocupa a tela sem nada em cache.
   Future<void> carregar() async {
     _status = PagamentosStatus.carregando;
     _erro = null;
     notifyListeners();
 
+    await _lerDoBanco();
+    if (_pagamentos.isNotEmpty) notifyListeners();
+
     try {
-      _substituirPor(await _service.listar(grupoId));
+      await _sincronizar();
       _status = PagamentosStatus.pronto;
+      _erro = null;
     } on ApiException catch (e) {
-      _erro = e;
-      _status = PagamentosStatus.erro;
+      _guardarSeNaoHaDados(e);
     } on Exception catch (e) {
-      _erro = ApiException.inesperada(e);
-      _status = PagamentosStatus.erro;
+      _guardarSeNaoHaDados(ApiException.inesperada(e));
     }
     notifyListeners();
   }
 
   Future<void> atualizar() async {
     try {
-      _substituirPor(await _service.listar(grupoId));
+      await _sincronizar();
       _status = PagamentosStatus.pronto;
       _erro = null;
       notifyListeners();
@@ -67,9 +74,11 @@ class PagamentosProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final nova = await _service.listar(grupoId, page: pagina);
-      _pagamentos.addAll(nova.content);
-      _proximaPagina = nova.proximaPagina;
+      _proximaPagina = (await _repository.sincronizar(
+        grupoId,
+        page: pagina,
+      )).proximaPagina;
+      await _lerDoBanco();
     } finally {
       _carregandoMais = false;
       notifyListeners();
@@ -77,40 +86,60 @@ class PagamentosProvider extends ChangeNotifier {
   }
 
   Future<Pagamento> registrar({
-    required int recebedorId,
+    required UsuarioResumo recebedor,
     required double valor,
     DateTime? data,
   }) async {
-    final pagamento = await _service.registrar(
+    final pagamento = await _repository.registrar(
       grupoId,
-      recebedorId: recebedorId,
+      pagador: pagador,
+      recebedor: recebedor,
       valor: valor,
       data: data,
     );
-    _pagamentos
-      ..add(pagamento)
-      ..sort(_maisRecentePrimeiro);
+    await _lerDoBanco();
     notifyListeners();
     return pagamento;
   }
 
-  Future<void> excluir(int pagamentoId) async {
-    await _service.excluir(grupoId, pagamentoId);
-    _pagamentos.removeWhere((p) => p.id == pagamentoId);
+  Future<void> excluir(Pagamento pagamento) async {
+    await _repository.excluir(pagamento.idLocal!);
+    await _lerDoBanco();
     notifyListeners();
   }
 
-  void _substituirPor(Pagina<Pagamento> pagina) {
-    _pagamentos
-      ..clear()
-      ..addAll(pagina.content);
-    _proximaPagina = pagina.proximaPagina;
+  /// Reenvio manual de um acerto que ficou para trás.
+  Future<void> reenviar(Pagamento pagamento) async {
+    final idLocal = pagamento.idLocal;
+    if (idLocal == null) return;
+    try {
+      await _repository.enviarPendente(idLocal);
+    } finally {
+      await _lerDoBanco();
+      notifyListeners();
+    }
   }
 
-  // Mesma ordem da API (`data,id` desc), para o acerto novo cair no lugar.
-  int _maisRecentePrimeiro(Pagamento a, Pagamento b) {
-    final porData = b.data.compareTo(a.data);
-    return porData != 0 ? porData : b.id.compareTo(a.id);
+  Future<void> _sincronizar() async {
+    // Sobe o pendente antes de baixar, senão a lista nova chegaria sem o acerto
+    // que o usuário registrou offline.
+    await _repository.enviarPendentes(grupoId);
+    _proximaPagina = (await _repository.sincronizar(grupoId)).proximaPagina;
+    await _lerDoBanco();
+  }
+
+  Future<void> _lerDoBanco() async {
+    final cache = await _repository.lerCache(grupoId);
+    _pagamentos
+      ..clear()
+      ..addAll(cache);
+
+    // Ter o que mostrar vence a falha anterior: um acerto registrado offline
+    // tira a tela do estado de erro, mesmo sem a rede ter voltado.
+    if (_pagamentos.isNotEmpty) {
+      _status = PagamentosStatus.pronto;
+      _erro = null;
+    }
   }
 
   void _guardarSeNaoHaDados(ApiException erro) {

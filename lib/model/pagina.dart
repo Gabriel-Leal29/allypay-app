@@ -23,6 +23,18 @@ class Pagina<T> {
 
   bool get vazia => content.isEmpty;
 
+  /// Página que nunca foi buscada — o repositório usa quando não há o que
+  /// pedir ao servidor.
+  factory Pagina.vazia() => Pagina(
+    content: const [],
+    page: 0,
+    size: 0,
+    totalElements: 0,
+    totalPages: 0,
+    first: true,
+    last: true,
+  );
+
   /// Número da próxima página, ou `null` quando esta já é a última.
   int? get proximaPagina => last ? null : page + 1;
 

@@ -1,4 +1,3 @@
-import 'package:allypay_app/core/utils/json_parse.dart';
 import 'package:allypay_app/model/despesa/despesa.dart';
 
 class DashboardResumo {
@@ -26,17 +25,4 @@ class DashboardResumo {
   /// Usuário sem nenhum grupo ainda — o dashboard mostra o empty state.
   bool get vazio => quantidadeGrupos == 0;
 
-  factory DashboardResumo.fromJson(Map<String, dynamic> json) {
-    final despesas = json['ultimasDespesas'] as List<dynamic>? ?? const [];
-    return DashboardResumo(
-      totalGasto: JsonParse.decimal(json['totalGasto']),
-      totalAReceber: JsonParse.decimal(json['totalAReceber']),
-      totalAPagar: JsonParse.decimal(json['totalAPagar']),
-      saldoGeral: JsonParse.decimal(json['saldoGeral']),
-      quantidadeGrupos: JsonParse.inteiro(json['quantidadeGrupos']),
-      ultimasDespesas: despesas
-          .map((e) => Despesa.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
-  }
 }
