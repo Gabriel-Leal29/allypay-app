@@ -10,10 +10,12 @@ class Pagamento {
     required this.valor,
     required this.data,
     required this.grupoId,
+    this.grupoLocal,
     required this.grupoNome,
     required this.pagador,
     required this.recebedor,
     this.estadoSync = EstadoSync.sincronizado,
+    this.chaveIdempotencia,
   });
 
   /// Id no servidor. Null enquanto o acerto não subiu.
@@ -26,11 +28,19 @@ class Pagamento {
   final DateTime data;
   // Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
   final int? grupoId;
+
+  /// Id do grupo no aparelho — é por ele que o envio descobre para qual grupo
+  /// o acerto vai, mesmo que o grupo ainda não exista na API.
+  final int? grupoLocal;
+
   final String grupoNome;
   final UsuarioResumo pagador;
   final UsuarioResumo recebedor;
 
   final EstadoSync estadoSync;
+
+  /// Vai no header `Idempotency-Key` quando este acerto subir.
+  final String? chaveIdempotencia;
 
   bool get pendente => estadoSync.pendente;
 

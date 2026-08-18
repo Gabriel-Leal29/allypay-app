@@ -47,6 +47,9 @@ class GrupoRepository {
     ];
   }
 
+  Future<int?> idRemotoDe(int idLocal) async =>
+      (await _porLinha(idLocal))?.idRemoto;
+
   Future<Grupo?> lerCacheDeUm(int idLocal) async {
     final linha = await _porLinha(idLocal);
     if (linha == null) return null;
@@ -182,13 +185,10 @@ class GrupoRepository {
           donoId: Value(criado.dono?.id),
           donoNome: Value(criado.dono?.nome),
           estadoSync: const Value(EstadoSync.sincronizado),
-          tentativas: const Value(0),
-          ultimoErro: const Value(null),
         ),
       );
       await _regravarParticipantes(idLocal, criado.participantes);
     } on ApiException catch (e) {
-      await _registrarTentativa(idLocal, e);
       rethrow;
     }
   }
@@ -224,19 +224,6 @@ class GrupoRepository {
       );
     }
     return idRemoto;
-  }
-
-  Future<void> _registrarTentativa(int idLocal, ApiException erro) async {
-    final linha = await _porLinha(idLocal);
-    if (linha == null) return;
-    await (_db.update(
-      _db.grupos,
-    )..where((g) => g.idLocal.equals(idLocal))).write(
-      GruposCompanion(
-        tentativas: Value(linha.tentativas + 1),
-        ultimoErro: Value(erro.message),
-      ),
-    );
   }
 
   /// Apaga o grupo e tudo que pendurava nele. Despesas e acertos não têm chave
