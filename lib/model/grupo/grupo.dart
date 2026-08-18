@@ -10,6 +10,7 @@ class Grupo {
     required this.dono,
     required this.participantes,
     this.estadoSync = EstadoSync.sincronizado,
+    this.chaveIdempotencia,
   });
 
   /// Id no servidor. Null enquanto o grupo não subiu.
@@ -28,6 +29,9 @@ class Grupo {
   final List<UsuarioResumo> participantes;
 
   final EstadoSync estadoSync;
+
+  /// Vai no header `Idempotency-Key` quando este grupo subir.
+  final String? chaveIdempotencia;
 
   bool get pendente => estadoSync.pendente;
 
