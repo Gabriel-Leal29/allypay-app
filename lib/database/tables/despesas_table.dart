@@ -19,6 +19,4 @@ class Despesas extends Table {
 
   TextColumn get estadoSync => textEnum<EstadoSync>()();
   TextColumn get chaveIdempotencia => text().nullable()();
-  IntColumn get tentativas => integer().withDefault(const Constant(0))();
-  TextColumn get ultimoErro => text().nullable()();
 }

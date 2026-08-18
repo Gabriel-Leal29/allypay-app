@@ -19,10 +19,21 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraTeste(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    // v2: a coluna `ultimo_erro` saiu das três tabelas. O motivo de uma falha
+    // é recomputado ao tocar em "enviar agora" — guardar não servia a ninguém.
+    // Sem `columnTransformer`, o drift recria a tabela pela definição atual e
+    // copia as colunas que sobraram.
+    onUpgrade: (m, de, para) async {
+      if (de < 2) {
+        await m.alterTable(TableMigration(grupos));
+        await m.alterTable(TableMigration(despesas));
+        await m.alterTable(TableMigration(pagamentos));
+      }
+    },
     beforeOpen: (details) async {
       // O SQLite ignora chave estrangeira se ninguém ligar isso na conexão.
       await customStatement('PRAGMA foreign_keys = ON');

@@ -13,9 +13,11 @@ class Despesa {
     required this.data,
     required this.categoria,
     required this.grupoId,
+    this.grupoLocal,
     required this.grupoNome,
     required this.pagoPor,
     this.estadoSync = EstadoSync.sincronizado,
+    this.chaveIdempotencia,
   });
 
   /// Id no servidor. Null enquanto a despesa não subiu.
@@ -34,10 +36,18 @@ class Despesa {
 
   // Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
   final int? grupoId;
+
+  /// Id do grupo no aparelho — é por ele que o envio descobre para qual grupo
+  /// a despesa vai, mesmo que o grupo ainda não exista na API.
+  final int? grupoLocal;
   final String grupoNome;
   final UsuarioResumo pagoPor;
 
   final EstadoSync estadoSync;
+
+  /// Vai no header `Idempotency-Key` quando esta despesa subir.
+  final String? chaveIdempotencia;
+
 
   /// Categoria para exibir — cai em "Outros 📦" quando não há uma.
   Categoria get categoriaExibida => categoria ?? Categoria.outros;
