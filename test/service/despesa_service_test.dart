@@ -5,17 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:allypay_app/database/app_database.dart';
 import 'package:allypay_app/database/repository/despesa_repository.dart';
+import 'package:allypay_app/database/repository/grupo_repository.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/despesa/categoria.dart';
 import 'package:allypay_app/model/despesa/despesa.dart';
 import 'package:allypay_app/model/pagina.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 import 'package:allypay_app/service/despesa_service.dart';
+import 'package:allypay_app/service/api/despesa_api.dart';
 
 const _grupoRemoto = 10;
 
-class _DespesaServiceFake extends DespesaService {
-  _DespesaServiceFake() : super(Dio());
+class _DespesaApiFake extends DespesaApi {
+  _DespesaApiFake() : super(Dio());
 
   List<Despesa> resposta = const [];
 
@@ -50,14 +52,14 @@ Despesa _despesa(int id, String descricao, {DateTime? data}) {
 
 void main() {
   late AppDatabase db;
-  late _DespesaServiceFake service;
-  late DespesaRepository repository;
+  late _DespesaApiFake api;
+  late DespesaService service;
   late int grupoLocal;
 
   setUp(() {
     db = AppDatabase.paraTeste(NativeDatabase.memory());
-    service = _DespesaServiceFake();
-    repository = DespesaRepository(service, db);
+    api = _DespesaApiFake();
+    service = DespesaService(api, DespesaRepository(db), GrupoRepository(db));
     // Id local que não existe: representa "grupo fora do cache".
     grupoLocal = 999;
   });
@@ -76,20 +78,20 @@ void main() {
   }
 
   test('sem o grupo em cache, nada é gravado e nada quebra', () async {
-    service.resposta = [_despesa(1, 'Gasolina')];
+    api.resposta = [_despesa(1, 'Gasolina')];
 
-    await repository.sincronizar(grupoLocal);
+    await service.sincronizar(grupoLocal);
 
     expect(await db.select(db.despesas).get(), isEmpty);
-    expect(await repository.lerCache(grupoLocal), isEmpty);
+    expect(await service.lerCache(grupoLocal), isEmpty);
   });
 
   test('sincronizar grava as despesas do grupo', () async {
     grupoLocal = await cadastrarGrupo();
-    service.resposta = [_despesa(1, 'Gasolina'), _despesa(2, 'Mercado')];
+    api.resposta = [_despesa(1, 'Gasolina'), _despesa(2, 'Mercado')];
 
-    await repository.sincronizar(grupoLocal);
-    final cache = await repository.lerCache(grupoLocal);
+    await service.sincronizar(grupoLocal);
+    final cache = await service.lerCache(grupoLocal);
 
     expect(cache.map((d) => d.descricao), containsAll(['Gasolina', 'Mercado']));
     expect(cache.first.categoria, Categoria.mercado);
@@ -98,25 +100,25 @@ void main() {
 
   test('o nome do grupo vem do cache de grupos, não da despesa', () async {
     grupoLocal = await cadastrarGrupo();
-    service.resposta = [_despesa(1, 'Gasolina')];
-    await repository.sincronizar(grupoLocal);
+    api.resposta = [_despesa(1, 'Gasolina')];
+    await service.sincronizar(grupoLocal);
 
     await (db.update(db.grupos)..where((g) => g.idLocal.equals(grupoLocal)))
         .write(const GruposCompanion(nomeGrupo: Value('Viagem de férias')));
 
-    final cache = await repository.lerCache(grupoLocal);
+    final cache = await service.lerCache(grupoLocal);
     expect(cache.single.grupoNome, 'Viagem de férias');
   });
 
   test('despesa que sumiu da API sai do cache', () async {
     grupoLocal = await cadastrarGrupo();
-    service.resposta = [_despesa(1, 'Gasolina'), _despesa(2, 'Mercado')];
-    await repository.sincronizar(grupoLocal);
+    api.resposta = [_despesa(1, 'Gasolina'), _despesa(2, 'Mercado')];
+    await service.sincronizar(grupoLocal);
 
-    service.resposta = [_despesa(1, 'Gasolina')];
-    await repository.sincronizar(grupoLocal);
+    api.resposta = [_despesa(1, 'Gasolina')];
+    await service.sincronizar(grupoLocal);
 
-    final cache = await repository.lerCache(grupoLocal);
+    final cache = await service.lerCache(grupoLocal);
     expect(cache.map((d) => d.id), [1]);
   });
 
@@ -136,8 +138,8 @@ void main() {
           ),
         );
 
-    service.resposta = [_despesa(1, 'Gasolina')];
-    await repository.sincronizar(grupoLocal);
+    api.resposta = [_despesa(1, 'Gasolina')];
+    await service.sincronizar(grupoLocal);
 
     final linhas = await db.select(db.despesas).get();
     expect(linhas, hasLength(2));
@@ -149,15 +151,15 @@ void main() {
 
   test('cache sai na mesma ordem da API: mais recente primeiro', () async {
     grupoLocal = await cadastrarGrupo();
-    service.resposta = [
+    api.resposta = [
       _despesa(1, 'Antiga', data: DateTime(2026, 7, 20)),
       _despesa(2, 'Nova', data: DateTime(2026, 8, 10)),
       _despesa(3, 'Do meio', data: DateTime(2026, 8, 1)),
     ];
 
-    await repository.sincronizar(grupoLocal);
+    await service.sincronizar(grupoLocal);
 
-    final cache = await repository.lerCache(grupoLocal);
+    final cache = await service.lerCache(grupoLocal);
     expect(cache.map((d) => d.descricao), ['Nova', 'Do meio', 'Antiga']);
   });
 
@@ -187,10 +189,10 @@ void main() {
           ),
         );
 
-    service.resposta = [_despesa(1, 'Gasolina')];
-    await repository.sincronizar(grupoLocal);
+    api.resposta = [_despesa(1, 'Gasolina')];
+    await service.sincronizar(grupoLocal);
 
-    final cache = await repository.lerCache(grupoLocal);
+    final cache = await service.lerCache(grupoLocal);
     expect(cache.map((d) => d.descricao), ['Gasolina']);
   });
 }

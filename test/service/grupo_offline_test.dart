@@ -11,6 +11,8 @@ import 'package:allypay_app/model/despesa/despesa.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
 import 'package:allypay_app/model/pagina.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
+import 'package:allypay_app/service/api/despesa_api.dart';
+import 'package:allypay_app/service/api/grupo_api.dart';
 import 'package:allypay_app/service/despesa_service.dart';
 import 'package:allypay_app/service/grupo_service.dart';
 
@@ -21,8 +23,8 @@ const _semRede = ApiException(
   message: 'Sem conexão com o servidor.',
 );
 
-class _GrupoServiceFake extends GrupoService {
-  _GrupoServiceFake() : super(Dio());
+class _GrupoApiFake extends GrupoApi {
+  _GrupoApiFake() : super(Dio());
 
   Object? falhaAoCriar;
   final chavesRecebidas = <String?>[];
@@ -46,8 +48,8 @@ class _GrupoServiceFake extends GrupoService {
   }
 }
 
-class _DespesaServiceFake extends DespesaService {
-  _DespesaServiceFake() : super(Dio());
+class _DespesaApiFake extends DespesaApi {
+  _DespesaApiFake() : super(Dio());
 
   final criadasNoGrupo = <int>[];
 
@@ -81,17 +83,18 @@ class _DespesaServiceFake extends DespesaService {
 
 void main() {
   late AppDatabase db;
-  late _GrupoServiceFake grupoService;
-  late _DespesaServiceFake despesaService;
-  late GrupoRepository grupos;
-  late DespesaRepository despesas;
+  late _GrupoApiFake grupoApi;
+  late _DespesaApiFake despesaApi;
+  late GrupoService grupos;
+  late DespesaService despesas;
 
   setUp(() {
     db = AppDatabase.paraTeste(NativeDatabase.memory());
-    grupoService = _GrupoServiceFake();
-    despesaService = _DespesaServiceFake();
-    grupos = GrupoRepository(grupoService, db);
-    despesas = DespesaRepository(despesaService, db);
+    grupoApi = _GrupoApiFake();
+    despesaApi = _DespesaApiFake();
+    final gruposRepository = GrupoRepository(db);
+    grupos = GrupoService(grupoApi, gruposRepository);
+    despesas = DespesaService(despesaApi, DespesaRepository(db), gruposRepository);
   });
   tearDown(() => db.close());
 
@@ -104,7 +107,7 @@ void main() {
   });
 
   test('offline: o grupo existe no aparelho, com você dentro', () async {
-    grupoService.falhaAoCriar = _semRede;
+    grupoApi.falhaAoCriar = _semRede;
 
     final grupo = await grupos.criar('Viagem', dono: _dono);
 
@@ -117,7 +120,7 @@ void main() {
   });
 
   test('convidar alguém não é oferecido enquanto ele não sobe', () async {
-    grupoService.falhaAoCriar = _semRede;
+    grupoApi.falhaAoCriar = _semRede;
     final grupo = await grupos.criar('Viagem', dono: _dono);
 
     expect(grupo.podeGerenciar(_dono.id), isTrue);
@@ -125,7 +128,7 @@ void main() {
   });
 
   test('despesa em grupo pendente espera o grupo subir', () async {
-    grupoService.falhaAoCriar = _semRede;
+    grupoApi.falhaAoCriar = _semRede;
     final grupo = await grupos.criar('Viagem', dono: _dono);
 
     final despesa = await despesas.criar(
@@ -136,12 +139,12 @@ void main() {
     );
 
     // Nem tentou: sem id remoto do grupo, não há URL para onde mandar.
-    expect(despesaService.criadasNoGrupo, isEmpty);
+    expect(despesaApi.criadasNoGrupo, isEmpty);
     expect(despesa.pendente, isTrue);
   });
 
   test('quando o grupo sobe, a despesa dele encontra o caminho', () async {
-    grupoService.falhaAoCriar = _semRede;
+    grupoApi.falhaAoCriar = _semRede;
     final grupo = await grupos.criar('Viagem', dono: _dono);
     await despesas.criar(
       grupo.idLocal!,
@@ -150,12 +153,12 @@ void main() {
       valor: 30,
     );
 
-    grupoService.falhaAoCriar = null;
+    grupoApi.falhaAoCriar = null;
     await grupos.enviarPendentes();
     await despesas.enviarPendentes(grupo.idLocal!);
 
     // A despesa foi criada no id que o servidor devolveu para o grupo.
-    expect(despesaService.criadasNoGrupo, [50]);
+    expect(despesaApi.criadasNoGrupo, [50]);
 
     final linha = await db.select(db.despesas).getSingle();
     expect(linha.estadoSync, EstadoSync.sincronizado);
@@ -163,11 +166,11 @@ void main() {
   });
 
   test('o idLocal do grupo não muda quando ele sobe', () async {
-    grupoService.falhaAoCriar = _semRede;
+    grupoApi.falhaAoCriar = _semRede;
     final grupo = await grupos.criar('Viagem', dono: _dono);
     final idLocalAntes = grupo.idLocal;
 
-    grupoService.falhaAoCriar = null;
+    grupoApi.falhaAoCriar = null;
     await grupos.enviarPendentes();
 
     final depois = await grupos.lerCacheDeUm(idLocalAntes!);
@@ -176,7 +179,7 @@ void main() {
   });
 
   test('excluir grupo pendente leva as despesas dele junto', () async {
-    grupoService.falhaAoCriar = _semRede;
+    grupoApi.falhaAoCriar = _semRede;
     final grupo = await grupos.criar('Viagem', dono: _dono);
     await despesas.criar(
       grupo.idLocal!,

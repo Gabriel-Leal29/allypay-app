@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-// Marca de "ainda não subiu para o servidor", com o atalho de tentar de novo.
+/// Marca de "ainda não subiu para o servidor", com o atalho de tentar de novo.
 class SeloPendente extends StatelessWidget {
   const SeloPendente({super.key, this.aoReenviar});
 
