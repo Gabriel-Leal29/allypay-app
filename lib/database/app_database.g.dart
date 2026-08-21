@@ -87,29 +87,6 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
-  static const VerificationMeta _tentativasMeta = const VerificationMeta(
-    'tentativas',
-  );
-  @override
-  late final GeneratedColumn<int> tentativas = GeneratedColumn<int>(
-    'tentativas',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _ultimoErroMeta = const VerificationMeta(
-    'ultimoErro',
-  );
-  @override
-  late final GeneratedColumn<String> ultimoErro = GeneratedColumn<String>(
-    'ultimo_erro',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     idLocal,
@@ -119,8 +96,6 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
     donoNome,
     estadoSync,
     chaveIdempotencia,
-    tentativas,
-    ultimoErro,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -175,18 +150,6 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
         ),
       );
     }
-    if (data.containsKey('tentativas')) {
-      context.handle(
-        _tentativasMeta,
-        tentativas.isAcceptableOrUnknown(data['tentativas']!, _tentativasMeta),
-      );
-    }
-    if (data.containsKey('ultimo_erro')) {
-      context.handle(
-        _ultimoErroMeta,
-        ultimoErro.isAcceptableOrUnknown(data['ultimo_erro']!, _ultimoErroMeta),
-      );
-    }
     return context;
   }
 
@@ -226,14 +189,6 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
         DriftSqlType.string,
         data['${effectivePrefix}chave_idempotencia'],
       ),
-      tentativas: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}tentativas'],
-      )!,
-      ultimoErro: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ultimo_erro'],
-      ),
     );
   }
 
@@ -254,8 +209,6 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
   final String? donoNome;
   final EstadoSync estadoSync;
   final String? chaveIdempotencia;
-  final int tentativas;
-  final String? ultimoErro;
   const GrupoLinha({
     required this.idLocal,
     this.idRemoto,
@@ -264,8 +217,6 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     this.donoNome,
     required this.estadoSync,
     this.chaveIdempotencia,
-    required this.tentativas,
-    this.ultimoErro,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -289,10 +240,6 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     if (!nullToAbsent || chaveIdempotencia != null) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia);
     }
-    map['tentativas'] = Variable<int>(tentativas);
-    if (!nullToAbsent || ultimoErro != null) {
-      map['ultimo_erro'] = Variable<String>(ultimoErro);
-    }
     return map;
   }
 
@@ -313,10 +260,6 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
       chaveIdempotencia: chaveIdempotencia == null && nullToAbsent
           ? const Value.absent()
           : Value(chaveIdempotencia),
-      tentativas: Value(tentativas),
-      ultimoErro: ultimoErro == null && nullToAbsent
-          ? const Value.absent()
-          : Value(ultimoErro),
     );
   }
 
@@ -337,8 +280,6 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
       chaveIdempotencia: serializer.fromJson<String?>(
         json['chaveIdempotencia'],
       ),
-      tentativas: serializer.fromJson<int>(json['tentativas']),
-      ultimoErro: serializer.fromJson<String?>(json['ultimoErro']),
     );
   }
   @override
@@ -354,8 +295,6 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
         $GruposTable.$converterestadoSync.toJson(estadoSync),
       ),
       'chaveIdempotencia': serializer.toJson<String?>(chaveIdempotencia),
-      'tentativas': serializer.toJson<int>(tentativas),
-      'ultimoErro': serializer.toJson<String?>(ultimoErro),
     };
   }
 
@@ -367,8 +306,6 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     Value<String?> donoNome = const Value.absent(),
     EstadoSync? estadoSync,
     Value<String?> chaveIdempotencia = const Value.absent(),
-    int? tentativas,
-    Value<String?> ultimoErro = const Value.absent(),
   }) => GrupoLinha(
     idLocal: idLocal ?? this.idLocal,
     idRemoto: idRemoto.present ? idRemoto.value : this.idRemoto,
@@ -379,8 +316,6 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     chaveIdempotencia: chaveIdempotencia.present
         ? chaveIdempotencia.value
         : this.chaveIdempotencia,
-    tentativas: tentativas ?? this.tentativas,
-    ultimoErro: ultimoErro.present ? ultimoErro.value : this.ultimoErro,
   );
   GrupoLinha copyWithCompanion(GruposCompanion data) {
     return GrupoLinha(
@@ -395,12 +330,6 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
       chaveIdempotencia: data.chaveIdempotencia.present
           ? data.chaveIdempotencia.value
           : this.chaveIdempotencia,
-      tentativas: data.tentativas.present
-          ? data.tentativas.value
-          : this.tentativas,
-      ultimoErro: data.ultimoErro.present
-          ? data.ultimoErro.value
-          : this.ultimoErro,
     );
   }
 
@@ -413,9 +342,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
           ..write('donoId: $donoId, ')
           ..write('donoNome: $donoNome, ')
           ..write('estadoSync: $estadoSync, ')
-          ..write('chaveIdempotencia: $chaveIdempotencia, ')
-          ..write('tentativas: $tentativas, ')
-          ..write('ultimoErro: $ultimoErro')
+          ..write('chaveIdempotencia: $chaveIdempotencia')
           ..write(')'))
         .toString();
   }
@@ -429,8 +356,6 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     donoNome,
     estadoSync,
     chaveIdempotencia,
-    tentativas,
-    ultimoErro,
   );
   @override
   bool operator ==(Object other) =>
@@ -442,9 +367,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
           other.donoId == this.donoId &&
           other.donoNome == this.donoNome &&
           other.estadoSync == this.estadoSync &&
-          other.chaveIdempotencia == this.chaveIdempotencia &&
-          other.tentativas == this.tentativas &&
-          other.ultimoErro == this.ultimoErro);
+          other.chaveIdempotencia == this.chaveIdempotencia);
 }
 
 class GruposCompanion extends UpdateCompanion<GrupoLinha> {
@@ -455,8 +378,6 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
   final Value<String?> donoNome;
   final Value<EstadoSync> estadoSync;
   final Value<String?> chaveIdempotencia;
-  final Value<int> tentativas;
-  final Value<String?> ultimoErro;
   const GruposCompanion({
     this.idLocal = const Value.absent(),
     this.idRemoto = const Value.absent(),
@@ -465,8 +386,6 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
     this.donoNome = const Value.absent(),
     this.estadoSync = const Value.absent(),
     this.chaveIdempotencia = const Value.absent(),
-    this.tentativas = const Value.absent(),
-    this.ultimoErro = const Value.absent(),
   });
   GruposCompanion.insert({
     this.idLocal = const Value.absent(),
@@ -476,8 +395,6 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
     this.donoNome = const Value.absent(),
     required EstadoSync estadoSync,
     this.chaveIdempotencia = const Value.absent(),
-    this.tentativas = const Value.absent(),
-    this.ultimoErro = const Value.absent(),
   }) : nomeGrupo = Value(nomeGrupo),
        estadoSync = Value(estadoSync);
   static Insertable<GrupoLinha> custom({
@@ -488,8 +405,6 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
     Expression<String>? donoNome,
     Expression<String>? estadoSync,
     Expression<String>? chaveIdempotencia,
-    Expression<int>? tentativas,
-    Expression<String>? ultimoErro,
   }) {
     return RawValuesInsertable({
       if (idLocal != null) 'id_local': idLocal,
@@ -499,8 +414,6 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
       if (donoNome != null) 'dono_nome': donoNome,
       if (estadoSync != null) 'estado_sync': estadoSync,
       if (chaveIdempotencia != null) 'chave_idempotencia': chaveIdempotencia,
-      if (tentativas != null) 'tentativas': tentativas,
-      if (ultimoErro != null) 'ultimo_erro': ultimoErro,
     });
   }
 
@@ -512,8 +425,6 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
     Value<String?>? donoNome,
     Value<EstadoSync>? estadoSync,
     Value<String?>? chaveIdempotencia,
-    Value<int>? tentativas,
-    Value<String?>? ultimoErro,
   }) {
     return GruposCompanion(
       idLocal: idLocal ?? this.idLocal,
@@ -523,8 +434,6 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
       donoNome: donoNome ?? this.donoNome,
       estadoSync: estadoSync ?? this.estadoSync,
       chaveIdempotencia: chaveIdempotencia ?? this.chaveIdempotencia,
-      tentativas: tentativas ?? this.tentativas,
-      ultimoErro: ultimoErro ?? this.ultimoErro,
     );
   }
 
@@ -554,12 +463,6 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
     if (chaveIdempotencia.present) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia.value);
     }
-    if (tentativas.present) {
-      map['tentativas'] = Variable<int>(tentativas.value);
-    }
-    if (ultimoErro.present) {
-      map['ultimo_erro'] = Variable<String>(ultimoErro.value);
-    }
     return map;
   }
 
@@ -572,9 +475,7 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
           ..write('donoId: $donoId, ')
           ..write('donoNome: $donoNome, ')
           ..write('estadoSync: $estadoSync, ')
-          ..write('chaveIdempotencia: $chaveIdempotencia, ')
-          ..write('tentativas: $tentativas, ')
-          ..write('ultimoErro: $ultimoErro')
+          ..write('chaveIdempotencia: $chaveIdempotencia')
           ..write(')'))
         .toString();
   }
@@ -977,29 +878,6 @@ class $DespesasTable extends Despesas
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
-  static const VerificationMeta _tentativasMeta = const VerificationMeta(
-    'tentativas',
-  );
-  @override
-  late final GeneratedColumn<int> tentativas = GeneratedColumn<int>(
-    'tentativas',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _ultimoErroMeta = const VerificationMeta(
-    'ultimoErro',
-  );
-  @override
-  late final GeneratedColumn<String> ultimoErro = GeneratedColumn<String>(
-    'ultimo_erro',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     idLocal,
@@ -1013,8 +891,6 @@ class $DespesasTable extends Despesas
     pagoPorNome,
     estadoSync,
     chaveIdempotencia,
-    tentativas,
-    ultimoErro,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1106,18 +982,6 @@ class $DespesasTable extends Despesas
         ),
       );
     }
-    if (data.containsKey('tentativas')) {
-      context.handle(
-        _tentativasMeta,
-        tentativas.isAcceptableOrUnknown(data['tentativas']!, _tentativasMeta),
-      );
-    }
-    if (data.containsKey('ultimo_erro')) {
-      context.handle(
-        _ultimoErroMeta,
-        ultimoErro.isAcceptableOrUnknown(data['ultimo_erro']!, _ultimoErroMeta),
-      );
-    }
     return context;
   }
 
@@ -1173,14 +1037,6 @@ class $DespesasTable extends Despesas
         DriftSqlType.string,
         data['${effectivePrefix}chave_idempotencia'],
       ),
-      tentativas: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}tentativas'],
-      )!,
-      ultimoErro: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ultimo_erro'],
-      ),
     );
   }
 
@@ -1205,8 +1061,6 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
   final String pagoPorNome;
   final EstadoSync estadoSync;
   final String? chaveIdempotencia;
-  final int tentativas;
-  final String? ultimoErro;
   const DespesaLinha({
     required this.idLocal,
     this.idRemoto,
@@ -1219,8 +1073,6 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
     required this.pagoPorNome,
     required this.estadoSync,
     this.chaveIdempotencia,
-    required this.tentativas,
-    this.ultimoErro,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1246,10 +1098,6 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
     if (!nullToAbsent || chaveIdempotencia != null) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia);
     }
-    map['tentativas'] = Variable<int>(tentativas);
-    if (!nullToAbsent || ultimoErro != null) {
-      map['ultimo_erro'] = Variable<String>(ultimoErro);
-    }
     return map;
   }
 
@@ -1272,10 +1120,6 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
       chaveIdempotencia: chaveIdempotencia == null && nullToAbsent
           ? const Value.absent()
           : Value(chaveIdempotencia),
-      tentativas: Value(tentativas),
-      ultimoErro: ultimoErro == null && nullToAbsent
-          ? const Value.absent()
-          : Value(ultimoErro),
     );
   }
 
@@ -1300,8 +1144,6 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
       chaveIdempotencia: serializer.fromJson<String?>(
         json['chaveIdempotencia'],
       ),
-      tentativas: serializer.fromJson<int>(json['tentativas']),
-      ultimoErro: serializer.fromJson<String?>(json['ultimoErro']),
     );
   }
   @override
@@ -1321,8 +1163,6 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
         $DespesasTable.$converterestadoSync.toJson(estadoSync),
       ),
       'chaveIdempotencia': serializer.toJson<String?>(chaveIdempotencia),
-      'tentativas': serializer.toJson<int>(tentativas),
-      'ultimoErro': serializer.toJson<String?>(ultimoErro),
     };
   }
 
@@ -1338,8 +1178,6 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
     String? pagoPorNome,
     EstadoSync? estadoSync,
     Value<String?> chaveIdempotencia = const Value.absent(),
-    int? tentativas,
-    Value<String?> ultimoErro = const Value.absent(),
   }) => DespesaLinha(
     idLocal: idLocal ?? this.idLocal,
     idRemoto: idRemoto.present ? idRemoto.value : this.idRemoto,
@@ -1354,8 +1192,6 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
     chaveIdempotencia: chaveIdempotencia.present
         ? chaveIdempotencia.value
         : this.chaveIdempotencia,
-    tentativas: tentativas ?? this.tentativas,
-    ultimoErro: ultimoErro.present ? ultimoErro.value : this.ultimoErro,
   );
   DespesaLinha copyWithCompanion(DespesasCompanion data) {
     return DespesaLinha(
@@ -1378,12 +1214,6 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
       chaveIdempotencia: data.chaveIdempotencia.present
           ? data.chaveIdempotencia.value
           : this.chaveIdempotencia,
-      tentativas: data.tentativas.present
-          ? data.tentativas.value
-          : this.tentativas,
-      ultimoErro: data.ultimoErro.present
-          ? data.ultimoErro.value
-          : this.ultimoErro,
     );
   }
 
@@ -1400,9 +1230,7 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
           ..write('pagoPorId: $pagoPorId, ')
           ..write('pagoPorNome: $pagoPorNome, ')
           ..write('estadoSync: $estadoSync, ')
-          ..write('chaveIdempotencia: $chaveIdempotencia, ')
-          ..write('tentativas: $tentativas, ')
-          ..write('ultimoErro: $ultimoErro')
+          ..write('chaveIdempotencia: $chaveIdempotencia')
           ..write(')'))
         .toString();
   }
@@ -1420,8 +1248,6 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
     pagoPorNome,
     estadoSync,
     chaveIdempotencia,
-    tentativas,
-    ultimoErro,
   );
   @override
   bool operator ==(Object other) =>
@@ -1437,9 +1263,7 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
           other.pagoPorId == this.pagoPorId &&
           other.pagoPorNome == this.pagoPorNome &&
           other.estadoSync == this.estadoSync &&
-          other.chaveIdempotencia == this.chaveIdempotencia &&
-          other.tentativas == this.tentativas &&
-          other.ultimoErro == this.ultimoErro);
+          other.chaveIdempotencia == this.chaveIdempotencia);
 }
 
 class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
@@ -1454,8 +1278,6 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
   final Value<String> pagoPorNome;
   final Value<EstadoSync> estadoSync;
   final Value<String?> chaveIdempotencia;
-  final Value<int> tentativas;
-  final Value<String?> ultimoErro;
   const DespesasCompanion({
     this.idLocal = const Value.absent(),
     this.idRemoto = const Value.absent(),
@@ -1468,8 +1290,6 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
     this.pagoPorNome = const Value.absent(),
     this.estadoSync = const Value.absent(),
     this.chaveIdempotencia = const Value.absent(),
-    this.tentativas = const Value.absent(),
-    this.ultimoErro = const Value.absent(),
   });
   DespesasCompanion.insert({
     this.idLocal = const Value.absent(),
@@ -1483,8 +1303,6 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
     required String pagoPorNome,
     required EstadoSync estadoSync,
     this.chaveIdempotencia = const Value.absent(),
-    this.tentativas = const Value.absent(),
-    this.ultimoErro = const Value.absent(),
   }) : grupoLocal = Value(grupoLocal),
        descricao = Value(descricao),
        valor = Value(valor),
@@ -1504,8 +1322,6 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
     Expression<String>? pagoPorNome,
     Expression<String>? estadoSync,
     Expression<String>? chaveIdempotencia,
-    Expression<int>? tentativas,
-    Expression<String>? ultimoErro,
   }) {
     return RawValuesInsertable({
       if (idLocal != null) 'id_local': idLocal,
@@ -1519,8 +1335,6 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
       if (pagoPorNome != null) 'pago_por_nome': pagoPorNome,
       if (estadoSync != null) 'estado_sync': estadoSync,
       if (chaveIdempotencia != null) 'chave_idempotencia': chaveIdempotencia,
-      if (tentativas != null) 'tentativas': tentativas,
-      if (ultimoErro != null) 'ultimo_erro': ultimoErro,
     });
   }
 
@@ -1536,8 +1350,6 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
     Value<String>? pagoPorNome,
     Value<EstadoSync>? estadoSync,
     Value<String?>? chaveIdempotencia,
-    Value<int>? tentativas,
-    Value<String?>? ultimoErro,
   }) {
     return DespesasCompanion(
       idLocal: idLocal ?? this.idLocal,
@@ -1551,8 +1363,6 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
       pagoPorNome: pagoPorNome ?? this.pagoPorNome,
       estadoSync: estadoSync ?? this.estadoSync,
       chaveIdempotencia: chaveIdempotencia ?? this.chaveIdempotencia,
-      tentativas: tentativas ?? this.tentativas,
-      ultimoErro: ultimoErro ?? this.ultimoErro,
     );
   }
 
@@ -1594,12 +1404,6 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
     if (chaveIdempotencia.present) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia.value);
     }
-    if (tentativas.present) {
-      map['tentativas'] = Variable<int>(tentativas.value);
-    }
-    if (ultimoErro.present) {
-      map['ultimo_erro'] = Variable<String>(ultimoErro.value);
-    }
     return map;
   }
 
@@ -1616,9 +1420,7 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
           ..write('pagoPorId: $pagoPorId, ')
           ..write('pagoPorNome: $pagoPorNome, ')
           ..write('estadoSync: $estadoSync, ')
-          ..write('chaveIdempotencia: $chaveIdempotencia, ')
-          ..write('tentativas: $tentativas, ')
-          ..write('ultimoErro: $ultimoErro')
+          ..write('chaveIdempotencia: $chaveIdempotencia')
           ..write(')'))
         .toString();
   }
@@ -1751,29 +1553,6 @@ class $PagamentosTable extends Pagamentos
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
-  static const VerificationMeta _tentativasMeta = const VerificationMeta(
-    'tentativas',
-  );
-  @override
-  late final GeneratedColumn<int> tentativas = GeneratedColumn<int>(
-    'tentativas',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _ultimoErroMeta = const VerificationMeta(
-    'ultimoErro',
-  );
-  @override
-  late final GeneratedColumn<String> ultimoErro = GeneratedColumn<String>(
-    'ultimo_erro',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     idLocal,
@@ -1787,8 +1566,6 @@ class $PagamentosTable extends Pagamentos
     recebedorNome,
     estadoSync,
     chaveIdempotencia,
-    tentativas,
-    ultimoErro,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1888,18 +1665,6 @@ class $PagamentosTable extends Pagamentos
         ),
       );
     }
-    if (data.containsKey('tentativas')) {
-      context.handle(
-        _tentativasMeta,
-        tentativas.isAcceptableOrUnknown(data['tentativas']!, _tentativasMeta),
-      );
-    }
-    if (data.containsKey('ultimo_erro')) {
-      context.handle(
-        _ultimoErroMeta,
-        ultimoErro.isAcceptableOrUnknown(data['ultimo_erro']!, _ultimoErroMeta),
-      );
-    }
     return context;
   }
 
@@ -1955,14 +1720,6 @@ class $PagamentosTable extends Pagamentos
         DriftSqlType.string,
         data['${effectivePrefix}chave_idempotencia'],
       ),
-      tentativas: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}tentativas'],
-      )!,
-      ultimoErro: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ultimo_erro'],
-      ),
     );
   }
 
@@ -1987,8 +1744,6 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
   final String recebedorNome;
   final EstadoSync estadoSync;
   final String? chaveIdempotencia;
-  final int tentativas;
-  final String? ultimoErro;
   const PagamentoLinha({
     required this.idLocal,
     this.idRemoto,
@@ -2001,8 +1756,6 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     required this.recebedorNome,
     required this.estadoSync,
     this.chaveIdempotencia,
-    required this.tentativas,
-    this.ultimoErro,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2026,10 +1779,6 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     if (!nullToAbsent || chaveIdempotencia != null) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia);
     }
-    map['tentativas'] = Variable<int>(tentativas);
-    if (!nullToAbsent || ultimoErro != null) {
-      map['ultimo_erro'] = Variable<String>(ultimoErro);
-    }
     return map;
   }
 
@@ -2050,10 +1799,6 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
       chaveIdempotencia: chaveIdempotencia == null && nullToAbsent
           ? const Value.absent()
           : Value(chaveIdempotencia),
-      tentativas: Value(tentativas),
-      ultimoErro: ultimoErro == null && nullToAbsent
-          ? const Value.absent()
-          : Value(ultimoErro),
     );
   }
 
@@ -2078,8 +1823,6 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
       chaveIdempotencia: serializer.fromJson<String?>(
         json['chaveIdempotencia'],
       ),
-      tentativas: serializer.fromJson<int>(json['tentativas']),
-      ultimoErro: serializer.fromJson<String?>(json['ultimoErro']),
     );
   }
   @override
@@ -2099,8 +1842,6 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
         $PagamentosTable.$converterestadoSync.toJson(estadoSync),
       ),
       'chaveIdempotencia': serializer.toJson<String?>(chaveIdempotencia),
-      'tentativas': serializer.toJson<int>(tentativas),
-      'ultimoErro': serializer.toJson<String?>(ultimoErro),
     };
   }
 
@@ -2116,8 +1857,6 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     String? recebedorNome,
     EstadoSync? estadoSync,
     Value<String?> chaveIdempotencia = const Value.absent(),
-    int? tentativas,
-    Value<String?> ultimoErro = const Value.absent(),
   }) => PagamentoLinha(
     idLocal: idLocal ?? this.idLocal,
     idRemoto: idRemoto.present ? idRemoto.value : this.idRemoto,
@@ -2132,8 +1871,6 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     chaveIdempotencia: chaveIdempotencia.present
         ? chaveIdempotencia.value
         : this.chaveIdempotencia,
-    tentativas: tentativas ?? this.tentativas,
-    ultimoErro: ultimoErro.present ? ultimoErro.value : this.ultimoErro,
   );
   PagamentoLinha copyWithCompanion(PagamentosCompanion data) {
     return PagamentoLinha(
@@ -2160,12 +1897,6 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
       chaveIdempotencia: data.chaveIdempotencia.present
           ? data.chaveIdempotencia.value
           : this.chaveIdempotencia,
-      tentativas: data.tentativas.present
-          ? data.tentativas.value
-          : this.tentativas,
-      ultimoErro: data.ultimoErro.present
-          ? data.ultimoErro.value
-          : this.ultimoErro,
     );
   }
 
@@ -2182,9 +1913,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
           ..write('recebedorId: $recebedorId, ')
           ..write('recebedorNome: $recebedorNome, ')
           ..write('estadoSync: $estadoSync, ')
-          ..write('chaveIdempotencia: $chaveIdempotencia, ')
-          ..write('tentativas: $tentativas, ')
-          ..write('ultimoErro: $ultimoErro')
+          ..write('chaveIdempotencia: $chaveIdempotencia')
           ..write(')'))
         .toString();
   }
@@ -2202,8 +1931,6 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     recebedorNome,
     estadoSync,
     chaveIdempotencia,
-    tentativas,
-    ultimoErro,
   );
   @override
   bool operator ==(Object other) =>
@@ -2219,9 +1946,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
           other.recebedorId == this.recebedorId &&
           other.recebedorNome == this.recebedorNome &&
           other.estadoSync == this.estadoSync &&
-          other.chaveIdempotencia == this.chaveIdempotencia &&
-          other.tentativas == this.tentativas &&
-          other.ultimoErro == this.ultimoErro);
+          other.chaveIdempotencia == this.chaveIdempotencia);
 }
 
 class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
@@ -2236,8 +1961,6 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
   final Value<String> recebedorNome;
   final Value<EstadoSync> estadoSync;
   final Value<String?> chaveIdempotencia;
-  final Value<int> tentativas;
-  final Value<String?> ultimoErro;
   const PagamentosCompanion({
     this.idLocal = const Value.absent(),
     this.idRemoto = const Value.absent(),
@@ -2250,8 +1973,6 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
     this.recebedorNome = const Value.absent(),
     this.estadoSync = const Value.absent(),
     this.chaveIdempotencia = const Value.absent(),
-    this.tentativas = const Value.absent(),
-    this.ultimoErro = const Value.absent(),
   });
   PagamentosCompanion.insert({
     this.idLocal = const Value.absent(),
@@ -2265,8 +1986,6 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
     required String recebedorNome,
     required EstadoSync estadoSync,
     this.chaveIdempotencia = const Value.absent(),
-    this.tentativas = const Value.absent(),
-    this.ultimoErro = const Value.absent(),
   }) : grupoLocal = Value(grupoLocal),
        valor = Value(valor),
        data = Value(data),
@@ -2287,8 +2006,6 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
     Expression<String>? recebedorNome,
     Expression<String>? estadoSync,
     Expression<String>? chaveIdempotencia,
-    Expression<int>? tentativas,
-    Expression<String>? ultimoErro,
   }) {
     return RawValuesInsertable({
       if (idLocal != null) 'id_local': idLocal,
@@ -2302,8 +2019,6 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
       if (recebedorNome != null) 'recebedor_nome': recebedorNome,
       if (estadoSync != null) 'estado_sync': estadoSync,
       if (chaveIdempotencia != null) 'chave_idempotencia': chaveIdempotencia,
-      if (tentativas != null) 'tentativas': tentativas,
-      if (ultimoErro != null) 'ultimo_erro': ultimoErro,
     });
   }
 
@@ -2319,8 +2034,6 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
     Value<String>? recebedorNome,
     Value<EstadoSync>? estadoSync,
     Value<String?>? chaveIdempotencia,
-    Value<int>? tentativas,
-    Value<String?>? ultimoErro,
   }) {
     return PagamentosCompanion(
       idLocal: idLocal ?? this.idLocal,
@@ -2334,8 +2047,6 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
       recebedorNome: recebedorNome ?? this.recebedorNome,
       estadoSync: estadoSync ?? this.estadoSync,
       chaveIdempotencia: chaveIdempotencia ?? this.chaveIdempotencia,
-      tentativas: tentativas ?? this.tentativas,
-      ultimoErro: ultimoErro ?? this.ultimoErro,
     );
   }
 
@@ -2377,12 +2088,6 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
     if (chaveIdempotencia.present) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia.value);
     }
-    if (tentativas.present) {
-      map['tentativas'] = Variable<int>(tentativas.value);
-    }
-    if (ultimoErro.present) {
-      map['ultimo_erro'] = Variable<String>(ultimoErro.value);
-    }
     return map;
   }
 
@@ -2399,9 +2104,7 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
           ..write('recebedorId: $recebedorId, ')
           ..write('recebedorNome: $recebedorNome, ')
           ..write('estadoSync: $estadoSync, ')
-          ..write('chaveIdempotencia: $chaveIdempotencia, ')
-          ..write('tentativas: $tentativas, ')
-          ..write('ultimoErro: $ultimoErro')
+          ..write('chaveIdempotencia: $chaveIdempotencia')
           ..write(')'))
         .toString();
   }
@@ -2445,8 +2148,6 @@ typedef $$GruposTableCreateCompanionBuilder =
       Value<String?> donoNome,
       required EstadoSync estadoSync,
       Value<String?> chaveIdempotencia,
-      Value<int> tentativas,
-      Value<String?> ultimoErro,
     });
 typedef $$GruposTableUpdateCompanionBuilder =
     GruposCompanion Function({
@@ -2457,8 +2158,6 @@ typedef $$GruposTableUpdateCompanionBuilder =
       Value<String?> donoNome,
       Value<EstadoSync> estadoSync,
       Value<String?> chaveIdempotencia,
-      Value<int> tentativas,
-      Value<String?> ultimoErro,
     });
 
 final class $$GruposTableReferences
@@ -2526,16 +2225,6 @@ class $$GruposTableFilterComposer
 
   ColumnFilters<String> get chaveIdempotencia => $composableBuilder(
     column: $table.chaveIdempotencia,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get tentativas => $composableBuilder(
-    column: $table.tentativas,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get ultimoErro => $composableBuilder(
-    column: $table.ultimoErro,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2608,16 +2297,6 @@ class $$GruposTableOrderingComposer
     column: $table.chaveIdempotencia,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<int> get tentativas => $composableBuilder(
-    column: $table.tentativas,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get ultimoErro => $composableBuilder(
-    column: $table.ultimoErro,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$GruposTableAnnotationComposer
@@ -2652,16 +2331,6 @@ class $$GruposTableAnnotationComposer
 
   GeneratedColumn<String> get chaveIdempotencia => $composableBuilder(
     column: $table.chaveIdempotencia,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get tentativas => $composableBuilder(
-    column: $table.tentativas,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get ultimoErro => $composableBuilder(
-    column: $table.ultimoErro,
     builder: (column) => column,
   );
 
@@ -2726,8 +2395,6 @@ class $$GruposTableTableManager
                 Value<String?> donoNome = const Value.absent(),
                 Value<EstadoSync> estadoSync = const Value.absent(),
                 Value<String?> chaveIdempotencia = const Value.absent(),
-                Value<int> tentativas = const Value.absent(),
-                Value<String?> ultimoErro = const Value.absent(),
               }) => GruposCompanion(
                 idLocal: idLocal,
                 idRemoto: idRemoto,
@@ -2736,8 +2403,6 @@ class $$GruposTableTableManager
                 donoNome: donoNome,
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
-                tentativas: tentativas,
-                ultimoErro: ultimoErro,
               ),
           createCompanionCallback:
               ({
@@ -2748,8 +2413,6 @@ class $$GruposTableTableManager
                 Value<String?> donoNome = const Value.absent(),
                 required EstadoSync estadoSync,
                 Value<String?> chaveIdempotencia = const Value.absent(),
-                Value<int> tentativas = const Value.absent(),
-                Value<String?> ultimoErro = const Value.absent(),
               }) => GruposCompanion.insert(
                 idLocal: idLocal,
                 idRemoto: idRemoto,
@@ -2758,8 +2421,6 @@ class $$GruposTableTableManager
                 donoNome: donoNome,
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
-                tentativas: tentativas,
-                ultimoErro: ultimoErro,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3115,8 +2776,6 @@ typedef $$DespesasTableCreateCompanionBuilder =
       required String pagoPorNome,
       required EstadoSync estadoSync,
       Value<String?> chaveIdempotencia,
-      Value<int> tentativas,
-      Value<String?> ultimoErro,
     });
 typedef $$DespesasTableUpdateCompanionBuilder =
     DespesasCompanion Function({
@@ -3131,8 +2790,6 @@ typedef $$DespesasTableUpdateCompanionBuilder =
       Value<String> pagoPorNome,
       Value<EstadoSync> estadoSync,
       Value<String?> chaveIdempotencia,
-      Value<int> tentativas,
-      Value<String?> ultimoErro,
     });
 
 class $$DespesasTableFilterComposer
@@ -3197,16 +2854,6 @@ class $$DespesasTableFilterComposer
 
   ColumnFilters<String> get chaveIdempotencia => $composableBuilder(
     column: $table.chaveIdempotencia,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get tentativas => $composableBuilder(
-    column: $table.tentativas,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get ultimoErro => $composableBuilder(
-    column: $table.ultimoErro,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3274,16 +2921,6 @@ class $$DespesasTableOrderingComposer
     column: $table.chaveIdempotencia,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<int> get tentativas => $composableBuilder(
-    column: $table.tentativas,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get ultimoErro => $composableBuilder(
-    column: $table.ultimoErro,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$DespesasTableAnnotationComposer
@@ -3336,16 +2973,6 @@ class $$DespesasTableAnnotationComposer
     column: $table.chaveIdempotencia,
     builder: (column) => column,
   );
-
-  GeneratedColumn<int> get tentativas => $composableBuilder(
-    column: $table.tentativas,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get ultimoErro => $composableBuilder(
-    column: $table.ultimoErro,
-    builder: (column) => column,
-  );
 }
 
 class $$DespesasTableTableManager
@@ -3390,8 +3017,6 @@ class $$DespesasTableTableManager
                 Value<String> pagoPorNome = const Value.absent(),
                 Value<EstadoSync> estadoSync = const Value.absent(),
                 Value<String?> chaveIdempotencia = const Value.absent(),
-                Value<int> tentativas = const Value.absent(),
-                Value<String?> ultimoErro = const Value.absent(),
               }) => DespesasCompanion(
                 idLocal: idLocal,
                 idRemoto: idRemoto,
@@ -3404,8 +3029,6 @@ class $$DespesasTableTableManager
                 pagoPorNome: pagoPorNome,
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
-                tentativas: tentativas,
-                ultimoErro: ultimoErro,
               ),
           createCompanionCallback:
               ({
@@ -3420,8 +3043,6 @@ class $$DespesasTableTableManager
                 required String pagoPorNome,
                 required EstadoSync estadoSync,
                 Value<String?> chaveIdempotencia = const Value.absent(),
-                Value<int> tentativas = const Value.absent(),
-                Value<String?> ultimoErro = const Value.absent(),
               }) => DespesasCompanion.insert(
                 idLocal: idLocal,
                 idRemoto: idRemoto,
@@ -3434,8 +3055,6 @@ class $$DespesasTableTableManager
                 pagoPorNome: pagoPorNome,
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
-                tentativas: tentativas,
-                ultimoErro: ultimoErro,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -3475,8 +3094,6 @@ typedef $$PagamentosTableCreateCompanionBuilder =
       required String recebedorNome,
       required EstadoSync estadoSync,
       Value<String?> chaveIdempotencia,
-      Value<int> tentativas,
-      Value<String?> ultimoErro,
     });
 typedef $$PagamentosTableUpdateCompanionBuilder =
     PagamentosCompanion Function({
@@ -3491,8 +3108,6 @@ typedef $$PagamentosTableUpdateCompanionBuilder =
       Value<String> recebedorNome,
       Value<EstadoSync> estadoSync,
       Value<String?> chaveIdempotencia,
-      Value<int> tentativas,
-      Value<String?> ultimoErro,
     });
 
 class $$PagamentosTableFilterComposer
@@ -3557,16 +3172,6 @@ class $$PagamentosTableFilterComposer
 
   ColumnFilters<String> get chaveIdempotencia => $composableBuilder(
     column: $table.chaveIdempotencia,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get tentativas => $composableBuilder(
-    column: $table.tentativas,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get ultimoErro => $composableBuilder(
-    column: $table.ultimoErro,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3634,16 +3239,6 @@ class $$PagamentosTableOrderingComposer
     column: $table.chaveIdempotencia,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<int> get tentativas => $composableBuilder(
-    column: $table.tentativas,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get ultimoErro => $composableBuilder(
-    column: $table.ultimoErro,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$PagamentosTableAnnotationComposer
@@ -3700,16 +3295,6 @@ class $$PagamentosTableAnnotationComposer
     column: $table.chaveIdempotencia,
     builder: (column) => column,
   );
-
-  GeneratedColumn<int> get tentativas => $composableBuilder(
-    column: $table.tentativas,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get ultimoErro => $composableBuilder(
-    column: $table.ultimoErro,
-    builder: (column) => column,
-  );
 }
 
 class $$PagamentosTableTableManager
@@ -3754,8 +3339,6 @@ class $$PagamentosTableTableManager
                 Value<String> recebedorNome = const Value.absent(),
                 Value<EstadoSync> estadoSync = const Value.absent(),
                 Value<String?> chaveIdempotencia = const Value.absent(),
-                Value<int> tentativas = const Value.absent(),
-                Value<String?> ultimoErro = const Value.absent(),
               }) => PagamentosCompanion(
                 idLocal: idLocal,
                 idRemoto: idRemoto,
@@ -3768,8 +3351,6 @@ class $$PagamentosTableTableManager
                 recebedorNome: recebedorNome,
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
-                tentativas: tentativas,
-                ultimoErro: ultimoErro,
               ),
           createCompanionCallback:
               ({
@@ -3784,8 +3365,6 @@ class $$PagamentosTableTableManager
                 required String recebedorNome,
                 required EstadoSync estadoSync,
                 Value<String?> chaveIdempotencia = const Value.absent(),
-                Value<int> tentativas = const Value.absent(),
-                Value<String?> ultimoErro = const Value.absent(),
               }) => PagamentosCompanion.insert(
                 idLocal: idLocal,
                 idRemoto: idRemoto,
@@ -3798,8 +3377,6 @@ class $$PagamentosTableTableManager
                 recebedorNome: recebedorNome,
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
-                tentativas: tentativas,
-                ultimoErro: ultimoErro,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

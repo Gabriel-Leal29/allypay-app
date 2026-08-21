@@ -13,8 +13,8 @@ import 'package:allypay_app/widgets/erro_carregamento.dart';
 import 'package:allypay_app/widgets/resumo/item_divida.dart';
 import 'package:allypay_app/widgets/resumo/item_saldo.dart';
 
-// Aba "Resumo": o fechamento do grupo — totais, o saldo de cada participante
-// e quem precisa pagar quem para zerar tudo.
+/// Aba "Resumo": totais, saldo de cada participante e quem paga quem para
+/// zerar tudo.
 class AbaResumo extends StatelessWidget {
   const AbaResumo({
     super.key,
@@ -26,7 +26,7 @@ class AbaResumo extends StatelessWidget {
   final int? usuarioId;
   final VoidCallback aoLancarDespesa;
 
-  // Null enquanto a tela não sabe registrar acerto.
+  /// Null enquanto a tela não sabe registrar acerto.
   final ValueChanged<Divida>? aoAcertar;
 
   @override

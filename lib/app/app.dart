@@ -8,18 +8,21 @@ import 'package:allypay_app/core/network/conexao_interceptor.dart';
 import 'package:allypay_app/core/network/dio_client.dart';
 import 'package:allypay_app/core/storage/auth_storage.dart';
 import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/database/repository/dashboard_repository.dart';
 import 'package:allypay_app/database/repository/despesa_repository.dart';
 import 'package:allypay_app/database/repository/grupo_repository.dart';
 import 'package:allypay_app/database/repository/pagamento_repository.dart';
-import 'package:allypay_app/database/repository/resumo_repository.dart';
 import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
 import 'package:allypay_app/providers/auth_provider.dart';
 import 'package:allypay_app/providers/conexao_provider.dart';
-import 'package:allypay_app/service/auth_service.dart';
+import 'package:allypay_app/service/api/auth_api.dart';
+import 'package:allypay_app/service/api/despesa_api.dart';
+import 'package:allypay_app/service/api/grupo_api.dart';
+import 'package:allypay_app/service/api/pagamento_api.dart';
+import 'package:allypay_app/service/dashboard_service.dart';
 import 'package:allypay_app/service/despesa_service.dart';
 import 'package:allypay_app/service/grupo_service.dart';
 import 'package:allypay_app/service/pagamento_service.dart';
+import 'package:allypay_app/service/resumo_service.dart';
 import 'package:allypay_app/app/router.dart';
 import 'package:allypay_app/app/theme/app_theme.dart';
 
@@ -30,65 +33,70 @@ class AllyPayApp extends StatefulWidget {
   State<AllyPayApp> createState() => _AllyPayAppState();
 }
 
+/// Raiz de composição: cada API recebe o Dio, cada repository recebe o banco,
+/// e cada service recebe os dois lados. Ninguém mais no app monta uma
+/// dependência — as telas só pedem o service.
 class _AllyPayAppState extends State<AllyPayApp> {
   late final AppDatabase _db;
   late final AuthProvider _auth;
+  late final ConexaoProvider _conexao;
   late final GrupoService _grupoService;
-  late final GrupoRepository _grupoRepository;
-  late final DespesaRepository _despesaRepository;
-  late final PagamentoRepository _pagamentoRepository;
-  late final ResumoRepository _resumoRepository;
-  late final DashboardRepository _dashboardRepository;
   late final DespesaService _despesaService;
   late final PagamentoService _pagamentoService;
-  late final ConexaoProvider _conexao;
+  late final ResumoService _resumoService;
+  late final DashboardService _dashboardService;
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
 
-    // Banco local do modo offline. Abre de verdade só na primeira consulta.
+    // Abre de verdade só na primeira consulta.
     _db = AppDatabase();
 
-    // Grafo de dependências da auth, montado uma vez.
     final storage = AuthStorage();
     final interceptor = AuthInterceptor(storage: storage);
     final conexaoInterceptor = ConexaoInterceptor();
-    final dio = DioClient.create(interceptor, conexaoInterceptor); // entrega o interceptor ao Dio
-    final authService = AuthService(dio);
+    final dio = DioClient.create(interceptor, conexaoInterceptor);
 
-    _auth = AuthProvider(service: authService, storage: storage);
-    _grupoService = GrupoService(dio);
-    _grupoRepository = GrupoRepository(_grupoService, _db);
-    _despesaService = DespesaService(dio);
-    _pagamentoService = PagamentoService(dio);
-    _despesaRepository = DespesaRepository(_despesaService, _db);
-    _pagamentoRepository = PagamentoRepository(_pagamentoService, _db);
-    _dashboardRepository = DashboardRepository(
-      _grupoRepository,
-      _despesaRepository,
-      _pagamentoRepository,
+    final gruposRepository = GrupoRepository(_db);
+    final despesasRepository = DespesaRepository(_db);
+    final pagamentosRepository = PagamentoRepository(_db);
+
+    _grupoService = GrupoService(GrupoApi(dio), gruposRepository);
+    _despesaService = DespesaService(
+      DespesaApi(dio),
+      despesasRepository,
+      gruposRepository,
     );
-    _resumoRepository = ResumoRepository(
-      _grupoRepository,
-      _despesaRepository,
-      _pagamentoRepository,
+    _pagamentoService = PagamentoService(
+      PagamentoApi(dio),
+      pagamentosRepository,
+      gruposRepository,
     );
+    _resumoService = ResumoService(
+      _grupoService,
+      _despesaService,
+      _pagamentoService,
+    );
+    _dashboardService = DashboardService(
+      _grupoService,
+      _despesaService,
+      _pagamentoService,
+    );
+
+    _auth = AuthProvider(api: AuthApi(dio), storage: storage);
     _conexao = ConexaoProvider(SincronizacaoRepository(_db));
-    // Toda requisição que termina diz se o servidor respondeu.
-    conexaoInterceptor.aoMudar = (alcancavel) =>
-        _conexao.registrar(alcancavel: alcancavel);
 
-    // Refresh que falha no meio de uma sessão → derruba pro login.
+    conexaoInterceptor.aoMudar = (apiRespondeu) =>
+        _conexao.registrar(apiRespondeu: apiRespondeu);
+
     interceptor.onSessionExpired = _auth.handleSessionExpired;
 
     _router = createRouter(_auth);
 
-    // Religa a sessão salva (ou decide pelo login) logo no start.
     _auth.bootstrap();
   }
-
   @override
   void dispose() {
     _auth.dispose();
@@ -104,11 +112,11 @@ class _AllyPayAppState extends State<AllyPayApp> {
         Provider.value(value: _db),
         ChangeNotifierProvider.value(value: _auth),
         ChangeNotifierProvider.value(value: _conexao),
-        Provider.value(value: _grupoRepository),
-        Provider.value(value: _despesaRepository),
-        Provider.value(value: _pagamentoRepository),
-        Provider.value(value: _resumoRepository),
-        Provider.value(value: _dashboardRepository),
+        Provider.value(value: _grupoService),
+        Provider.value(value: _despesaService),
+        Provider.value(value: _pagamentoService),
+        Provider.value(value: _resumoService),
+        Provider.value(value: _dashboardService),
       ],
       child: MaterialApp.router(
         title: 'AllyPay',

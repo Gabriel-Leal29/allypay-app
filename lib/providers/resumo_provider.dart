@@ -1,16 +1,16 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/database/repository/resumo_repository.dart';
+import 'package:allypay_app/service/resumo_service.dart';
 import 'package:allypay_app/model/grupo/divida.dart';
 import 'package:allypay_app/model/grupo/resumo_grupo.dart';
 
 enum ResumoStatus { carregando, pronto, erro }
 
 class ResumoProvider extends ChangeNotifier {
-  ResumoProvider(this._repository, this.grupoId);
+  ResumoProvider(this._resumoService, this.grupoId);
 
-  final ResumoRepository _repository;
+  final ResumoService _resumoService;
   final int grupoId;
 
   ResumoStatus _status = ResumoStatus.carregando;
@@ -23,8 +23,6 @@ class ResumoProvider extends ChangeNotifier {
   List<Divida> get dividas => List.unmodifiable(_dividas);
   ApiException? get erro => _erro;
 
-  bool get semDividas => _dividas.isEmpty;
-
   Future<void> carregar() async {
     _status = ResumoStatus.carregando;
     _erro = null;
@@ -33,7 +31,7 @@ class ResumoProvider extends ChangeNotifier {
     await _mostrarCache();
 
     try {
-      _aplicar(await _repository.sincronizar(grupoId));
+      _aplicar(await _resumoService.sincronizar(grupoId));
       _status = ResumoStatus.pronto;
       _erro = null;
     } on ApiException catch (e) {
@@ -46,7 +44,7 @@ class ResumoProvider extends ChangeNotifier {
 
   Future<void> atualizar() async {
     try {
-      _aplicar(await _repository.sincronizar(grupoId));
+      _aplicar(await _resumoService.sincronizar(grupoId));
       _status = ResumoStatus.pronto;
       _erro = null;
       notifyListeners();
@@ -69,7 +67,7 @@ class ResumoProvider extends ChangeNotifier {
   }
 
   Future<void> _recalcular() async {
-    final local = await _repository.lerCache(grupoId);
+    final local = await _resumoService.lerCache(grupoId);
     if (local == null) return;
     _aplicar(local);
     _status = ResumoStatus.pronto;
@@ -78,7 +76,7 @@ class ResumoProvider extends ChangeNotifier {
 
   Future<void> _mostrarCache() async {
     try {
-      final cache = await _repository.lerCache(grupoId);
+      final cache = await _resumoService.lerCache(grupoId);
       if (cache == null) return;
       _aplicar(cache);
       _status = ResumoStatus.pronto;

@@ -1,31 +1,23 @@
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart';
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/identificador.dart';
 import 'package:allypay_app/database/app_database.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/model/pagina.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
-import 'package:allypay_app/service/grupo_service.dart';
 
 class GrupoRepository {
-  const GrupoRepository(this._service, this._db);
+  const GrupoRepository(this._db);
 
-  final GrupoService _service;
   final AppDatabase _db;
 
-  /// O que já está no aparelho, incluindo o que foi criado offline. Não depende
-  /// de rede e não lança [ApiException].
-  Future<List<Grupo>> lerCache() async {
+  /// Exclusão pendente fica de fora: para o usuário o grupo já sumiu.
+  Future<List<Grupo>> todos() async {
     final linhas =
         await (_db.select(_db.grupos)
               ..where(
-                (g) =>
-                    g.estadoSync
-                        .equalsValue(EstadoSync.exclusaoPendente)
-                        .not(),
+                (g) => g.estadoSync
+                    .equalsValue(EstadoSync.exclusaoPendente)
+                    .not(),
               )
               ..orderBy([(g) => OrderingTerm(expression: g.nomeGrupo.lower())]))
             .get();
@@ -47,44 +39,40 @@ class GrupoRepository {
     ];
   }
 
-  Future<Grupo?> lerCacheDeUm(int idLocal) async {
-    final linha = await _porLinha(idLocal);
+  Future<List<Grupo>> pendentes() async {
+    final linhas =
+        await (_db.select(_db.grupos)
+              ..where(
+                (g) => g.estadoSync.equalsValue(EstadoSync.criacaoPendente),
+              )
+              ..orderBy([(g) => OrderingTerm.asc(g.idLocal)]))
+            .get();
+
+    return [
+      for (final linha in linhas)
+        _paraModelo(linha, await _participantesDe(linha.idLocal)),
+    ];
+  }
+
+  Future<Grupo?> porIdLocal(int idLocal) async {
+    final linha = await _linha(idLocal);
     if (linha == null) return null;
     return _paraModelo(linha, await _participantesDe(idLocal));
   }
 
-  /// Busca na API e reescreve o cache com o que veio.
-  Future<Pagina<Grupo>> sincronizar({int page = 0}) async {
-    final pagina = await _service.listar(page: page);
-    await _gravar(pagina.content, primeiraPagina: page == 0);
-    return pagina;
-  }
+  /// Id do grupo no servidor, ou `null` se ele ainda não subiu. É o que os
+  /// outros services consultam para saber se já existe URL para onde mandar.
+  Future<int?> idRemotoDe(int idLocal) async =>
+      (await _linha(idLocal))?.idRemoto;
 
-  /// Todas as páginas de grupos. O dashboard soma os saldos de todos, então
-  /// meia lista daria um número errado.
-  Future<void> sincronizarTudo() async {
-    var pagina = 0;
-    while (pagina < 50) {
-      final proxima = (await sincronizar(page: pagina)).proximaPagina;
-      if (proxima == null) return;
-      pagina = proxima;
-    }
-  }
-
-  /// Grupo que ainda não subiu não tem o que buscar: devolve o que está local.
-  Future<Grupo?> buscar(int idLocal) async {
-    final idRemoto = (await _porLinha(idLocal))?.idRemoto;
-    if (idRemoto == null) return lerCacheDeUm(idLocal);
-
-    await salvar(await _service.buscar(idRemoto));
-    return lerCacheDeUm(idLocal);
-  }
-
-  /// Grava primeiro, manda depois: o grupo nasce no aparelho, com o criador já
-  /// dentro dele, e sobe quando der.
-  Future<Grupo> criar(String nomeGrupo, {required UsuarioResumo dono}) async {
-    final idLocal = await _db.transaction(() async {
-      final novo = await _db
+  /// Quem cria já entra como participante — é o que a API faz do lado dela.
+  Future<int> inserirPendente({
+    required String nomeGrupo,
+    required UsuarioResumo dono,
+    required String chaveIdempotencia,
+  }) {
+    return _db.transaction(() async {
+      final idLocal = await _db
           .into(_db.grupos)
           .insert(
             GruposCompanion.insert(
@@ -92,157 +80,46 @@ class GrupoRepository {
               donoId: Value(dono.id),
               donoNome: Value(dono.nome),
               estadoSync: EstadoSync.criacaoPendente,
-              chaveIdempotencia: Value(Identificador.uuidV4()),
+              chaveIdempotencia: Value(chaveIdempotencia),
             ),
           );
-      // Quem cria já participa — é o que a API faz do lado dela.
       await _db
           .into(_db.participantes)
           .insert(
             ParticipantesCompanion.insert(
-              grupoLocal: novo,
+              grupoLocal: idLocal,
               usuarioId: dono.id,
               nome: dono.nome,
             ),
           );
-      return novo;
+      return idLocal;
     });
-
-    try {
-      await enviarPendente(idLocal);
-    } on ApiException catch (e) {
-      if (!e.falhaDeRede) {
-        await _apagarLocal(idLocal);
-        rethrow;
-      }
-    }
-    return (await lerCacheDeUm(idLocal))!;
   }
 
-  /// Renomear um grupo que ainda não subiu é só trocar o nome do rascunho.
-  Future<Grupo> renomear(int idLocal, String nomeGrupo) async {
-    final linha = await _porLinha(idLocal);
-    if (linha == null) {
-      throw ApiException.inesperada(StateError('Grupo fora do cache.'));
-    }
-
-    if (linha.idRemoto == null) {
-      await (_db.update(
-        _db.grupos,
-      )..where((g) => g.idLocal.equals(idLocal))).write(
-        GruposCompanion(nomeGrupo: Value(nomeGrupo)),
-      );
-      return (await lerCacheDeUm(idLocal))!;
-    }
-
-    await salvar(await _service.renomear(linha.idRemoto!, nomeGrupo));
-    return (await lerCacheDeUm(idLocal))!;
+  Future<void> renomearLocal(int idLocal, String nomeGrupo) {
+    return (_db.update(_db.grupos)..where((g) => g.idLocal.equals(idLocal)))
+        .write(GruposCompanion(nomeGrupo: Value(nomeGrupo)));
   }
 
-  Future<Grupo> adicionarParticipante(int idLocal, String email) async {
-    final idRemoto = await _exigirIdRemoto(idLocal);
-    await salvar(await _service.adicionarParticipante(idRemoto, email));
-    return (await lerCacheDeUm(idLocal))!;
-  }
-
-  Future<Grupo> removerParticipante(int idLocal, int usuarioId) async {
-    final idRemoto = await _exigirIdRemoto(idLocal);
-    await salvar(await _service.removerParticipante(idRemoto, usuarioId));
-    return (await lerCacheDeUm(idLocal))!;
-  }
-
-  /// Grupo que nunca subiu morre no aparelho, com o que estava dentro dele.
-  Future<void> excluir(int idLocal) async {
-    final linha = await _porLinha(idLocal);
-    if (linha == null) return;
-
-    if (linha.idRemoto != null) {
-      await _service.excluir(linha.idRemoto!);
-    }
-    await _apagarLocal(idLocal);
-  }
-
-  /// Sobe o grupo criado offline. As despesas e acertos dele esperam por este
-  /// momento: sem id remoto, eles não têm para onde ir.
-  Future<void> enviarPendente(int idLocal) async {
-    final linha = await _porLinha(idLocal);
-    if (linha == null || linha.estadoSync != EstadoSync.criacaoPendente) return;
-
-    try {
-      final criado = await _service.criar(
-        linha.nomeGrupo,
-        chaveIdempotencia: linha.chaveIdempotencia,
-      );
-      await (_db.update(
-        _db.grupos,
-      )..where((g) => g.idLocal.equals(idLocal))).write(
-        GruposCompanion(
-          idRemoto: Value(criado.id),
-          nomeGrupo: Value(criado.nomeGrupo),
-          donoId: Value(criado.dono?.id),
-          donoNome: Value(criado.dono?.nome),
-          estadoSync: const Value(EstadoSync.sincronizado),
-          tentativas: const Value(0),
-          ultimoErro: const Value(null),
-        ),
-      );
-      await _regravarParticipantes(idLocal, criado.participantes);
-    } on ApiException catch (e) {
-      await _registrarTentativa(idLocal, e);
-      rethrow;
-    }
-  }
-
-  Future<void> enviarPendentes() async {
-    final pendentes =
-        await (_db.select(_db.grupos)
-              ..where(
-                (g) =>
-                    g.estadoSync.equalsValue(EstadoSync.criacaoPendente),
-              )
-              ..orderBy([(g) => OrderingTerm.asc(g.idLocal)]))
-            .get();
-
-    for (final pendente in pendentes) {
-      try {
-        await enviarPendente(pendente.idLocal);
-      } on ApiException catch (e) {
-        debugPrint('Grupo ${pendente.idLocal} não subiu: ${e.message}');
-      }
-    }
-  }
-
-  /// Guarda no cache uma alteração que já subiu.
-  Future<void> salvar(Grupo grupo) => _gravar([grupo], primeiraPagina: false);
-
-  Future<int> _exigirIdRemoto(int idLocal) async {
-    final idRemoto = (await _porLinha(idLocal))?.idRemoto;
-    if (idRemoto == null) {
-      throw const ApiException(
-        tipo: TipoFalha.semConexao,
-        message: 'Este grupo ainda não subiu. Conecte-se e tente de novo.',
-      );
-    }
-    return idRemoto;
-  }
-
-  Future<void> _registrarTentativa(int idLocal, ApiException erro) async {
-    final linha = await _porLinha(idLocal);
-    if (linha == null) return;
+  Future<void> marcarSincronizado(int idLocal, Grupo daApi) async {
     await (_db.update(
       _db.grupos,
     )..where((g) => g.idLocal.equals(idLocal))).write(
       GruposCompanion(
-        tentativas: Value(linha.tentativas + 1),
-        ultimoErro: Value(erro.message),
+        idRemoto: Value(daApi.id),
+        nomeGrupo: Value(daApi.nomeGrupo),
+        donoId: Value(daApi.dono?.id),
+        donoNome: Value(daApi.dono?.nome),
+        estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
+    await _regravarParticipantes(idLocal, daApi.participantes);
   }
 
   /// Apaga o grupo e tudo que pendurava nele. Despesas e acertos não têm chave
-  /// estrangeira de propósito (para nunca bloquear o que o usuário escreveu),
+  /// estrangeira de propósito — para nunca bloquear o que o usuário escreveu —
   /// então a limpeza é explícita.
-  Future<void> _apagarLocal(int idLocal) {
+  Future<void> apagarComFilhos(int idLocal) {
     return _db.transaction(() async {
       await (_db.delete(
         _db.despesas,
@@ -256,7 +133,12 @@ class GrupoRepository {
     });
   }
 
-  Future<void> _gravar(
+  Future<void> salvar(Grupo grupo) =>
+      gravarDaApi([grupo], primeiraPagina: false);
+
+  /// Na primeira página, o que o servidor não mandou saiu do ar para este
+  /// usuário.
+  Future<void> gravarDaApi(
     List<Grupo> grupos, {
     required bool primeiraPagina,
   }) async {
@@ -267,38 +149,17 @@ class GrupoRepository {
           await _regravarParticipantes(idLocal, grupo.participantes);
         }
       }
-      // A primeira página é o começo autoritativo da lista: o que o servidor
-      // não devolveu saiu do ar para este usuário.
       if (primeiraPagina) await _apagarSumidos(grupos);
     });
   }
 
-  Future<GrupoLinha?> _porLinha(int idLocal) {
-    return (_db.select(
-      _db.grupos,
-    )..where((g) => g.idLocal.equals(idLocal))).getSingleOrNull();
-  }
-
-  Future<GrupoLinha?> _grupoPorIdRemoto(int idRemoto) {
-    return (_db.select(
-      _db.grupos,
-    )..where((g) => g.idRemoto.equals(idRemoto))).getSingleOrNull();
-  }
-
-  Future<List<UsuarioResumo>> _participantesDe(int grupoLocal) async {
-    final linhas = await (_db.select(
-      _db.participantes,
-    )..where((p) => p.grupoLocal.equals(grupoLocal))).get();
-    return [
-      for (final linha in linhas)
-        UsuarioResumo(id: linha.usuarioId, nome: linha.nome),
-    ];
-  }
-
-  /// Devolve o idLocal gravado, ou null quando a linha local é mais nova que a
-  /// cópia do servidor e não deve ser tocada.
+  /// Devolve o idLocal gravado, ou null quando a linha local está pendente e
+  /// não deve ser tocada: o que o usuário escreveu offline sobe depois e é ele
+  /// que deve prevalecer.
   Future<int?> _upsert(Grupo grupo) async {
-    final existente = await _grupoPorIdRemoto(grupo.id!);
+    final existente = await (_db.select(
+      _db.grupos,
+    )..where((g) => g.idRemoto.equals(grupo.id!))).getSingleOrNull();
 
     if (existente == null) {
       return _db
@@ -352,20 +213,36 @@ class GrupoRepository {
   Future<void> _apagarSumidos(List<Grupo> recebidos) async {
     final ids = recebidos.map((g) => g.id!).toList();
 
-    // Só o que veio do servidor: o que ainda está pendente de envio é trabalho
-    // do usuário e não pode sumir por não estar na resposta.
     final sumidos =
         await (_db.select(_db.grupos)..where(
               (g) =>
                   g.idRemoto.isNotNull() &
                   g.estadoSync.equalsValue(EstadoSync.sincronizado) &
-                  (ids.isEmpty ? const Constant(true) : g.idRemoto.isNotIn(ids)),
+                  (ids.isEmpty
+                      ? const Constant(true)
+                      : g.idRemoto.isNotIn(ids)),
             ))
             .get();
 
     for (final grupo in sumidos) {
-      await _apagarLocal(grupo.idLocal);
+      await apagarComFilhos(grupo.idLocal);
     }
+  }
+
+  Future<GrupoLinha?> _linha(int idLocal) {
+    return (_db.select(
+      _db.grupos,
+    )..where((g) => g.idLocal.equals(idLocal))).getSingleOrNull();
+  }
+
+  Future<List<UsuarioResumo>> _participantesDe(int grupoLocal) async {
+    final linhas = await (_db.select(
+      _db.participantes,
+    )..where((p) => p.grupoLocal.equals(grupoLocal))).get();
+    return [
+      for (final linha in linhas)
+        UsuarioResumo(id: linha.usuarioId, nome: linha.nome),
+    ];
   }
 
   Grupo _paraModelo(GrupoLinha linha, List<UsuarioResumo> participantes) {
@@ -378,6 +255,7 @@ class GrupoRepository {
           : UsuarioResumo(id: linha.donoId!, nome: linha.donoNome ?? ''),
       participantes: participantes,
       estadoSync: linha.estadoSync,
+      chaveIdempotencia: linha.chaveIdempotencia,
     );
   }
 }

@@ -15,14 +15,24 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'allypay'));
 
-  // Banco em memória, para teste — não encosta no arquivo do aparelho.
+  // Em memória: não encosta no arquivo do aparelho.
   AppDatabase.paraTeste(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    // v2: a coluna `ultimo_erro` saiu das três tabelas — o motivo da falha é
+    // recomputado ao tocar em "enviar agora". Sem `columnTransformer`, o drift
+    // recria a tabela pela definição atual e copia as colunas que sobraram.
+    onUpgrade: (m, de, para) async {
+      if (de < 2) {
+        await m.alterTable(TableMigration(grupos));
+        await m.alterTable(TableMigration(despesas));
+        await m.alterTable(TableMigration(pagamentos));
+      }
+    },
     beforeOpen: (details) async {
       // O SQLite ignora chave estrangeira se ninguém ligar isso na conexão.
       await customStatement('PRAGMA foreign_keys = ON');

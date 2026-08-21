@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:allypay_app/model/pagamento/pagamento.dart';
 import 'package:allypay_app/widgets/pagamento/item_pagamento.dart';
 
-// Lista paginada de acertos do grupo.
+/// Lista paginada de acertos do grupo.
 class ListaAcertos extends StatelessWidget {
   const ListaAcertos({
     super.key,

@@ -13,38 +13,46 @@ class Despesa {
     required this.data,
     required this.categoria,
     required this.grupoId,
+    this.grupoLocal,
     required this.grupoNome,
     required this.pagoPor,
     this.estadoSync = EstadoSync.sincronizado,
+    this.chaveIdempotencia,
   });
 
   /// Id no servidor. Null enquanto a despesa não subiu.
   final int? id;
 
-  /// Id no banco do aparelho. Null só no intervalo entre ler o JSON da API e
-  /// gravar a linha.
+  /// Id no banco do aparelho. Null só entre ler o JSON da API e gravar a linha.
   final int? idLocal;
 
   final String descricao;
   final double valor;
   final DateTime data;
 
-  /// Pode ser nula: a API aceita despesa sem categoria.
   final Categoria? categoria;
 
-  // Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
+  /// Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
   final int? grupoId;
+
+  /// Id do grupo no aparelho — é por ele que o envio descobre para qual grupo
+  /// a despesa vai, mesmo que o grupo ainda não exista na API.
+  final int? grupoLocal;
   final String grupoNome;
   final UsuarioResumo pagoPor;
 
   final EstadoSync estadoSync;
+
+  /// Vai no header `Idempotency-Key` quando esta despesa subir.
+  final String? chaveIdempotencia;
+
 
   /// Categoria para exibir — cai em "Outros 📦" quando não há uma.
   Categoria get categoriaExibida => categoria ?? Categoria.outros;
 
   bool get pendente => estadoSync.pendente;
 
-  // Editar e excluir valem offline: o que exige dono é a autoria.
+  /// Editar e excluir valem offline: o que exige dono é a autoria.
   bool podeEditar(int? usuarioId) =>
       idLocal != null && pagoPor.id == usuarioId;
 

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
 class ConexaoInterceptor extends Interceptor {
-  void Function(bool alcancavel)? aoMudar;
+  void Function(bool apiRespondeu)? aoMudar;
 
   @override
   void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {

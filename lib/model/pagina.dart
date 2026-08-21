@@ -1,7 +1,6 @@
 import 'package:allypay_app/core/utils/json_parse.dart';
 
 /// Envelope de paginação da API, igual para grupos, despesas e pagamentos.
-/// Fica na raiz de `model/` por não pertencer a nenhum domínio.
 class Pagina<T> {
   const Pagina({
     required this.content,
@@ -23,8 +22,7 @@ class Pagina<T> {
 
   bool get vazia => content.isEmpty;
 
-  /// Página que nunca foi buscada — o repositório usa quando não há o que
-  /// pedir ao servidor.
+  /// Página que nunca foi buscada: não há o que pedir ao servidor.
   factory Pagina.vazia() => Pagina(
     content: const [],
     page: 0,
@@ -35,11 +33,10 @@ class Pagina<T> {
     last: true,
   );
 
-  /// Número da próxima página, ou `null` quando esta já é a última.
   int? get proximaPagina => last ? null : page + 1;
 
-  /// O `itemFromJson` é quem sabe ler cada elemento — é o que torna este
-  /// envelope reaproveitável por qualquer lista da API.
+  /// O `itemFromJson` sabe ler cada elemento — é o que torna o envelope
+  /// reaproveitável por qualquer lista da API.
   factory Pagina.fromJson(
     Map<String, dynamic> json,
     T Function(Map<String, dynamic>) itemFromJson,

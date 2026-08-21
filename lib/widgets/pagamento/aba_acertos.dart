@@ -8,7 +8,7 @@ import 'package:allypay_app/widgets/erro_carregamento.dart';
 import 'package:allypay_app/widgets/pagamento/lista_acertos.dart';
 import 'package:allypay_app/widgets/pagamento/nenhum_acerto.dart';
 
-// Aba "Acertos" do detalhe do grupo: os quatro estados da lista.
+/// Aba "Acertos" do detalhe do grupo: os quatro estados da lista.
 class AbaAcertos extends StatelessWidget {
   const AbaAcertos({
     super.key,

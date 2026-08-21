@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:allypay_app/widgets/empty_state.dart';
 
-// Grupo sem nenhuma quitação registrada. Rolável para o pull-to-refresh valer.
+/// Grupo sem nenhuma quitação registrada. Rolável para o pull-to-refresh valer.
 class NenhumAcerto extends StatelessWidget {
   const NenhumAcerto({super.key, required this.aoRegistrar});
 

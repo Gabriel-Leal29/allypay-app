@@ -1,27 +1,14 @@
 import 'package:dio/dio.dart';
 
-/// O que deu errado — é por aqui que a UI (e o cache offline) decidem o que
+/// O que deu errado — é por aqui que a UI e o cache offline decidem o que
 /// fazer, sem depender do texto da mensagem.
 enum TipoFalha {
-  /// Não chegou a falar com o servidor: sem internet, API fora.
   semConexao,
-
-  /// Falou, mas o servidor não respondeu a tempo.
   tempoEsgotado,
-
-  /// 401 — token ausente/expirado, ou credenciais erradas no login.
   naoAutenticado,
-
-  /// 403 — autenticado, mas sem permissão para **este** recurso.
   semPermissao,
-
-  /// 404 — o recurso não existe (ou não existe mais).
   naoEncontrado,
-
-  /// 400 — validação ou regra de negócio recusada pela API.
   dadoInvalido,
-
-  /// 5xx — o problema é do outro lado.
   servidor,
 
   /// Status inesperado ou erro que não veio do Dio (falha de parse, bug).
@@ -30,14 +17,12 @@ enum TipoFalha {
 
 /// Erro da API já traduzido para a UI.
 ///
-/// A API devolve um corpo padrão `ApiErrorResponse`
-/// `{timestamp, status, error, message, path}`, onde `message` já é amigável em
-/// pt-BR — usamos ele direto quando existe.
+/// A API devolve `{timestamp, status, error, message, path}`, com `message`
+/// amigável em pt-BR — usamos ele direto quando existe.
 ///
-/// Regra de ouro dos status:
-/// - **401** = não autenticado (token ausente/expirado) → o interceptor tenta o
-///   refresh; se falhar, volta pro login.
-/// - **403** = autenticado mas sem permissão → mostrar a mensagem, **não** deslogar.
+/// Regra de ouro: **401** = não autenticado → o interceptor tenta o refresh e,
+/// falhando, volta pro login. **403** = sem permissão → mostrar a mensagem e
+/// **não** deslogar.
 class ApiException implements Exception {
   const ApiException({
     required this.tipo,
@@ -48,20 +33,19 @@ class ApiException implements Exception {
 
   final TipoFalha tipo;
 
-  /// Mensagem pronta para a tela — a da API quando existe.
+  /// Pronta para a tela — a da API quando existe.
   final String message;
 
   final int? statusCode;
 
-  /// Erro original, só para depuração (não vai para a UI).
+  /// Erro original, só para depuração.
   final Object? causa;
 
   bool get naoAutenticado => tipo == TipoFalha.naoAutenticado;
   bool get semPermissao => tipo == TipoFalha.semPermissao;
 
-  /// Não deu para saber o que o servidor pensa: sem internet, timeout ou API
-  /// fora. Nunca apagar tokens nem descartar cache por causa disso — é o gancho
-  /// do modo offline.
+  /// Não deu para saber o que o servidor pensa. Nunca apagar tokens nem
+  /// descartar cache por causa disso — é o gancho do modo offline.
   bool get falhaDeRede =>
       tipo == TipoFalha.semConexao || tipo == TipoFalha.tempoEsgotado;
 
@@ -69,8 +53,7 @@ class ApiException implements Exception {
     final resposta = erro.response;
     final status = resposta?.statusCode;
 
-    // Sem resposta = problema de comunicação, qualquer que seja a causa. É o
-    // caso em que a sessão e o cache local continuam válidos.
+    // Sem resposta = problema de comunicação, qualquer que seja a causa.
     final tipo = status == null
         ? switch (erro.type) {
             DioExceptionType.connectionTimeout ||
@@ -100,8 +83,8 @@ class ApiException implements Exception {
     );
   }
 
-  /// Qualquer erro que não veio do Dio (parse quebrado, bug): a camada de dados
-  /// nunca deixa vazar um erro cru para a UI.
+  /// Erro que não veio do Dio (parse quebrado, bug): a camada de dados nunca
+  /// deixa vazar um erro cru para a UI.
   factory ApiException.inesperada(Object erro) => ApiException(
     tipo: TipoFalha.desconhecido,
     message: mensagemPadrao(TipoFalha.desconhecido),

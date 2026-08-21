@@ -4,33 +4,32 @@ import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
 
-/// Estado global do offline: se o servidor respondeu da última vez e quantos
-/// itens ainda esperam para subir.
+/// Estado global do offline: se a API respondeu da última vez e quantos itens
+/// ainda esperam para subir.
 class ConexaoProvider extends ChangeNotifier {
-  ConexaoProvider(this._repository) {
-    _inscricao = _repository.observarPendentes().listen((quantidade) {
+  ConexaoProvider(this._sincronizacaoRepository) {
+    _inscricao = _sincronizacaoRepository.observarPendentes().listen((quantidade) {
       if (quantidade == _pendentes) return;
       _pendentes = quantidade;
       notifyListeners();
     });
   }
 
-  final SincronizacaoRepository _repository;
+  final SincronizacaoRepository _sincronizacaoRepository;
   StreamSubscription<int>? _inscricao;
 
-  // Começa otimista: enquanto nenhuma requisição falhou, não há motivo para
-  // avisar que está offline.
-  bool _alcancavel = true;
+  // Otimista: sem requisição nenhuma ainda, não há prova de que está offline.
+  bool _apiRespondeu = true;
   int _pendentes = 0;
 
-  bool get offline => !_alcancavel;
+  bool get offline => !_apiRespondeu;
   int get pendentes => _pendentes;
   bool get temPendentes => _pendentes > 0;
 
   /// Chamado pelo interceptor a cada requisição que termina.
-  void registrar({required bool alcancavel}) {
-    if (alcancavel == _alcancavel) return;
-    _alcancavel = alcancavel;
+  void registrar({required bool apiRespondeu}) {
+    if (apiRespondeu == _apiRespondeu) return;
+    _apiRespondeu = apiRespondeu;
     notifyListeners();
   }
 

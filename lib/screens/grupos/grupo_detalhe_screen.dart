@@ -117,7 +117,6 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
             AbaResumo(
               usuarioId: usuarioId,
               aoLancarDespesa: _lancarDespesa,
-              // Registrar acerto já vem com a dívida preenchida.
               aoAcertar: (divida) => _registrarAcerto(divida: divida),
             ),
             AbaAcertos(
@@ -498,9 +497,8 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     }
   }
 
-  /// Toda alteração aqui mexe na lista de grupos (nome, nº de participantes),
-  /// no rateio do grupo e nos números do Início (quem entra ou sai muda o
-  /// valor por pessoa).
+  /// Toda alteração aqui mexe na lista de grupos, no rateio e nos números do
+  /// Início — quem entra ou sai muda o valor por pessoa.
   void _refletirAlteracao() {
     final atualizado = context.read<GrupoDetalheProvider>().grupo;
     if (atualizado != null) {

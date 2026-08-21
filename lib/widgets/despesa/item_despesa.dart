@@ -4,7 +4,6 @@ import 'package:allypay_app/core/utils/formatters.dart';
 import 'package:allypay_app/model/despesa/despesa.dart';
 import 'package:allypay_app/widgets/selo_pendente.dart';
 
-/// Linha de despesa das listas (dashboard e, depois, o detalhe do grupo).
 class ItemDespesa extends StatelessWidget {
   const ItemDespesa({
     super.key,
