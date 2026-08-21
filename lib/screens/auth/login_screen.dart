@@ -35,7 +35,6 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  /// Entrada sem senha, usando a sessão guardada.
   Future<void> _entrarComSessao() async {
     setState(() => _erro = null);
 
@@ -227,7 +226,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
 }
 
-/// Cabeçalho com a identidade da marca (âmbar).
 class _Marca extends StatelessWidget {
   const _Marca();
 

@@ -16,7 +16,7 @@ class ItemGrupo extends StatelessWidget {
   final int? usuarioId;
   final VoidCallback? onTap;
 
-  // Tentar subir de novo este grupo. Só aparece quando ele está pendente.
+  /// Tentar subir de novo este grupo. Só aparece quando ele está pendente.
   final VoidCallback? aoReenviar;
 
   @override

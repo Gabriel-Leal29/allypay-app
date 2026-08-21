@@ -4,8 +4,8 @@ import 'package:allypay_app/app/theme/app_colors.dart';
 import 'package:allypay_app/core/utils/formatters.dart';
 import 'package:allypay_app/model/grupo/resumo_grupo.dart';
 
-// Como está a conta de uma pessoa: quanto pagou e quanto sobra a receber ou
-// a pagar.
+/// Como está a conta de uma pessoa: quanto pagou e quanto sobra a receber ou
+/// a pagar.
 class ItemSaldo extends StatelessWidget {
   const ItemSaldo({
     super.key,

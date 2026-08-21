@@ -16,10 +16,9 @@ class Grupo {
   /// Id no servidor. Null enquanto o grupo não subiu.
   final int? id;
 
-  /// Identidade do grupo dentro do app: é por ele que a navegação e os
-  /// repositórios se referem ao grupo, porque ele existe desde o primeiro
-  /// instante e nunca muda. Só vem nulo no intervalo entre ler o JSON da API e
-  /// gravar a linha.
+  /// Identidade do grupo dentro do app: existe desde o primeiro instante e
+  /// nunca muda, então navegação e repositórios se referem ao grupo por ele. Só
+  /// vem nulo entre ler o JSON da API e gravar a linha.
   final int? idLocal;
 
   final String nomeGrupo;
@@ -39,7 +38,7 @@ class Grupo {
   bool ehDono(int? usuarioId) => usuarioId != null && dono?.id == usuarioId;
 
   /// Pode renomear, excluir e gerir participantes. Grupo sem dono é tratado
-  /// como "todos podem"
+  /// como "todos podem".
   bool podeGerenciar(int? usuarioId) => dono == null || ehDono(usuarioId);
 
   /// Convidar alguém exige buscar o usuário pelo e-mail no servidor, então não

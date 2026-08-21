@@ -21,12 +21,11 @@ class Pagamento {
   /// Id no servidor. Null enquanto o acerto não subiu.
   final int? id;
 
-  /// Id no banco do aparelho.
   final int? idLocal;
 
   final double valor;
   final DateTime data;
-  // Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
+  /// Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
   final int? grupoId;
 
   /// Id do grupo no aparelho — é por ele que o envio descobre para qual grupo
@@ -44,7 +43,7 @@ class Pagamento {
 
   bool get pendente => estadoSync.pendente;
 
-  // Só quem registrou pode estornar (403 para os demais).
+  /// Só quem registrou pode estornar (403 para os demais).
   bool podeEstornar(int? usuarioId) =>
       idLocal != null && usuarioId != null && pagador.id == usuarioId;
 

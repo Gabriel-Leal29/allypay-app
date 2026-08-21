@@ -8,10 +8,9 @@ abstract final class Datas {
 
   /// Data que vai no corpo da requisição — `null` quando é "hoje".
   ///
-  /// Offline o app precisa carimbar alguma data para desenhar a linha, mas o
-  /// relógio do aparelho pode estar num fuso à frente do servidor: perto da
-  /// meia-noite, o "hoje" daqui é "amanhã" lá e o `@PastOrPresent` recusa com
-  /// 400. Deixando o campo fora, quem decide o dia é o servidor — que é o
-  /// mesmo comportamento de quando o usuário não escolhe data.
+  /// Offline o app carimba uma data para desenhar a linha, mas o relógio do
+  /// aparelho pode estar num fuso à frente do servidor: perto da meia-noite o
+  /// "hoje" daqui é "amanhã" lá, e o `@PastOrPresent` recusa com 400. Sem o
+  /// campo, quem decide o dia é o servidor.
   static DateTime? paraEnvio(DateTime data) => ehHoje(data) ? null : data;
 }

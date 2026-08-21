@@ -15,7 +15,7 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'allypay'));
 
-  // Banco em memória, para teste — não encosta no arquivo do aparelho.
+  // Em memória: não encosta no arquivo do aparelho.
   AppDatabase.paraTeste(super.executor);
 
   @override
@@ -23,10 +23,9 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    // v2: a coluna `ultimo_erro` saiu das três tabelas. O motivo de uma falha
-    // é recomputado ao tocar em "enviar agora" — guardar não servia a ninguém.
-    // Sem `columnTransformer`, o drift recria a tabela pela definição atual e
-    // copia as colunas que sobraram.
+    // v2: a coluna `ultimo_erro` saiu das três tabelas — o motivo da falha é
+    // recomputado ao tocar em "enviar agora". Sem `columnTransformer`, o drift
+    // recria a tabela pela definição atual e copia as colunas que sobraram.
     onUpgrade: (m, de, para) async {
       if (de < 2) {
         await m.alterTable(TableMigration(grupos));

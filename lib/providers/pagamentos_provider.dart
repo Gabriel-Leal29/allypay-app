@@ -1,20 +1,20 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/database/repository/pagamento_repository.dart';
+import 'package:allypay_app/service/pagamento_service.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/pagamento/pagamento.dart';
 
 enum PagamentosStatus { carregando, pronto, erro }
 
 class PagamentosProvider extends ChangeNotifier {
-  PagamentosProvider(this._repository, this.grupoId, this.pagador);
+  PagamentosProvider(this._pagamentoService, this.grupoId, this.pagador);
 
-  final PagamentoRepository _repository;
+  final PagamentoService _pagamentoService;
   final int grupoId;
 
-  /// Quem paga é sempre o usuário logado — offline não há servidor para dizer
-  /// isso, então o provider já nasce sabendo.
+  /// Quem paga é sempre o usuário logado; offline não há servidor para dizer
+  /// isso.
   final UsuarioResumo pagador;
 
   PagamentosStatus _status = PagamentosStatus.carregando;
@@ -74,7 +74,7 @@ class PagamentosProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _proximaPagina = (await _repository.sincronizar(
+      _proximaPagina = (await _pagamentoService.sincronizar(
         grupoId,
         page: pagina,
       )).proximaPagina;
@@ -90,7 +90,7 @@ class PagamentosProvider extends ChangeNotifier {
     required double valor,
     DateTime? data,
   }) async {
-    final pagamento = await _repository.registrar(
+    final pagamento = await _pagamentoService.registrar(
       grupoId,
       pagador: pagador,
       recebedor: recebedor,
@@ -103,7 +103,7 @@ class PagamentosProvider extends ChangeNotifier {
   }
 
   Future<void> excluir(Pagamento pagamento) async {
-    await _repository.excluir(pagamento.idLocal!);
+    await _pagamentoService.excluir(pagamento.idLocal!);
     await _lerDoBanco();
     notifyListeners();
   }
@@ -113,7 +113,7 @@ class PagamentosProvider extends ChangeNotifier {
     final idLocal = pagamento.idLocal;
     if (idLocal == null) return;
     try {
-      await _repository.enviarPendente(idLocal);
+      await _pagamentoService.enviarPendente(idLocal);
     } finally {
       await _lerDoBanco();
       notifyListeners();
@@ -123,13 +123,13 @@ class PagamentosProvider extends ChangeNotifier {
   Future<void> _sincronizar() async {
     // Sobe o pendente antes de baixar, senão a lista nova chegaria sem o acerto
     // que o usuário registrou offline.
-    await _repository.enviarPendentes(grupoId);
-    _proximaPagina = (await _repository.sincronizar(grupoId)).proximaPagina;
+    await _pagamentoService.enviarPendentes(grupoId);
+    _proximaPagina = (await _pagamentoService.sincronizar(grupoId)).proximaPagina;
     await _lerDoBanco();
   }
 
   Future<void> _lerDoBanco() async {
-    final cache = await _repository.lerCache(grupoId);
+    final cache = await _pagamentoService.lerCache(grupoId);
     _pagamentos
       ..clear()
       ..addAll(cache);

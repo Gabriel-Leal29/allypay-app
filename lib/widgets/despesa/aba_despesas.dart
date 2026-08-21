@@ -22,7 +22,7 @@ class AbaDespesas extends StatelessWidget {
   final VoidCallback aoLancar;
   final ValueChanged<Despesa>? aoTocarDespesa;
 
-  // Reenvio manual de uma despesa que ficou pendente.
+  /// Reenvio manual de uma despesa que ficou pendente.
   final ValueChanged<Despesa>? aoReenviarDespesa;
 
   @override

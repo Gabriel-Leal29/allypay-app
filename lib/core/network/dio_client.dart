@@ -13,7 +13,7 @@ abstract final class DioClient {
         connectTimeout: ApiConfig.connectTimeout,
         receiveTimeout: ApiConfig.receiveTimeout,
         contentType: Headers.jsonContentType,
-        // Só 2xx é sucesso; o resto vira DioException q tratarmos por status.
+        // Só 2xx é sucesso; o resto vira DioException tratada por status.
         validateStatus: (status) => status != null && status >= 200 && status < 300,
       ),
     );

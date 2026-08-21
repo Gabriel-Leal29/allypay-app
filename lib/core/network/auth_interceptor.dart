@@ -3,35 +3,24 @@ import 'package:dio/dio.dart';
 import 'package:allypay_app/core/config/api_config.dart';
 import 'package:allypay_app/core/storage/auth_storage.dart';
 
-/// Como terminou uma tentativa de refresh.
-///
-/// A distinção entre [sessaoInvalida] e [falhaDeRede] é o que impede o app de
-/// destruir uma sessão perfeitamente válida por causa de uma queda de sinal.
 enum ResultadoRefresh {
-  /// Par novo salvo, pode repetir a requisição.
   sucesso,
 
-  /// O servidor recusou o refresh token (401/403): a sessão morreu de verdade.
+  /// O servidor recusou o refresh token (401/403).
   sessaoInvalida,
 
-  /// Não deu para saber (sem internet, timeout, API fora, erro 5xx).
+  /// Não deu para saber: sem internet, timeout, API fora, 5xx.
   falhaDeRede,
 }
 
-/// Interceptor de autenticação:
-/// 1. anexa `Authorization: Bearer <token>` nas requisições protegidas;
-/// 2. em resposta **401**, faz `POST /auth/refresh`, salva o par novo (rotação)
-///    e **repete** a requisição original de forma transparente;
-/// 3. se o servidor recusar o refresh, limpa o storage e avisa via
-///    [onSessionExpired] para o app voltar ao login.
+/// Anexa o `Bearer` e, em 401, faz `POST /auth/refresh` e repete a requisição.
 ///
 /// Detalhes que evitam laços e corridas:
-/// - rotas `/auth/**` são ignoradas (login/refresh/logout são públicos) — assim
-///   um 401 de credenciais erradas no login **não** dispara refresh;
-/// - `_refreshDio` é um Dio "cru", sem este interceptor, usado tanto para o
-///   refresh quanto para o retry — nunca reentra aqui;
-/// - o refresh é *single-flight*: vários 401 simultâneos aguardam o mesmo
-///   refresh em vez de disparar um para cada.
+/// - rotas `/auth/**` são ignoradas, senão um 401 de senha errada no login
+///   dispararia um refresh;
+/// - `_refreshDio` não tem interceptors, então nem o refresh nem o retry
+///   reentram aqui;
+/// - o refresh é *single-flight*: vários 401 simultâneos aguardam o mesmo.
 class AuthInterceptor extends Interceptor {
   AuthInterceptor({required this.storage})
     : _refreshDio = Dio(
@@ -49,7 +38,6 @@ class AuthInterceptor extends Interceptor {
   /// Chamado só quando o servidor **recusa** o refresh — nunca por falha de rede.
   void Function()? onSessionExpired;
 
-  /// Refresh em andamento — garante uma única chamada concorrente.
   Future<ResultadoRefresh>? _refreshEmAndamento;
 
   static const _extraJaTentado = 'auth_retry';
@@ -76,25 +64,22 @@ class AuthInterceptor extends Interceptor {
     final naoAutorizado = err.response?.statusCode == 401;
     final jaTentou = requisicao.extra[_extraJaTentado] == true;
 
-    // Só tratamos 401 de rotas protegidas e que ainda não foram repetidas.
     if (!naoAutorizado || _ehRotaAuth(requisicao.path) || jaTentou) {
       return handler.next(err);
     }
 
     final resultado = await _garantirRefresh();
 
-    // Servidor recusou: a sessão acabou mesmo, derruba pro login.
     if (resultado == ResultadoRefresh.sessaoInvalida) {
       onSessionExpired?.call();
       return handler.next(err);
     }
 
-    // Sem rede ou servidor fora: preserva a sessão e deixa a tela mostrar o erro.
+    // Preserva a sessão e deixa a tela mostrar o erro.
     if (resultado == ResultadoRefresh.falhaDeRede) {
       return handler.next(err);
     }
 
-    // Repete a requisição original com o token novo, sem reentrar no interceptor.
     try {
       requisicao.extra[_extraJaTentado] = true;
       requisicao.headers['Authorization'] = 'Bearer ${storage.accessToken}';
@@ -105,7 +90,6 @@ class AuthInterceptor extends Interceptor {
     }
   }
 
-  /// Dispara (ou aguarda) o refresh corrente.
   Future<ResultadoRefresh> _garantirRefresh() {
     return _refreshEmAndamento ??= _refresh().whenComplete(() {
       _refreshEmAndamento = null;
@@ -130,8 +114,8 @@ class AuthInterceptor extends Interceptor {
     } on DioException catch (e) {
       final status = e.response?.statusCode;
 
-      // Só o servidor dizendo "não" mata a sessão. Sem resposta (rede) ou 5xx,
-      // os tokens ficam — podem estar perfeitamente válidos.
+      // Só o servidor dizendo "não" mata a sessão; sem resposta ou 5xx, os
+      // tokens ficam — podem estar perfeitamente válidos.
       if (status == 401 || status == 403) {
         await storage.limparTokens();
         return ResultadoRefresh.sessaoInvalida;

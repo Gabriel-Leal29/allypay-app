@@ -65,8 +65,10 @@ app/        MaterialApp, router (go_router), tema
 core/       config (base URL), network (Dio, interceptor, ApiException, chamarApi),
             storage (secure storage), utils (Formatters, Validators, JsonParse)
 model/      models por domínio: model/auth, model/dashboard, model/despesa…
-service/    classes que falam com a API por HTTP (AuthService, DashboardService)
-database/   persistência local (etapa offline): database/repository + migrations
+service/api/ só HTTP, um por recurso (GrupoApi, DespesaApi, AuthApi) — não decidem nada
+service/    a regra de negócio do app (GrupoService, DespesaService, ResumoService):
+            decide o que grava local, o que sobe pra API e em que ordem
+database/   persistência local: database/repository (só drift) + migrations
 providers/  todos os ChangeNotifier do app (AuthProvider, DashboardProvider)
 screens/    só as telas (login_screen, dashboard_screen…), uma pasta por área
 widgets/    widgets compartilhados na raiz + subpastas por domínio
@@ -74,8 +76,14 @@ widgets/    widgets compartilhados na raiz + subpastas por domínio
 ```
 - Imports internos são sempre `package:allypay_app/...` (nunca `../../`): mover um arquivo de
   pasta não quebra mais quem o importa.
-- **`service` ≠ `repository`**: service = HTTP/API; repository = banco local. Quem faz chamada
-  de rede **nunca** se chama repository neste projeto.
+- **Três camadas, uma responsabilidade cada** (mesma divisão do backend Spring): `service/api`
+  fala HTTP e não decide; `database/repository` fala SQLite e não decide; `service` decide e não
+  conhece nem Dio nem drift — recebe os dois prontos pelo construtor.
+- O repository devolve **model**, nunca linha do drift: por isso `service/` não tem um único
+  import de drift. Só a raiz de composição (`app/app.dart`) monta o grafo api → repository →
+  service; os providers recebem o service pronto.
+- Um service pode depender de outros services quando ele é um **orquestrador** (`ResumoService`,
+  `DashboardService` juntam grupo + despesa + acerto). A regra é não ter ciclo, não é "nunca".
 - Widget que nasce dentro de uma tela e pode ser reusado sai para `widgets/<domínio>/` — a screen
   fica só com a composição e os estados (carregando/erro/vazio/pronto).
 

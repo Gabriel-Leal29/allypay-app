@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/database/repository/despesa_repository.dart';
+import 'package:allypay_app/service/despesa_service.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/despesa/categoria.dart';
 import 'package:allypay_app/model/despesa/despesa.dart';
@@ -9,13 +9,13 @@ import 'package:allypay_app/model/despesa/despesa.dart';
 enum DespesasStatus { carregando, pronto, erro }
 
 class DespesasProvider extends ChangeNotifier {
-  DespesasProvider(this._repository, this.grupoId, this.autor);
+  DespesasProvider(this._despesaService, this.grupoId, this.autor);
 
-  final DespesaRepository _repository;
+  final DespesaService _despesaService;
   final int grupoId;
 
-  /// Quem lança offline: sem servidor para preencher o "pago por", o app
-  /// precisa saber de quem é a despesa para desenhar a linha.
+  /// Sem servidor para preencher o "pago por", o app precisa saber de quem é a
+  /// despesa para desenhar a linha.
   final UsuarioResumo autor;
 
   DespesasStatus _status = DespesasStatus.carregando;
@@ -77,7 +77,7 @@ class DespesasProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _proximaPagina = (await _repository.sincronizar(
+      _proximaPagina = (await _despesaService.sincronizar(
         grupoId,
         page: pagina,
       )).proximaPagina;
@@ -94,7 +94,7 @@ class DespesasProvider extends ChangeNotifier {
     DateTime? data,
     Categoria? categoria,
   }) async {
-    final despesa = await _repository.criar(
+    final despesa = await _despesaService.criar(
       grupoId,
       autor: autor,
       descricao: descricao,
@@ -115,7 +115,7 @@ class DespesasProvider extends ChangeNotifier {
     DateTime? data,
     Categoria? categoria,
   }) async {
-    final atualizada = await _repository.editar(
+    final atualizada = await _despesaService.editar(
       despesa.idLocal!,
       descricao: descricao,
       valor: valor,
@@ -128,7 +128,7 @@ class DespesasProvider extends ChangeNotifier {
   }
 
   Future<void> excluir(Despesa despesa) async {
-    await _repository.excluir(despesa.idLocal!);
+    await _despesaService.excluir(despesa.idLocal!);
     await _lerDoBanco();
     notifyListeners();
   }
@@ -138,7 +138,7 @@ class DespesasProvider extends ChangeNotifier {
     final idLocal = despesa.idLocal;
     if (idLocal == null) return;
     try {
-      await _repository.enviarPendente(idLocal);
+      await _despesaService.enviarPendente(idLocal);
     } finally {
       await _lerDoBanco();
       notifyListeners();
@@ -148,13 +148,13 @@ class DespesasProvider extends ChangeNotifier {
   Future<void> _sincronizar() async {
     // Sobe o que ficou pendente antes de baixar: senão a lista nova chegaria
     // sem a despesa que o usuário lançou offline e ela pareceria perdida.
-    await _repository.enviarPendentes(grupoId);
-    _proximaPagina = (await _repository.sincronizar(grupoId)).proximaPagina;
+    await _despesaService.enviarPendentes(grupoId);
+    _proximaPagina = (await _despesaService.sincronizar(grupoId)).proximaPagina;
     await _lerDoBanco();
   }
 
   Future<void> _lerDoBanco() async {
-    final cache = await _repository.lerCache(grupoId);
+    final cache = await _despesaService.lerCache(grupoId);
     _despesas
       ..clear()
       ..addAll(cache);
