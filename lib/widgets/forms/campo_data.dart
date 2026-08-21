@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:allypay_app/core/utils/formatters.dart';
 
-// Campo de data dos formulários (despesa, acerto): abre o date picker no
-// toque.
 class CampoData extends StatelessWidget {
   const CampoData({super.key, required this.data, required this.aoTocar});
 
-  // `null` = nenhuma data escolhida ainda.
+  /// `null` = nenhuma data escolhida ainda.
   final DateTime? data;
 
   final VoidCallback aoTocar;

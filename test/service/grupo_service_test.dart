@@ -9,9 +9,10 @@ import 'package:allypay_app/model/grupo/grupo.dart';
 import 'package:allypay_app/model/pagina.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 import 'package:allypay_app/service/grupo_service.dart';
+import 'package:allypay_app/service/api/grupo_api.dart';
 
-class _GrupoServiceFake extends GrupoService {
-  _GrupoServiceFake() : super(Dio());
+class _GrupoApiFake extends GrupoApi {
+  _GrupoApiFake() : super(Dio());
 
   List<Grupo> resposta = const [];
   Object? falha;
@@ -42,22 +43,22 @@ Grupo _grupo(int id, String nome, {List<UsuarioResumo> participantes = const []}
 
 void main() {
   late AppDatabase db;
-  late _GrupoServiceFake service;
-  late GrupoRepository repository;
+  late _GrupoApiFake api;
+  late GrupoService service;
 
   setUp(() {
     db = AppDatabase.paraTeste(NativeDatabase.memory());
-    service = _GrupoServiceFake();
-    repository = GrupoRepository(service, db);
+    api = _GrupoApiFake();
+    service = GrupoService(api, GrupoRepository(db));
   });
   tearDown(() => db.close());
 
   test('cache começa vazio', () async {
-    expect(await repository.lerCache(), isEmpty);
+    expect(await service.lerCache(), isEmpty);
   });
 
   test('sincronizar grava grupos e participantes no cache', () async {
-    service.resposta = [
+    api.resposta = [
       _grupo(
         10,
         'Viagem',
@@ -68,8 +69,8 @@ void main() {
       ),
     ];
 
-    await repository.sincronizar();
-    final cache = await repository.lerCache();
+    await service.sincronizar();
+    final cache = await service.lerCache();
 
     expect(cache, hasLength(1));
     expect(cache.single.id, 10);
@@ -79,25 +80,25 @@ void main() {
   });
 
   test('sincronizar de novo atualiza sem duplicar', () async {
-    service.resposta = [_grupo(10, 'Viagem')];
-    await repository.sincronizar();
+    api.resposta = [_grupo(10, 'Viagem')];
+    await service.sincronizar();
 
-    service.resposta = [_grupo(10, 'Viagem de férias')];
-    await repository.sincronizar();
+    api.resposta = [_grupo(10, 'Viagem de férias')];
+    await service.sincronizar();
 
-    final cache = await repository.lerCache();
+    final cache = await service.lerCache();
     expect(cache, hasLength(1));
     expect(cache.single.nomeGrupo, 'Viagem de férias');
   });
 
   test('grupo que sumiu da API sai do cache', () async {
-    service.resposta = [_grupo(10, 'Viagem'), _grupo(11, 'República')];
-    await repository.sincronizar();
+    api.resposta = [_grupo(10, 'Viagem'), _grupo(11, 'República')];
+    await service.sincronizar();
 
-    service.resposta = [_grupo(10, 'Viagem')];
-    await repository.sincronizar();
+    api.resposta = [_grupo(10, 'Viagem')];
+    await service.sincronizar();
 
-    final cache = await repository.lerCache();
+    final cache = await service.lerCache();
     expect(cache.map((g) => g.id), [10]);
   });
 
@@ -111,8 +112,8 @@ void main() {
           ),
         );
 
-    service.resposta = [_grupo(10, 'Viagem')];
-    await repository.sincronizar();
+    api.resposta = [_grupo(10, 'Viagem')];
+    await service.sincronizar();
 
     final linhas = await db.select(db.grupos).get();
     expect(linhas, hasLength(2));
@@ -123,25 +124,25 @@ void main() {
   });
 
   test('cache continua legível quando a API falha', () async {
-    service.resposta = [_grupo(10, 'Viagem')];
-    await repository.sincronizar();
+    api.resposta = [_grupo(10, 'Viagem')];
+    await service.sincronizar();
 
-    service.falha = Exception('sem rede');
+    api.falha = Exception('sem rede');
 
-    expect(() => repository.sincronizar(), throwsA(isA<Exception>()));
-    expect(await repository.lerCache(), hasLength(1));
+    expect(() => service.sincronizar(), throwsA(isA<Exception>()));
+    expect(await service.lerCache(), hasLength(1));
   });
 
   test('lista sai ordenada por nome, ignorando maiúsculas', () async {
-    service.resposta = [
+    api.resposta = [
       _grupo(10, 'viagem'),
       _grupo(11, 'Aluguel'),
       _grupo(12, 'Churrasco'),
     ];
 
-    await repository.sincronizar();
+    await service.sincronizar();
 
-    final cache = await repository.lerCache();
+    final cache = await service.lerCache();
     expect(cache.map((g) => g.nomeGrupo), ['Aluguel', 'Churrasco', 'viagem']);
   });
 }

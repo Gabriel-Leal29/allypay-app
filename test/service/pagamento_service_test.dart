@@ -5,16 +5,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:allypay_app/database/app_database.dart';
 import 'package:allypay_app/database/repository/pagamento_repository.dart';
+import 'package:allypay_app/database/repository/grupo_repository.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/pagamento/pagamento.dart';
 import 'package:allypay_app/model/pagina.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 import 'package:allypay_app/service/pagamento_service.dart';
+import 'package:allypay_app/service/api/pagamento_api.dart';
 
 const _grupoRemoto = 10;
 
-class _PagamentoServiceFake extends PagamentoService {
-  _PagamentoServiceFake() : super(Dio());
+class _PagamentoApiFake extends PagamentoApi {
+  _PagamentoApiFake() : super(Dio());
 
   List<Pagamento> resposta = const [];
 
@@ -52,14 +54,14 @@ Pagamento _pagamento(int id, {double valor = 8.50}) {
 
 void main() {
   late AppDatabase db;
-  late _PagamentoServiceFake service;
-  late PagamentoRepository repository;
+  late _PagamentoApiFake api;
+  late PagamentoService service;
   late int grupoLocal;
 
   setUp(() {
     db = AppDatabase.paraTeste(NativeDatabase.memory());
-    service = _PagamentoServiceFake();
-    repository = PagamentoRepository(service, db);
+    api = _PagamentoApiFake();
+    service = PagamentoService(api, PagamentoRepository(db), GrupoRepository(db));
     // Id local que não existe: representa "grupo fora do cache".
     grupoLocal = 999;
   });
@@ -79,10 +81,10 @@ void main() {
 
   test('sincronizar grava os acertos com pagador e recebedor', () async {
     grupoLocal = await cadastrarGrupo();
-    service.resposta = [_pagamento(1)];
+    api.resposta = [_pagamento(1)];
 
-    await repository.sincronizar(grupoLocal);
-    final cache = await repository.lerCache(grupoLocal);
+    await service.sincronizar(grupoLocal);
+    final cache = await service.lerCache(grupoLocal);
 
     expect(cache, hasLength(1));
     expect(cache.single.valor, 8.50);
@@ -93,13 +95,13 @@ void main() {
 
   test('acerto estornado no servidor sai do cache', () async {
     grupoLocal = await cadastrarGrupo();
-    service.resposta = [_pagamento(1), _pagamento(2)];
-    await repository.sincronizar(grupoLocal);
+    api.resposta = [_pagamento(1), _pagamento(2)];
+    await service.sincronizar(grupoLocal);
 
-    service.resposta = [_pagamento(1)];
-    await repository.sincronizar(grupoLocal);
+    api.resposta = [_pagamento(1)];
+    await service.sincronizar(grupoLocal);
 
-    final cache = await repository.lerCache(grupoLocal);
+    final cache = await service.lerCache(grupoLocal);
     expect(cache.map((p) => p.id), [1]);
   });
 
@@ -120,8 +122,8 @@ void main() {
           ),
         );
 
-    service.resposta = [_pagamento(1)];
-    await repository.sincronizar(grupoLocal);
+    api.resposta = [_pagamento(1)];
+    await service.sincronizar(grupoLocal);
 
     expect(await db.select(db.pagamentos).get(), hasLength(2));
   });

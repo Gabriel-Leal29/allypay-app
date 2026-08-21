@@ -39,7 +39,7 @@ class GrupoApi {
     });
   }
 
-  // só o dono; 403 para os demais.
+  /// Só o dono renomeia; 403 para os demais.
   Future<Grupo> renomear(int grupoId, String nomeGrupo) {
     return chamarApi(() async {
       final resposta = await _dio.put<Map<String, dynamic>>(
@@ -54,7 +54,7 @@ class GrupoApi {
     return chamarApi(() => _dio.delete<void>('/grupos/$grupoId'));
   }
 
-  // 404 quando não existe usuário com esse e-mail; 400 se já participa.
+  /// 404 quando não existe usuário com esse e-mail; 400 se já participa.
   Future<Grupo> adicionarParticipante(int grupoId, String email) {
     return chamarApi(() async {
       final resposta = await _dio.post<Map<String, dynamic>>(
@@ -65,8 +65,8 @@ class GrupoApi {
     });
   }
 
-  // Dono remove qualquer um; membro só a si mesmo (= sair do grupo).
-  // 400 se o alvo tem despesas ou pagamentos no grupo.
+  /// Dono remove qualquer um; membro só a si mesmo (= sair do grupo).
+  /// 400 se o alvo tem despesas ou pagamentos no grupo.
   Future<Grupo> removerParticipante(int grupoId, int usuarioId) {
     return chamarApi(() async {
       final resposta = await _dio.delete<Map<String, dynamic>>(

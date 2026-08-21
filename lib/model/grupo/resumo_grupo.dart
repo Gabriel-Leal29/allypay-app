@@ -9,18 +9,18 @@ class ParticipanteResumo {
 
   final UsuarioResumo usuario;
 
-  // Total que essa pessoa colocou em despesas do grupo.
+  /// Total que essa pessoa colocou em despesas do grupo.
   final double pagou;
 
-  // Positivo = tem a receber; negativo = deve.
+  /// Positivo = tem a receber; negativo = deve.
   final double saldo;
 
-  // Centavo de arredondamento do rateio não é dívida.
+  /// Centavo de arredondamento do rateio não é dívida.
   bool get quitado => saldo.abs() < 0.01;
 
   bool get aReceber => !quitado && saldo > 0;
 
-  // Sempre positivo — o sinal vira cor e texto na tela, não número negativo.
+  /// O sinal vira cor e texto na tela, não número negativo.
   double get valorAbsoluto => saldo.abs();
 
 }
@@ -34,19 +34,19 @@ class ResumoGrupo {
     required this.participantes,
   });
 
-  // Null enquanto o grupo só existe no aparelho.
+  /// Null enquanto o grupo só existe no aparelho.
   final int? grupoId;
   final String grupoNome;
   final double totalDespesas;
 
-  // Divisão em partes iguais: total ÷ nº de participantes.
+  /// Divisão em partes iguais: total ÷ nº de participantes.
   final double valorPorPessoa;
 
   final List<ParticipanteResumo> participantes;
 
   bool get semDespesas => totalDespesas == 0;
 
-  // geral quitado — o grupo está fechado.
+  /// geral quitado — o grupo está fechado.
   bool get tudoQuitado => participantes.every((p) => p.quitado);
 
   ParticipanteResumo? de(int? usuarioId) {

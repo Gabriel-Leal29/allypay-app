@@ -84,10 +84,9 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
   late DateTime _data = widget.despesa?.data ?? DateTime.now();
   late Categoria? _categoria = widget.despesa?.categoria;
 
-  /// Despesa nova começa sem data escolhida: mandamos o campo vazio e o back
-  /// usa a data **dele**. Se enviássemos o "hoje" do aparelho, um celular com
-  /// fuso à frente do servidor levaria 400 de "data no futuro" sem o usuário
-  /// ter escolhido nada. Ao editar, a data já existe e vai junto.
+  /// Despesa nova vai sem data e o back usa a **dele**: mandar o "hoje" do
+  /// aparelho daria 400 de "data no futuro" num fuso à frente do servidor. Ao
+  /// editar, a data já existe e vai junto.
   late bool _dataEscolhida = widget.despesa != null;
 
   bool _salvando = false;
