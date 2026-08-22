@@ -8,6 +8,7 @@ import 'package:allypay_app/model/despesa/despesa.dart';
 import 'package:allypay_app/widgets/error_message.dart';
 import 'package:allypay_app/widgets/forms/app_text_field.dart';
 import 'package:allypay_app/widgets/forms/campo_data.dart';
+import 'package:flutter/services.dart';
 
 /// O que o formulário devolve pronto para o service.
 typedef DadosDespesa = ({
@@ -194,6 +195,9 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
                   controller: _valorCtrl,
                   focusNode: _valorFocus,
                   dica: '0,00',
+                  textInputFormatter: <TextInputFormatter>[
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
                   icone: Icons.attach_money,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,

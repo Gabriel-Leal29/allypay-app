@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:allypay_app/core/utils/validators.dart';
+import 'package:flutter/services.dart';
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -23,6 +24,7 @@ class AppTextField extends StatelessWidget {
     this.maxLength,
     this.autovalidateMode = AutovalidateMode.onUnfocus,
     this.autofocus = false,
+    this.textInputFormatter,
   });
 
   const AppTextField.email({
@@ -34,6 +36,7 @@ class AppTextField extends StatelessWidget {
     this.validator = Validators.email,
     this.focusNode,
     this.proximoFoco,
+    this.textInputFormatter,
     this.aoEnviar,
     this.enabled = true,
     this.autovalidateMode = AutovalidateMode.onUnfocus,
@@ -75,6 +78,8 @@ class AppTextField extends StatelessWidget {
   /// Abre o teclado já no campo — para formulário em bottom-sheet.
   final bool autofocus;
 
+  final List<TextInputFormatter>? textInputFormatter;
+
   bool get _ultimoDoFormulario => proximoFoco == null;
 
   @override
@@ -85,6 +90,7 @@ class AppTextField extends StatelessWidget {
       autofocus: autofocus,
       enabled: enabled,
       validator: validator,
+      inputFormatters: textInputFormatter,
       autovalidateMode: autovalidateMode,
       keyboardType: keyboardType,
       textCapitalization: textCapitalization,
