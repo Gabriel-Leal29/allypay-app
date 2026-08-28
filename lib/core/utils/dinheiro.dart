@@ -4,7 +4,7 @@ abstract final class Dinheiro {
   static double reais(int centavos) => centavos / 100;
 
   static int somar(Iterable<double> valores) =>
-      valores.fold(0, (soma, valor) => soma + centavos(valor));
+      valores.fold(0, (acumulado, valorASomar) => acumulado + centavos(valorASomar));
 
   /// Divisão com arredondamento "meio para cima", igual ao HALF_UP do back.
   static int dividirMeioAcima(int total, int quantidade) =>
