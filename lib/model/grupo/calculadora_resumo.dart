@@ -17,7 +17,7 @@ abstract final class CalculadoraResumo {
     required List<Pagamento> pagamentos,
   }) {
     final participantes = grupo.participantes;
-    final total = Dinheiro.somar(despesas.map((d) => d.valor));
+    final total = Dinheiro.somar(despesas.map((d) => d.valor)); //total em centavos
     final porPessoa = Dinheiro.dividirMeioAcima(total, participantes.length);
 
     return ResumoGrupo(
