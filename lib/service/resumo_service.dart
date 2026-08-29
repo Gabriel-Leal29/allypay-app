@@ -21,7 +21,7 @@ class ResumoService {
   final PagamentoService _pagamentosService;
 
   Future<Fechamento?> lerCache(int grupoLocal) async {
-    final grupo = await _gruposService.lerCacheDeUm(grupoLocal);
+    final grupo = await _gruposService.lerCachePorId(grupoLocal);
     if (grupo == null) return null;
 
     final resumo = CalculadoraResumo.resumo(
@@ -35,7 +35,7 @@ class ResumoService {
   /// Puxa **todas** as páginas antes de calcular: conta feita sobre meia lista
   /// de despesas daria um saldo errado.
   Future<Fechamento> sincronizar(int grupoLocal) async {
-    await _gruposService.buscar(grupoLocal);
+    await _gruposService.sincronizarUm(grupoLocal);
     await _despesasService.sincronizarTudo(grupoLocal);
     await _pagamentosService.sincronizarTudo(grupoLocal);
 

@@ -87,6 +87,38 @@ widgets/    widgets compartilhados na raiz + subpastas por domínio
 - Widget que nasce dentro de uma tela e pode ser reusado sai para `widgets/<domínio>/` — a screen
   fica só com a composição e os estados (carregando/erro/vazio/pronto).
 
+## Padrão de nomes de método (o verbo diz a camada, o substantivo diz o alvo)
+Nenhum método repete nome no projeto — nem entre camadas, nem entre domínios.
+
+| Camada | Ler | Escrever |
+|---|---|---|
+| `service/api` (HTTP) | `baixarPaginaDeDespesas` · `baixarGrupoPorId` | `enviarCriacaoDeDespesa` · `enviarEdicaoDeGrupo` · `enviarExclusaoDePagamento` |
+| `database/repository` (SQLite) | `buscarDespesasDoGrupo` · `buscarGrupoPorIdLocal` | `salvarCriacaoDaDespesa` · `salvarPagamentosDaApi` · `marcarGrupoSincronizado` · `apagarDespesa` |
+| `service` (regra) | `lerCache…` · `sincronizar…` | `criar` · `editar` · `excluir` · `enviarPendente(s)` |
+
+- **Verbo = camada.** `baixar`/`enviar` = rede (download/upload); `buscar`/`salvar`/`apagar`/
+  `marcar` = disco; `criar`/`editar`/`excluir` = ação de domínio, só no service — é o nome que o
+  provider chama.
+- **Substantivo = alvo.** Nas duas camadas de baixo o nome carrega o domínio: `buscarDespesasDoGrupo`,
+  não `buscarDoGrupo`. Decisão consciente do usuário **contra** a convenção do Effective Dart de não
+  repetir o nome da classe: sim, fica redundante no call site (`_despesaApi.enviarCriacaoDeDespesa`),
+  e o ganho compensa — o nome vira único no projeto inteiro e achável por `grep` sem precisar saber
+  em qual classe procurar. Privados do arquivo ficam de fora (a classe está logo acima).
+- Os verbos de escrita espelham o `EstadoSync` nas duas camadas: `criacaoPendente` →
+  `salvarCriacaoDaDespesa` (disco) e `enviarCriacaoDeDespesa` (rede). O `switch` do `enviarPendente`
+  fica auto-explicativo, e o substantivo abstrato evita adjetivo com gênero (`salvarNova`/`Novo`).
+- **Auth é exceção ao trio**: `/auth` não é CRUD de entidade e não tem `EstadoSync`, então a
+  `AuthApi` usa `enviarLogin` · `enviarCadastro` · `enviarRefresh` · `enviarLogout` ·
+  `baixarUsuario`. O prefixo `enviar`/`baixar` continua valendo; o sufixo é o nome da operação.
+  Isso também desfaz a colisão antiga com `AuthProvider.login`/`logout`.
+- **Tudo em português.** Nada de `get`/`fetch`/`findByX`: em Dart `get` é para getter de verdade, e
+  `getDespesaById` ao lado de `marcarDespesaSincronizada` deixa o código bilíngue. Qualificador vira
+  sufixo em português: `buscarDespesaPorIdLocal`, `buscarIdRemotoDoGrupo`.
+- `sincronizarUm(idLocal)` não é leitura, apesar de devolver o item: baixa da API, grava e devolve
+  o cache. Por isso fica na família `sincronizar…`, não em `buscar…`/`lerCache…`.
+- **Exceção documentada**: `PagamentoService.registrar` fica `registrar` (não `criar`) porque a
+  tela diz "Registrar acerto" — no service, quando a UI tem um verbo próprio, ele ganha.
+
 ## Padrão de erros no app (regra fechada com o usuário)
 **Erro nunca vira `String` de retorno.** Método que pode falhar tem tipo de retorno honesto
 (`Future<void>`, `Future<Despesa>`) e **lança `ApiException`** — quem retorna `String?` esconde

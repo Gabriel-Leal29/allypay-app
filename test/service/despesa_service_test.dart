@@ -22,7 +22,11 @@ class _DespesaApiFake extends DespesaApi {
   List<Despesa> resposta = const [];
 
   @override
-  Future<Pagina<Despesa>> listar(int grupoId, {int page = 0, int size = 20}) {
+  Future<Pagina<Despesa>> baixarPaginaDeDespesas(
+    int grupoId, {
+    int page = 0,
+    int size = 20,
+  }) {
     return Future.value(
       Pagina(
         content: resposta,

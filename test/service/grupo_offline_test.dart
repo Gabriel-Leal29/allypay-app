@@ -31,12 +31,15 @@ class _GrupoApiFake extends GrupoApi {
   int proximoId = 50;
 
   @override
-  Future<Pagina<Grupo>> listar({int page = 0, int size = 20}) {
+  Future<Pagina<Grupo>> baixarPaginaDeGrupos({int page = 0, int size = 20}) {
     return Future.value(Pagina.vazia());
   }
 
   @override
-  Future<Grupo> criar(String nomeGrupo, {String? chaveIdempotencia}) async {
+  Future<Grupo> enviarCriacaoDeGrupo(
+    String nomeGrupo, {
+    String? chaveIdempotencia,
+  }) async {
     chavesRecebidas.add(chaveIdempotencia);
     if (falhaAoCriar != null) throw falhaAoCriar!;
     return Grupo(
@@ -54,12 +57,16 @@ class _DespesaApiFake extends DespesaApi {
   final criadasNoGrupo = <int>[];
 
   @override
-  Future<Pagina<Despesa>> listar(int grupoId, {int page = 0, int size = 20}) {
+  Future<Pagina<Despesa>> baixarPaginaDeDespesas(
+    int grupoId, {
+    int page = 0,
+    int size = 20,
+  }) {
     return Future.value(Pagina.vazia());
   }
 
   @override
-  Future<Despesa> criar(
+  Future<Despesa> enviarCriacaoDeDespesa(
     int grupoId, {
     required String descricao,
     required double valor,
@@ -94,7 +101,11 @@ void main() {
     despesaApi = _DespesaApiFake();
     final gruposRepository = GrupoRepository(db);
     grupos = GrupoService(grupoApi, gruposRepository);
-    despesas = DespesaService(despesaApi, DespesaRepository(db), gruposRepository);
+    despesas = DespesaService(
+      despesaApi,
+      DespesaRepository(db),
+      gruposRepository,
+    );
   });
   tearDown(() => db.close());
 
@@ -173,7 +184,7 @@ void main() {
     grupoApi.falhaAoCriar = null;
     await grupos.enviarPendentes();
 
-    final depois = await grupos.lerCacheDeUm(idLocalAntes!);
+    final depois = await grupos.lerCachePorId(idLocalAntes!);
     expect(depois!.idLocal, idLocalAntes);
     expect(depois.id, 50);
   });

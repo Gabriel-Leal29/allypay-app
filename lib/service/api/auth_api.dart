@@ -10,7 +10,7 @@ class AuthApi {
 
   final Dio _dio;
 
-  Future<AuthSession> login(String email, String senha) {
+  Future<AuthSession> enviarLogin(String email, String senha) {
     return chamarApi(() async {
       try {
         final resposta = await _dio.post<Map<String, dynamic>>(
@@ -31,7 +31,7 @@ class AuthApi {
     });
   }
 
-  Future<void> register({
+  Future<void> enviarCadastro({
     required String nome,
     required String email,
     required String senha,
@@ -44,7 +44,7 @@ class AuthApi {
     );
   }
 
-  Future<AuthSession> refresh(String refreshToken) {
+  Future<AuthSession> enviarRefresh(String refreshToken) {
     return chamarApi(() async {
       final resposta = await _dio.post<Map<String, dynamic>>(
         '/auth/refresh',
@@ -54,13 +54,14 @@ class AuthApi {
     });
   }
 
-  Future<void> logout(String refreshToken) {
+  Future<void> enviarLogout(String refreshToken) {
     return chamarApi(
-      () => _dio.post<void>('/auth/logout', data: {'refreshToken': refreshToken}),
+      () =>
+          _dio.post<void>('/auth/logout', data: {'refreshToken': refreshToken}),
     );
   }
 
-  Future<Usuario> me() {
+  Future<Usuario> baixarUsuario() {
     return chamarApi(() async {
       final resposta = await _dio.get<Map<String, dynamic>>('/me');
       return Usuario.fromJson(resposta.data!);

@@ -11,7 +11,11 @@ class DespesaApi {
 
   final Dio _dio;
 
-  Future<Pagina<Despesa>> listar(int grupoId, {int page = 0, int size = 20}) {
+  Future<Pagina<Despesa>> baixarPaginaDeDespesas(
+    int grupoId, {
+    int page = 0,
+    int size = 20,
+  }) {
     return chamarApi(() async {
       final resposta = await _dio.get<Map<String, dynamic>>(
         '/grupos/$grupoId/despesas',
@@ -21,7 +25,7 @@ class DespesaApi {
     });
   }
 
-  Future<Despesa> criar(
+  Future<Despesa> enviarCriacaoDeDespesa(
     int grupoId, {
     required String descricao,
     required double valor,
@@ -46,7 +50,7 @@ class DespesaApi {
     });
   }
 
-  Future<Despesa> editar(
+  Future<Despesa> enviarEdicaoDeDespesa(
     int grupoId,
     int despesaId, {
     required String descricao,
@@ -68,7 +72,7 @@ class DespesaApi {
     });
   }
 
-  Future<void> excluir(int grupoId, int despesaId) {
+  Future<void> enviarExclusaoDeDespesa(int grupoId, int despesaId) {
     return chamarApi(
       () => _dio.delete<void>('/grupos/$grupoId/despesas/$despesaId'),
     );

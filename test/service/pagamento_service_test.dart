@@ -21,7 +21,7 @@ class _PagamentoApiFake extends PagamentoApi {
   List<Pagamento> resposta = const [];
 
   @override
-  Future<Pagina<Pagamento>> listar(
+  Future<Pagina<Pagamento>> baixarPaginaDePagamentos(
     int grupoId, {
     int page = 0,
     int size = 20,
@@ -61,7 +61,11 @@ void main() {
   setUp(() {
     db = AppDatabase.paraTeste(NativeDatabase.memory());
     api = _PagamentoApiFake();
-    service = PagamentoService(api, PagamentoRepository(db), GrupoRepository(db));
+    service = PagamentoService(
+      api,
+      PagamentoRepository(db),
+      GrupoRepository(db),
+    );
     // Id local que não existe: representa "grupo fora do cache".
     grupoLocal = 999;
   });
