@@ -18,7 +18,10 @@ class _GrupoApiFake extends GrupoApi {
   Object? falha;
 
   @override
-  Future<Pagina<Grupo>> listar({int page = 0, int size = 20}) async {
+  Future<Pagina<Grupo>> baixarPaginaDeGrupos({
+    int page = 0,
+    int size = 20,
+  }) async {
     if (falha != null) throw falha!;
     return Pagina(
       content: resposta,
@@ -32,7 +35,11 @@ class _GrupoApiFake extends GrupoApi {
   }
 }
 
-Grupo _grupo(int id, String nome, {List<UsuarioResumo> participantes = const []}) {
+Grupo _grupo(
+  int id,
+  String nome, {
+  List<UsuarioResumo> participantes = const [],
+}) {
   return Grupo(
     id: id,
     nomeGrupo: nome,

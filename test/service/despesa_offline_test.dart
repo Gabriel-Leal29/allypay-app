@@ -41,7 +41,11 @@ class _DespesaApiFake extends DespesaApi {
   int proximoId = 100;
 
   @override
-  Future<Pagina<Despesa>> listar(int grupoId, {int page = 0, int size = 20}) {
+  Future<Pagina<Despesa>> baixarPaginaDeDespesas(
+    int grupoId, {
+    int page = 0,
+    int size = 20,
+  }) {
     return Future.value(
       Pagina(
         content: naListagem,
@@ -56,7 +60,7 @@ class _DespesaApiFake extends DespesaApi {
   }
 
   @override
-  Future<Despesa> editar(
+  Future<Despesa> enviarEdicaoDeDespesa(
     int grupoId,
     int despesaId, {
     required String descricao,
@@ -79,13 +83,13 @@ class _DespesaApiFake extends DespesaApi {
   }
 
   @override
-  Future<void> excluir(int grupoId, int despesaId) async {
+  Future<void> enviarExclusaoDeDespesa(int grupoId, int despesaId) async {
     excluidos.add(despesaId);
     if (falhaAoExcluir != null) throw falhaAoExcluir!;
   }
 
   @override
-  Future<Despesa> criar(
+  Future<Despesa> enviarCriacaoDeDespesa(
     int grupoId, {
     required String descricao,
     required double valor,
@@ -267,11 +271,7 @@ void main() {
     test('a edição pendente sobe como PUT no reenvio', () async {
       final despesa = await lancar();
       api.falhaAoEditar = _semRede;
-      await service.editar(
-        despesa.idLocal!,
-        descricao: 'Corrigida',
-        valor: 45,
-      );
+      await service.editar(despesa.idLocal!, descricao: 'Corrigida', valor: 45);
 
       api.falhaAoEditar = null;
       await service.enviarPendente(despesa.idLocal!);

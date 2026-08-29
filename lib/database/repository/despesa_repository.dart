@@ -12,7 +12,7 @@ class DespesaRepository {
   final AppDatabase _db;
 
   /// Exclusão pendente fica de fora: para o usuário ela já sumiu.
-  Future<List<Despesa>> doGrupo(int grupoLocal) async {
+  Future<List<Despesa>> buscarDespesasDoGrupo(int grupoLocal) async {
     final grupo = await _grupo(grupoLocal);
     if (grupo == null) return const [];
 
@@ -21,9 +21,7 @@ class DespesaRepository {
               ..where(
                 (d) =>
                     d.grupoLocal.equals(grupoLocal) &
-                    d.estadoSync
-                        .equalsValue(EstadoSync.exclusaoPendente)
-                        .not(),
+                    d.estadoSync.equalsValue(EstadoSync.exclusaoPendente).not(),
               )
               ..orderBy([
                 (d) => OrderingTerm.desc(d.data),
@@ -37,7 +35,7 @@ class DespesaRepository {
     ];
   }
 
-  Future<List<Despesa>> pendentesDoGrupo(int grupoLocal) async {
+  Future<List<Despesa>> buscarDespesasPendentesDoGrupo(int grupoLocal) async {
     final grupo = await _grupo(grupoLocal);
     if (grupo == null) return const [];
 
@@ -57,14 +55,14 @@ class DespesaRepository {
     ];
   }
 
-  Future<Despesa?> porIdLocal(int idLocal) async {
+  Future<Despesa?> buscarDespesaPorIdLocal(int idLocal) async {
     final linha = await _linha(idLocal);
     if (linha == null) return null;
     final grupo = await _grupo(linha.grupoLocal);
     return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '');
   }
 
-  Future<int> inserirPendente({
+  Future<int> salvarCriacaoDaDespesa({
     required int grupoLocal,
     required UsuarioResumo autor,
     required String descricao,
@@ -90,7 +88,7 @@ class DespesaRepository {
         );
   }
 
-  Future<void> atualizarConteudo(
+  Future<void> salvarEdicaoDaDespesa(
     int idLocal, {
     required String descricao,
     required double valor,
@@ -111,7 +109,7 @@ class DespesaRepository {
     );
   }
 
-  Future<void> marcarParaExclusao(int idLocal) {
+  Future<void> marcarDespesaParaExclusao(int idLocal) {
     return (_db.update(
       _db.despesas,
     )..where((d) => d.idLocal.equals(idLocal))).write(
@@ -119,7 +117,7 @@ class DespesaRepository {
     );
   }
 
-  Future<void> marcarSincronizada(int idLocal, Despesa daApi) {
+  Future<void> marcarDespesaSincronizada(int idLocal, Despesa daApi) {
     return (_db.update(
       _db.despesas,
     )..where((d) => d.idLocal.equals(idLocal))).write(
@@ -134,14 +132,14 @@ class DespesaRepository {
     );
   }
 
-  Future<void> apagar(int idLocal) {
+  Future<void> apagarDespesa(int idLocal) {
     return (_db.delete(
       _db.despesas,
     )..where((d) => d.idLocal.equals(idLocal))).go();
   }
 
   /// Na primeira página, o que o servidor não mandou é considerado apagado lá.
-  Future<void> gravarDaApi(
+  Future<void> salvarDespesasDaApi(
     int grupoLocal,
     List<Despesa> despesas, {
     required bool primeiraPagina,
@@ -154,7 +152,7 @@ class DespesaRepository {
       for (final despesa in despesas) {
         await _upsert(grupoLocal, despesa);
       }
-      if (primeiraPagina) await _apagarSumidas(grupoLocal, despesas);
+      if (primeiraPagina) await _apagarSumidos(grupoLocal, despesas);
     });
   }
 
@@ -201,7 +199,7 @@ class DespesaRepository {
     );
   }
 
-  Future<void> _apagarSumidas(int grupoLocal, List<Despesa> recebidas) {
+  Future<void> _apagarSumidos(int grupoLocal, List<Despesa> recebidas) {
     final ids = recebidas.map((d) => d.id!).toList();
     final apagar = _db.delete(_db.despesas);
 

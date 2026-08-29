@@ -10,7 +10,7 @@ class PagamentoApi {
 
   final Dio _dio;
 
-  Future<Pagina<Pagamento>> listar(
+  Future<Pagina<Pagamento>> baixarPaginaDePagamentos(
     int grupoId, {
     int page = 0,
     int size = 20,
@@ -24,7 +24,7 @@ class PagamentoApi {
     });
   }
 
-  Future<Pagamento> registrar(
+  Future<Pagamento> enviarCriacaoDePagamento(
     int grupoId, {
     required int recebedorId,
     required double valor,
@@ -48,7 +48,7 @@ class PagamentoApi {
   }
 
   /// `DELETE` → 204. Só quem registrou pode estornar (403 para os demais).
-  Future<void> excluir(int grupoId, int pagamentoId) {
+  Future<void> enviarExclusaoDePagamento(int grupoId, int pagamentoId) {
     return chamarApi(
       () => _dio.delete<void>('/grupos/$grupoId/pagamentos/$pagamentoId'),
     );

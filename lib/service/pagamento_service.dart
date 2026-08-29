@@ -23,14 +23,17 @@ class PagamentoService {
   final GrupoRepository _gruposRepository;
 
   Future<List<Pagamento>> lerCache(int grupoLocal) =>
-      _pagamentosRepository.doGrupo(grupoLocal);
+      _pagamentosRepository.buscarPagamentosDoGrupo(grupoLocal);
 
   Future<Pagina<Pagamento>> sincronizar(int grupoLocal, {int page = 0}) async {
-    final idRemoto = await _gruposRepository.idRemotoDe(grupoLocal);
+    final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
     if (idRemoto == null) return Pagina.vazia();
 
-    final pagina = await _pagamentoApi.listar(idRemoto, page: page);
-    await _pagamentosRepository.gravarDaApi(
+    final pagina = await _pagamentoApi.baixarPaginaDePagamentos(
+      idRemoto,
+      page: page,
+    );
+    await _pagamentosRepository.salvarPagamentosDaApi(
       grupoLocal,
       pagina.content,
       primeiraPagina: page == 0,
@@ -58,7 +61,7 @@ class PagamentoService {
     required double valor,
     DateTime? data,
   }) async {
-    final idLocal = await _pagamentosRepository.inserirPendente(
+    final idLocal = await _pagamentosRepository.salvarCriacaoDoPagamento(
       grupoLocal: grupoLocal,
       pagador: pagador,
       recebedor: recebedor,
@@ -73,23 +76,25 @@ class PagamentoService {
       // Sem rede o acerto fica pendente; recusa de conteúdo desfaz o rascunho
       // e devolve o erro ao formulário, que ainda está aberto.
       if (!e.falhaDeRede) {
-        await _pagamentosRepository.apagar(idLocal);
+        await _pagamentosRepository.apagarPagamento(idLocal);
         rethrow;
       }
     }
-    return (await _pagamentosRepository.porIdLocal(idLocal))!;
+    return (await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal))!;
   }
 
   Future<void> excluir(int idLocal) async {
-    final pagamento = await _pagamentosRepository.porIdLocal(idLocal);
+    final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(
+      idLocal,
+    );
     if (pagamento == null) return;
 
     if (pagamento.id == null) {
-      await _pagamentosRepository.apagar(idLocal);
+      await _pagamentosRepository.apagarPagamento(idLocal);
       return;
     }
 
-    await _pagamentosRepository.marcarParaExclusao(idLocal);
+    await _pagamentosRepository.marcarPagamentoParaExclusao(idLocal);
 
     try {
       await enviarPendente(idLocal);
@@ -100,10 +105,12 @@ class PagamentoService {
 
   /// O estado da linha diz qual verbo usar.
   Future<void> enviarPendente(int idLocal) async {
-    final pagamento = await _pagamentosRepository.porIdLocal(idLocal);
+    final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(
+      idLocal,
+    );
     if (pagamento == null || !pagamento.pendente) return;
 
-    final grupoRemoto = await _gruposRepository.idRemotoDe(
+    final grupoRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(
       pagamento.grupoLocal!,
     );
     // O grupo dele também está na fila: sobe depois que o grupo tiver id.
@@ -114,18 +121,24 @@ class PagamentoService {
         // A API não tem edição de acerto: os dois viram POST.
         case EstadoSync.criacaoPendente:
         case EstadoSync.edicaoPendente:
-          final registrado = await _pagamentoApi.registrar(
+          final registrado = await _pagamentoApi.enviarCriacaoDePagamento(
             grupoRemoto,
             recebedorId: pagamento.recebedor.id,
             valor: pagamento.valor,
             data: Datas.paraEnvio(pagamento.data),
             chaveIdempotencia: pagamento.chaveIdempotencia,
           );
-          await _pagamentosRepository.marcarSincronizado(idLocal, registrado);
+          await _pagamentosRepository.marcarPagamentoSincronizado(
+            idLocal,
+            registrado,
+          );
 
         case EstadoSync.exclusaoPendente:
-          await _pagamentoApi.excluir(grupoRemoto, pagamento.id!);
-          await _pagamentosRepository.apagar(idLocal);
+          await _pagamentoApi.enviarExclusaoDePagamento(
+            grupoRemoto,
+            pagamento.id!,
+          );
+          await _pagamentosRepository.apagarPagamento(idLocal);
 
         case EstadoSync.sincronizado:
           return;
@@ -134,7 +147,7 @@ class PagamentoService {
       // 404 estornando é sucesso disfarçado: já não existe do outro lado.
       if (pagamento.estadoSync == EstadoSync.exclusaoPendente &&
           e.tipo == TipoFalha.naoEncontrado) {
-        await _pagamentosRepository.apagar(idLocal);
+        await _pagamentosRepository.apagarPagamento(idLocal);
         return;
       }
       rethrow;
@@ -142,9 +155,10 @@ class PagamentoService {
   }
 
   Future<void> enviarPendentes(int grupoLocal) async {
-    for (final pendente in await _pagamentosRepository.pendentesDoGrupo(
-      grupoLocal,
-    )) {
+    for (final pendente
+        in await _pagamentosRepository.buscarPagamentosPendentesDoGrupo(
+          grupoLocal,
+        )) {
       try {
         await enviarPendente(pendente.idLocal!);
       } on ApiException catch (e) {

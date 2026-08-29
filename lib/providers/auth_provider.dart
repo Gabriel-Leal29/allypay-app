@@ -53,7 +53,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final sessao = await _api.refresh(refreshToken);
+      final sessao = await _api.enviarRefresh(refreshToken);
       await _storage.atualizarTokens(
         access: sessao.token,
         refresh: sessao.refreshToken,
@@ -95,7 +95,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final sessao = await _api.login(email, senha);
+      final sessao = await _api.enviarLogin(email, senha);
       await _storage.definirTokens(
         access: sessao.token,
         refresh: sessao.refreshToken,
@@ -122,7 +122,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _api.register(nome: nome, email: email, senha: senha);
+      await _api.enviarCadastro(nome: nome, email: email, senha: senha);
     } finally {
       _entrando = false;
       notifyListeners();
@@ -136,7 +136,8 @@ class AuthProvider extends ChangeNotifier {
       // continua o mesmo, para a tela decidir como mostrar.
       throw ApiException(
         tipo: e.tipo,
-        message: 'Conta criada, mas não foi possível entrar agora. '
+        message:
+            'Conta criada, mas não foi possível entrar agora. '
             'Use "Já tenho conta" para acessar.',
         statusCode: e.statusCode,
         causa: e,
@@ -148,7 +149,7 @@ class AuthProvider extends ChangeNotifier {
     final refreshToken = _storage.refreshToken;
     if (refreshToken != null) {
       try {
-        await _api.logout(refreshToken);
+        await _api.enviarLogout(refreshToken);
       } catch (_) {
         // Logout é idempotente; se a rede falhar, seguimos limpando local.
       }

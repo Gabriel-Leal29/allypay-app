@@ -24,14 +24,17 @@ class DespesaService {
   final GrupoRepository _gruposRepository;
 
   Future<List<Despesa>> lerCache(int grupoLocal) =>
-      _despesasRepository.doGrupo(grupoLocal);
+      _despesasRepository.buscarDespesasDoGrupo(grupoLocal);
 
   Future<Pagina<Despesa>> sincronizar(int grupoLocal, {int page = 0}) async {
-    final idRemoto = await _gruposRepository.idRemotoDe(grupoLocal);
+    final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
     if (idRemoto == null) return Pagina.vazia();
 
-    final pagina = await _despesaApi.listar(idRemoto, page: page);
-    await _despesasRepository.gravarDaApi(
+    final pagina = await _despesaApi.baixarPaginaDeDespesas(
+      idRemoto,
+      page: page,
+    );
+    await _despesasRepository.salvarDespesasDaApi(
       grupoLocal,
       pagina.content,
       primeiraPagina: page == 0,
@@ -60,7 +63,7 @@ class DespesaService {
     DateTime? data,
     Categoria? categoria,
   }) async {
-    final idLocal = await _despesasRepository.inserirPendente(
+    final idLocal = await _despesasRepository.salvarCriacaoDaDespesa(
       grupoLocal: grupoLocal,
       autor: autor,
       descricao: descricao,
@@ -76,11 +79,11 @@ class DespesaService {
       // Sem rede a despesa fica pendente; recusa de conteúdo desfaz o rascunho
       // e devolve o erro ao formulário, que ainda está aberto.
       if (!e.falhaDeRede) {
-        await _despesasRepository.apagar(idLocal);
+        await _despesasRepository.apagarDespesa(idLocal);
         rethrow;
       }
     }
-    return (await _despesasRepository.porIdLocal(idLocal))!;
+    return (await _despesasRepository.buscarDespesaPorIdLocal(idLocal))!;
   }
 
   Future<Despesa> editar(
@@ -90,14 +93,14 @@ class DespesaService {
     DateTime? data,
     Categoria? categoria,
   }) async {
-    final atual = await _despesasRepository.porIdLocal(idLocal);
+    final atual = await _despesasRepository.buscarDespesaPorIdLocal(idLocal);
     if (atual == null) {
       throw ApiException.inesperada(
         StateError('Despesa nao esta no cache do aparelho.'),
       );
     }
 
-    await _despesasRepository.atualizarConteudo(
+    await _despesasRepository.salvarEdicaoDaDespesa(
       idLocal,
       descricao: descricao,
       valor: valor,
@@ -116,19 +119,19 @@ class DespesaService {
       // fica pendente para o usuário corrigir.
       if (!e.falhaDeRede) rethrow;
     }
-    return (await _despesasRepository.porIdLocal(idLocal))!;
+    return (await _despesasRepository.buscarDespesaPorIdLocal(idLocal))!;
   }
 
   Future<void> excluir(int idLocal) async {
-    final despesa = await _despesasRepository.porIdLocal(idLocal);
+    final despesa = await _despesasRepository.buscarDespesaPorIdLocal(idLocal);
     if (despesa == null) return;
 
     if (despesa.id == null) {
-      await _despesasRepository.apagar(idLocal);
+      await _despesasRepository.apagarDespesa(idLocal);
       return;
     }
 
-    await _despesasRepository.marcarParaExclusao(idLocal);
+    await _despesasRepository.marcarDespesaParaExclusao(idLocal);
 
     try {
       await enviarPendente(idLocal);
@@ -139,17 +142,19 @@ class DespesaService {
 
   /// O estado da linha diz qual verbo usar.
   Future<void> enviarPendente(int idLocal) async {
-    final despesa = await _despesasRepository.porIdLocal(idLocal);
+    final despesa = await _despesasRepository.buscarDespesaPorIdLocal(idLocal);
     if (despesa == null || !despesa.pendente) return;
 
-    final grupoRemoto = await _gruposRepository.idRemotoDe(despesa.grupoLocal!);
+    final grupoRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(
+      despesa.grupoLocal!,
+    );
     // O grupo dela também está na fila: sobe depois que o grupo tiver id.
     if (grupoRemoto == null) return;
 
     try {
       switch (despesa.estadoSync) {
         case EstadoSync.criacaoPendente:
-          final criada = await _despesaApi.criar(
+          final criada = await _despesaApi.enviarCriacaoDeDespesa(
             grupoRemoto,
             descricao: despesa.descricao,
             valor: despesa.valor,
@@ -157,10 +162,10 @@ class DespesaService {
             categoria: despesa.categoria,
             chaveIdempotencia: despesa.chaveIdempotencia,
           );
-          await _despesasRepository.marcarSincronizada(idLocal, criada);
+          await _despesasRepository.marcarDespesaSincronizada(idLocal, criada);
 
         case EstadoSync.edicaoPendente:
-          final editada = await _despesaApi.editar(
+          final editada = await _despesaApi.enviarEdicaoDeDespesa(
             grupoRemoto,
             despesa.id!,
             descricao: despesa.descricao,
@@ -168,11 +173,11 @@ class DespesaService {
             data: Datas.paraEnvio(despesa.data),
             categoria: despesa.categoria,
           );
-          await _despesasRepository.marcarSincronizada(idLocal, editada);
+          await _despesasRepository.marcarDespesaSincronizada(idLocal, editada);
 
         case EstadoSync.exclusaoPendente:
-          await _despesaApi.excluir(grupoRemoto, despesa.id!);
-          await _despesasRepository.apagar(idLocal);
+          await _despesaApi.enviarExclusaoDeDespesa(grupoRemoto, despesa.id!);
+          await _despesasRepository.apagarDespesa(idLocal);
 
         case EstadoSync.sincronizado:
           return;
@@ -181,7 +186,7 @@ class DespesaService {
       // 404 numa exclusão é sucesso disfarçado: alguém já apagou lá.
       if (despesa.estadoSync == EstadoSync.exclusaoPendente &&
           e.tipo == TipoFalha.naoEncontrado) {
-        await _despesasRepository.apagar(idLocal);
+        await _despesasRepository.apagarDespesa(idLocal);
         return;
       }
       rethrow;
@@ -189,9 +194,10 @@ class DespesaService {
   }
 
   Future<void> enviarPendentes(int grupoLocal) async {
-    for (final pendente in await _despesasRepository.pendentesDoGrupo(
-      grupoLocal,
-    )) {
+    for (final pendente
+        in await _despesasRepository.buscarDespesasPendentesDoGrupo(
+          grupoLocal,
+        )) {
       try {
         await enviarPendente(pendente.idLocal!);
       } on ApiException catch (e) {

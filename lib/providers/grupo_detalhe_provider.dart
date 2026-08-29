@@ -35,7 +35,7 @@ class GrupoDetalheProvider extends ChangeNotifier {
     await _mostrarCache();
 
     try {
-      _grupo = await _grupoService.buscar(grupoId);
+      _grupo = await _grupoService.sincronizarUm(grupoId);
       _status = GrupoDetalheStatus.pronto;
       _erro = null;
     } on ApiException catch (e) {
@@ -48,7 +48,7 @@ class GrupoDetalheProvider extends ChangeNotifier {
 
   Future<void> _mostrarCache() async {
     try {
-      final cache = await _grupoService.lerCacheDeUm(grupoId);
+      final cache = await _grupoService.lerCachePorId(grupoId);
       if (cache == null) return;
       _grupo = cache;
       _status = GrupoDetalheStatus.pronto;
@@ -60,7 +60,7 @@ class GrupoDetalheProvider extends ChangeNotifier {
 
   Future<void> atualizar() async {
     try {
-      _grupo = await _grupoService.buscar(grupoId);
+      _grupo = await _grupoService.sincronizarUm(grupoId);
       _status = GrupoDetalheStatus.pronto;
       _erro = null;
       notifyListeners();

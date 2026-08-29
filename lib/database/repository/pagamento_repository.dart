@@ -11,7 +11,7 @@ class PagamentoRepository {
   final AppDatabase _db;
 
   /// Exclusão pendente fica de fora: para o usuário ela já sumiu.
-  Future<List<Pagamento>> doGrupo(int grupoLocal) async {
+  Future<List<Pagamento>> buscarPagamentosDoGrupo(int grupoLocal) async {
     final grupo = await _grupo(grupoLocal);
     if (grupo == null) return const [];
 
@@ -20,9 +20,7 @@ class PagamentoRepository {
               ..where(
                 (p) =>
                     p.grupoLocal.equals(grupoLocal) &
-                    p.estadoSync
-                        .equalsValue(EstadoSync.exclusaoPendente)
-                        .not(),
+                    p.estadoSync.equalsValue(EstadoSync.exclusaoPendente).not(),
               )
               ..orderBy([
                 (p) => OrderingTerm.desc(p.data),
@@ -36,7 +34,9 @@ class PagamentoRepository {
     ];
   }
 
-  Future<List<Pagamento>> pendentesDoGrupo(int grupoLocal) async {
+  Future<List<Pagamento>> buscarPagamentosPendentesDoGrupo(
+    int grupoLocal,
+  ) async {
     final grupo = await _grupo(grupoLocal);
     if (grupo == null) return const [];
 
@@ -56,14 +56,14 @@ class PagamentoRepository {
     ];
   }
 
-  Future<Pagamento?> porIdLocal(int idLocal) async {
+  Future<Pagamento?> buscarPagamentoPorIdLocal(int idLocal) async {
     final linha = await _linha(idLocal);
     if (linha == null) return null;
     final grupo = await _grupo(linha.grupoLocal);
     return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '');
   }
 
-  Future<int> inserirPendente({
+  Future<int> salvarCriacaoDoPagamento({
     required int grupoLocal,
     required UsuarioResumo pagador,
     required UsuarioResumo recebedor,
@@ -88,7 +88,7 @@ class PagamentoRepository {
         );
   }
 
-  Future<void> marcarParaExclusao(int idLocal) {
+  Future<void> marcarPagamentoParaExclusao(int idLocal) {
     return (_db.update(
       _db.pagamentos,
     )..where((p) => p.idLocal.equals(idLocal))).write(
@@ -96,7 +96,7 @@ class PagamentoRepository {
     );
   }
 
-  Future<void> marcarSincronizado(int idLocal, Pagamento daApi) {
+  Future<void> marcarPagamentoSincronizado(int idLocal, Pagamento daApi) {
     return (_db.update(
       _db.pagamentos,
     )..where((p) => p.idLocal.equals(idLocal))).write(
@@ -109,13 +109,13 @@ class PagamentoRepository {
     );
   }
 
-  Future<void> apagar(int idLocal) {
+  Future<void> apagarPagamento(int idLocal) {
     return (_db.delete(
       _db.pagamentos,
     )..where((p) => p.idLocal.equals(idLocal))).go();
   }
 
-  Future<void> gravarDaApi(
+  Future<void> salvarPagamentosDaApi(
     int grupoLocal,
     List<Pagamento> pagamentos, {
     required bool primeiraPagina,
