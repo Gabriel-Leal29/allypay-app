@@ -39,6 +39,12 @@ abstract final class Validators {
     return null;
   }
 
+  /// Mesma mensagem do `@NotBlank` do back na troca de senha.
+  static String? senhaAtual(String? valor) {
+    if (valor == null || valor.isEmpty) return 'A senha atual é obrigatória.';
+    return null;
+  }
+
   static String? senhaNova(String? valor) {
     if (valor == null || valor.isEmpty) return 'Crie uma senha.';
     if (valor.length < 6) return 'A senha precisa ter ao menos 6 caracteres.';

@@ -7,6 +7,7 @@ import 'package:allypay_app/providers/auth_provider.dart';
 import 'package:allypay_app/providers/conexao_provider.dart';
 import 'package:allypay_app/widgets/form_texto_sheet.dart';
 import 'package:allypay_app/widgets/perfil/cabecalho_perfil.dart';
+import 'package:allypay_app/widgets/perfil/form_senha_sheet.dart';
 
 class PerfilScreen extends StatelessWidget {
   const PerfilScreen({super.key});
@@ -34,6 +35,44 @@ class PerfilScreen extends StatelessWidget {
     );
 
     if (salvou == true && context.mounted) _avisar(context, 'Nome atualizado.');
+  }
+
+  /// A API revoga todas as sessões ao trocar a senha
+  Future<void> _trocarSenha(BuildContext context) async {
+    if (context.read<ConexaoProvider>().offline) {
+      _avisar(context, 'Você precisa de internet para alterar seus dados.');
+      return;
+    }
+
+    final auth = context.read<AuthProvider>();
+    final trocou = await FormSenhaSheet.mostrar(
+      context,
+      aoConfirmar: (senhaAtual, senhaNova) =>
+          auth.trocarSenha(senhaAtual: senhaAtual, senhaNova: senhaNova),
+    );
+
+    if (trocou != true || !context.mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('Senha alterada'),
+        content: const Text(
+          'Por segurança, todas as sessões foram encerradas. '
+          'Entre novamente com a senha nova.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Entendi'),
+          ),
+        ],
+      ),
+    );
+
+    // A conta salva sobrevive ao logout: o card do login continua lá.
+    if (context.mounted) await auth.logout();
   }
 
   Future<void> _sair(BuildContext context) async {
@@ -94,6 +133,17 @@ class PerfilScreen extends StatelessWidget {
                   onTap: usuario == null
                       ? null
                       : () => _editarNome(context, usuario),
+                ),
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: const Text('Senha'),
+                  subtitle: const Text('Alterar a senha de acesso'),
+                  trailing: const Icon(Icons.chevron_right),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  onTap: () => _trocarSenha(context),
                 ),
               ],
             ),

@@ -159,6 +159,16 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> trocarSenha({
+    required String senhaAtual,
+    required String senhaNova,
+  }) {
+    return _usuarioApi.enviarTrocaDeSenha(
+      senhaAtual: senhaAtual,
+      senhaNova: senhaNova,
+    );
+  }
+
   Future<void> logout() async {
     final refreshToken = _storage.refreshToken;
     if (refreshToken != null) {

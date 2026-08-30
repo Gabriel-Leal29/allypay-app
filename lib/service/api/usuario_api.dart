@@ -17,4 +17,19 @@ class UsuarioApi {
       return Usuario.fromJson(resposta.data!);
     });
   }
+
+  /// `PUT /me/senha` → 204. O back **revoga todas as sessões** ao trocar, então
+  /// depois disso o refresh token deste aparelho não vale mais. Senha atual
+  /// errada vem como 400 (não 401), para não disparar o refresh do interceptor.
+  Future<void> enviarTrocaDeSenha({
+    required String senhaAtual,
+    required String senhaNova,
+  }) {
+    return chamarApi(
+      () => _dio.put<void>(
+        '/me/senha',
+        data: {'senhaAtual': senhaAtual, 'senhaNova': senhaNova},
+      ),
+    );
+  }
 }
