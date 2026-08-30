@@ -25,6 +25,15 @@ abstract final class Validators {
     return null;
   }
 
+  static String? nome(String? valor) {
+    final nome = valor?.trim() ?? '';
+    if (nome.isEmpty) return 'O nome é obrigatório.';
+    if (nome.length < 2 || nome.length > 100) {
+      return 'O nome deve ter entre 2 e 100 caracteres.';
+    }
+    return null;
+  }
+
   static String? senha(String? valor) {
     if (valor == null || valor.isEmpty) return 'Informe sua senha.';
     return null;

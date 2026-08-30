@@ -1,11 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:allypay_app/core/utils/validators.dart';
+import 'package:allypay_app/model/auth/usuario.dart';
 import 'package:allypay_app/providers/auth_provider.dart';
+import 'package:allypay_app/providers/conexao_provider.dart';
+import 'package:allypay_app/widgets/form_texto_sheet.dart';
+import 'package:allypay_app/widgets/perfil/cabecalho_perfil.dart';
 
-/// Perfil do usuário logado: dados do `/me` (via sessão) e a opção "Sair".
 class PerfilScreen extends StatelessWidget {
   const PerfilScreen({super.key});
+
+  /// Alterar dados do usuário exige rede (decisão do projeto): o perfil não
+  /// entra na fila de sincronização. O aviso vem antes de abrir o formulário
+  /// para o usuário não digitar à toa.
+  Future<void> _editarNome(BuildContext context, Usuario usuario) async {
+    if (context.read<ConexaoProvider>().offline) {
+      _avisar(context, 'Você precisa de internet para alterar seus dados.');
+      return;
+    }
+
+    final auth = context.read<AuthProvider>();
+    final salvou = await FormTextoSheet.mostrar(
+      context,
+      titulo: 'Editar nome',
+      rotulo: 'Seu nome',
+      textoBotao: 'Salvar',
+      icone: Icons.person_outline,
+      valorInicial: usuario.nome,
+      validator: Validators.nome,
+      // O sheet mostra o erro inline e só fecha quando a API aceita.
+      aoConfirmar: auth.editarNome,
+    );
+
+    if (salvou == true && context.mounted) _avisar(context, 'Nome atualizado.');
+  }
 
   Future<void> _sair(BuildContext context) async {
     final confirmar = await showDialog<bool>(
@@ -31,6 +60,12 @@ class PerfilScreen extends StatelessWidget {
     await context.read<AuthProvider>().logout();
   }
 
+  void _avisar(BuildContext context, String mensagem) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(mensagem)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -41,48 +76,26 @@ class PerfilScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          CabecalhoPerfil(usuario: usuario),
+          const SizedBox(height: 24),
+          _TituloSecao('Conta'),
+          const SizedBox(height: 8),
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: theme.colorScheme.onPrimary,
-                    child: Text(
-                      _inicial(usuario?.nome),
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.person_outline),
+                  title: const Text('Nome'),
+                  subtitle: Text(usuario?.nome ?? '—'),
+                  trailing: const Icon(Icons.chevron_right),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          usuario?.nome ?? '—',
-                          style: theme.textTheme.titleLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          usuario?.email ?? '',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                  onTap: usuario == null
+                      ? null
+                      : () => _editarNome(context, usuario),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 24),
@@ -103,9 +116,26 @@ class PerfilScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  String _inicial(String? nome) {
-    final limpo = (nome ?? '').trim();
-    return limpo.isEmpty ? '?' : limpo.substring(0, 1).toUpperCase();
+class _TituloSecao extends StatelessWidget {
+  const _TituloSecao(this.texto);
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        texto.toUpperCase(),
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
   }
 }
