@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:allypay_app/core/network/api_call.dart';
 import 'package:allypay_app/core/network/api_exception.dart';
 import 'package:allypay_app/model/auth/auth_session.dart';
-import 'package:allypay_app/model/auth/usuario.dart';
 
 class AuthApi {
   const AuthApi(this._dio);
@@ -59,12 +58,5 @@ class AuthApi {
       () =>
           _dio.post<void>('/auth/logout', data: {'refreshToken': refreshToken}),
     );
-  }
-
-  Future<Usuario> baixarUsuario() {
-    return chamarApi(() async {
-      final resposta = await _dio.get<Map<String, dynamic>>('/me');
-      return Usuario.fromJson(resposta.data!);
-    });
   }
 }

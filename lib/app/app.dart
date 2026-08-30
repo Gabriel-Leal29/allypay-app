@@ -18,6 +18,7 @@ import 'package:allypay_app/service/api/auth_api.dart';
 import 'package:allypay_app/service/api/despesa_api.dart';
 import 'package:allypay_app/service/api/grupo_api.dart';
 import 'package:allypay_app/service/api/pagamento_api.dart';
+import 'package:allypay_app/service/api/usuario_api.dart';
 import 'package:allypay_app/service/dashboard_service.dart';
 import 'package:allypay_app/service/despesa_service.dart';
 import 'package:allypay_app/service/grupo_service.dart';
@@ -85,7 +86,11 @@ class _AllyPayAppState extends State<AllyPayApp> {
       _pagamentoService,
     );
 
-    _auth = AuthProvider(api: AuthApi(dio), storage: storage);
+    _auth = AuthProvider(
+      api: AuthApi(dio),
+      usuarioApi: UsuarioApi(dio),
+      storage: storage,
+    );
     _conexao = ConexaoProvider(SincronizacaoRepository(_db));
 
     conexaoInterceptor.aoMudar = (apiRespondeu) =>
@@ -97,6 +102,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
 
     _auth.bootstrap();
   }
+
   @override
   void dispose() {
     _auth.dispose();

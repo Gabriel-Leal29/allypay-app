@@ -5,16 +5,22 @@ import 'package:allypay_app/core/storage/auth_storage.dart';
 import 'package:allypay_app/model/auth/saved_account.dart';
 import 'package:allypay_app/model/auth/usuario.dart';
 import 'package:allypay_app/service/api/auth_api.dart';
+import 'package:allypay_app/service/api/usuario_api.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
 /// Estado global de autenticação (via `provider`).
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({required AuthApi api, required AuthStorage storage})
-    : _api = api,
-      _storage = storage;
+  AuthProvider({
+    required AuthApi api,
+    required UsuarioApi usuarioApi,
+    required AuthStorage storage,
+  }) : _api = api,
+       _usuarioApi = usuarioApi,
+       _storage = storage;
 
   final AuthApi _api;
+  final UsuarioApi _usuarioApi;
   final AuthStorage _storage;
 
   AuthStatus _status = AuthStatus.unknown;
@@ -143,6 +149,14 @@ class AuthProvider extends ChangeNotifier {
         causa: e,
       );
     }
+  }
+
+  Future<void> editarNome(String nome) async {
+    final atualizado = await _usuarioApi.enviarEdicaoDePerfil(nome.trim());
+    _usuario = atualizado;
+    await _storage.salvarConta(atualizado);
+    _contaSalva = SavedAccount.fromUsuario(atualizado);
+    notifyListeners();
   }
 
   Future<void> logout() async {
