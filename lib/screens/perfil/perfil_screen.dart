@@ -48,7 +48,7 @@ class PerfilScreen extends StatelessWidget {
     final trocou = await FormSenhaSheet.mostrar(
       context,
       aoConfirmar: (senhaAtual, senhaNova) =>
-          auth.trocarSenha(senhaAtual: senhaAtual, senhaNova: senhaNova),
+          auth.alterarSenha(senhaAtual: senhaAtual, senhaNova: senhaNova),
     );
 
     if (trocou != true || !context.mounted) return;

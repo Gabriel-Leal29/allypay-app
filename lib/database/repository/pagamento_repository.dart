@@ -109,6 +109,20 @@ class PagamentoRepository {
     );
   }
 
+  /// O usuário aparece nos dois lados do acerto: quem pagou e quem recebeu.
+  Future<void> salvarNomeDoUsuarioNosPagamentos(
+    int usuarioId,
+    String nome,
+  ) async {
+    await (_db.update(_db.pagamentos)
+          ..where((p) => p.pagadorId.equals(usuarioId)))
+        .write(PagamentosCompanion(pagadorNome: Value(nome)));
+
+    await (_db.update(_db.pagamentos)
+          ..where((p) => p.recebedorId.equals(usuarioId)))
+        .write(PagamentosCompanion(recebedorNome: Value(nome)));
+  }
+
   Future<void> apagarPagamento(int idLocal) {
     return (_db.delete(
       _db.pagamentos,

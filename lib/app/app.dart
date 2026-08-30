@@ -23,6 +23,7 @@ import 'package:allypay_app/service/dashboard_service.dart';
 import 'package:allypay_app/service/despesa_service.dart';
 import 'package:allypay_app/service/grupo_service.dart';
 import 'package:allypay_app/service/pagamento_service.dart';
+import 'package:allypay_app/service/perfil_service.dart';
 import 'package:allypay_app/service/resumo_service.dart';
 import 'package:allypay_app/app/router.dart';
 import 'package:allypay_app/app/theme/app_theme.dart';
@@ -88,7 +89,12 @@ class _AllyPayAppState extends State<AllyPayApp> {
 
     _auth = AuthProvider(
       api: AuthApi(dio),
-      usuarioApi: UsuarioApi(dio),
+      perfilService: PerfilService(
+        UsuarioApi(dio),
+        gruposRepository,
+        despesasRepository,
+        pagamentosRepository,
+      ),
       storage: storage,
     );
     _conexao = ConexaoProvider(SincronizacaoRepository(_db));
