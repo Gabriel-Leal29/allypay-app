@@ -115,6 +115,18 @@ class GrupoRepository {
     await _salvarParticipantes(idLocal, daApi.participantes);
   }
 
+  /// O nome do usuário está copiado em `participantes` e no dono do grupo.
+  /// Reescreve as duas quando ele se renomeia, para o cache não exibir o nome
+  /// antigo até a próxima sincronização.
+  Future<void> salvarNomeDoUsuarioNosGrupos(int usuarioId, String nome) async {
+    await (_db.update(_db.participantes)
+          ..where((p) => p.usuarioId.equals(usuarioId)))
+        .write(ParticipantesCompanion(nome: Value(nome)));
+
+    await (_db.update(_db.grupos)..where((g) => g.donoId.equals(usuarioId)))
+        .write(GruposCompanion(donoNome: Value(nome)));
+  }
+
   /// Apaga o grupo e tudo que pendurava nele. Despesas e acertos não têm chave
   /// estrangeira de propósito — para nunca bloquear o que o usuário escreveu —
   /// então a limpeza é explícita.

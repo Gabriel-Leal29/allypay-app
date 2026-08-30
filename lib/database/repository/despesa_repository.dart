@@ -132,6 +132,13 @@ class DespesaRepository {
     );
   }
 
+  /// `pagoPorNome` é cópia do nome do usuário: acompanha a renomeação dele.
+  Future<void> salvarNomeDoUsuarioNasDespesas(int usuarioId, String nome) {
+    return (_db.update(_db.despesas)
+          ..where((d) => d.pagoPorId.equals(usuarioId)))
+        .write(DespesasCompanion(pagoPorNome: Value(nome)));
+  }
+
   Future<void> apagarDespesa(int idLocal) {
     return (_db.delete(
       _db.despesas,

@@ -5,7 +5,7 @@ import 'package:allypay_app/core/storage/auth_storage.dart';
 import 'package:allypay_app/model/auth/saved_account.dart';
 import 'package:allypay_app/model/auth/usuario.dart';
 import 'package:allypay_app/service/api/auth_api.dart';
-import 'package:allypay_app/service/api/usuario_api.dart';
+import 'package:allypay_app/service/perfil_service.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
@@ -13,14 +13,14 @@ enum AuthStatus { unknown, authenticated, unauthenticated }
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
     required AuthApi api,
-    required UsuarioApi usuarioApi,
+    required PerfilService perfilService,
     required AuthStorage storage,
   }) : _api = api,
-       _usuarioApi = usuarioApi,
+       _perfilService = perfilService,
        _storage = storage;
 
   final AuthApi _api;
-  final UsuarioApi _usuarioApi;
+  final PerfilService _perfilService;
   final AuthStorage _storage;
 
   AuthStatus _status = AuthStatus.unknown;
@@ -151,19 +151,24 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// O service sobe o nome e acerta o cache; aqui fica só o que é estado de
+  /// sessão — o usuário em memória e a conta salva do card de login.
   Future<void> editarNome(String nome) async {
-    final atualizado = await _usuarioApi.enviarEdicaoDePerfil(nome.trim());
+    final atualizado = await _perfilService.editarNome(nome);
     _usuario = atualizado;
     await _storage.salvarConta(atualizado);
     _contaSalva = SavedAccount.fromUsuario(atualizado);
     notifyListeners();
   }
 
-  Future<void> trocarSenha({
+  /// Não desloga aqui de propósito: o back revoga todas as sessões, mas quem
+  /// avisa o usuário e chama o `logout()` é a tela — assim ele lê o motivo
+  /// antes de cair no login.
+  Future<void> alterarSenha({
     required String senhaAtual,
     required String senhaNova,
   }) {
-    return _usuarioApi.enviarTrocaDeSenha(
+    return _perfilService.alterarSenha(
       senhaAtual: senhaAtual,
       senhaNova: senhaNova,
     );
