@@ -18,6 +18,25 @@ class UsuarioApi {
     });
   }
 
+  /// 200 com o perfil já com a `fotoUrl` nova
+  Future<Usuario> enviarFoto(String caminho) {
+    return chamarApi(() async {
+      final form = FormData.fromMap({
+        'foto': await MultipartFile.fromFile(caminho),
+      });
+      final resposta = await _dio.post<Map<String, dynamic>>(
+        '/me/foto',
+        data: form,
+      );
+      return Usuario.fromJson(resposta.data!);
+    });
+  }
+
+  /// `DELETE /me/foto` → 204. Idempotente: remover sem ter foto também passa.
+  Future<void> enviarExclusaoDaFoto() {
+    return chamarApi(() => _dio.delete<void>('/me/foto'));
+  }
+
   /// `PUT /me/senha` → 204. O back **revoga todas as sessões** ao trocar, então
   /// depois disso o refresh token deste aparelho não vale mais. Senha atual
   /// errada vem como 400 (não 401), para não disparar o refresh do interceptor.

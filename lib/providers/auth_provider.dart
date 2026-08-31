@@ -161,9 +161,26 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Não desloga aqui de propósito: o back revoga todas as sessões, mas quem
-  /// avisa o usuário e chama o `logout()` é a tela — assim ele lê o motivo
-  /// antes de cair no login.
+  Future<void> enviarFoto(String caminho) async {
+    _usuario = await _perfilService.enviarFoto(caminho);
+    notifyListeners();
+  }
+
+  Future<void> removerFoto() async {
+    await _perfilService.removerFoto();
+    final atual = _usuario;
+    if (atual != null) {
+      _usuario = Usuario(id: atual.id, nome: atual.nome, email: atual.email);
+    }
+    notifyListeners();
+  }
+
+  /// Chamado pelo interceptor a cada refresh automático bem-sucedido.
+  void aoRenovarSessao(Usuario usuario) {
+    _usuario = usuario;
+    notifyListeners();
+  }
+
   Future<void> alterarSenha({
     required String senhaAtual,
     required String senhaNova,

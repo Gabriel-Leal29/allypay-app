@@ -47,6 +47,10 @@ class PerfilService {
     return atualizado;
   }
 
+  Future<Usuario> enviarFoto(String caminho) => _usuarioApi.enviarFoto(caminho);
+
+  Future<void> removerFoto() => _usuarioApi.enviarExclusaoDaFoto();
+
   /// A API revoga todas as sessões ao trocar a senha. Nada muda no cache local,
   /// então aqui é só o repasse — quem avisa e desloga é a tela.
   Future<void> alterarSenha({

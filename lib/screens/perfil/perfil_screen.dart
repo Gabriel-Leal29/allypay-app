@@ -1,25 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import 'package:allypay_app/core/network/api_exception.dart';
 import 'package:allypay_app/core/utils/validators.dart';
 import 'package:allypay_app/model/auth/usuario.dart';
 import 'package:allypay_app/providers/auth_provider.dart';
 import 'package:allypay_app/providers/conexao_provider.dart';
 import 'package:allypay_app/widgets/form_texto_sheet.dart';
+import 'package:allypay_app/widgets/perfil/acoes_foto_sheet.dart';
 import 'package:allypay_app/widgets/perfil/cabecalho_perfil.dart';
 import 'package:allypay_app/widgets/perfil/form_senha_sheet.dart';
 
-class PerfilScreen extends StatelessWidget {
+class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
+
+  @override
+  State<PerfilScreen> createState() => _PerfilScreenState();
+}
+
+class _PerfilScreenState extends State<PerfilScreen> {
+  bool _enviandoFoto = false;
 
   /// Alterar dados do usuário exige rede (decisão do projeto): o perfil não
   /// entra na fila de sincronização. O aviso vem antes de abrir o formulário
   /// para o usuário não digitar à toa.
-  Future<void> _editarNome(BuildContext context, Usuario usuario) async {
-    if (context.read<ConexaoProvider>().offline) {
-      _avisar(context, 'Você precisa de internet para alterar seus dados.');
-      return;
-    }
+  bool _bloqueadoOffline() {
+    if (!context.read<ConexaoProvider>().offline) return false;
+    _avisar('Você precisa de internet para alterar seus dados.');
+    return true;
+  }
+
+  Future<void> _editarNome(Usuario usuario) async {
+    if (_bloqueadoOffline()) return;
 
     final auth = context.read<AuthProvider>();
     final salvou = await FormTextoSheet.mostrar(
@@ -34,15 +47,14 @@ class PerfilScreen extends StatelessWidget {
       aoConfirmar: auth.editarNome,
     );
 
-    if (salvou == true && context.mounted) _avisar(context, 'Nome atualizado.');
+    if (salvou == true && mounted) _avisar('Nome atualizado.');
   }
 
-  /// A API revoga todas as sessões ao trocar a senha
-  Future<void> _trocarSenha(BuildContext context) async {
-    if (context.read<ConexaoProvider>().offline) {
-      _avisar(context, 'Você precisa de internet para alterar seus dados.');
-      return;
-    }
+  /// A API revoga todas as sessões ao trocar a senha. O access token ainda
+  /// valeria por até 1h, então sem deslogar aqui o usuário seria expulso de
+  /// surpresa no meio do uso. Avisamos primeiro, deslogamos depois.
+  Future<void> _trocarSenha() async {
+    if (_bloqueadoOffline()) return;
 
     final auth = context.read<AuthProvider>();
     final trocou = await FormSenhaSheet.mostrar(
@@ -51,7 +63,7 @@ class PerfilScreen extends StatelessWidget {
           auth.alterarSenha(senhaAtual: senhaAtual, senhaNova: senhaNova),
     );
 
-    if (trocou != true || !context.mounted) return;
+    if (trocou != true || !mounted) return;
 
     await showDialog<void>(
       context: context,
@@ -72,10 +84,55 @@ class PerfilScreen extends StatelessWidget {
     );
 
     // A conta salva sobrevive ao logout: o card do login continua lá.
-    if (context.mounted) await auth.logout();
+    if (mounted) await auth.logout();
   }
 
-  Future<void> _sair(BuildContext context) async {
+  Future<void> _alterarFoto(Usuario usuario) async {
+    if (_enviandoFoto || _bloqueadoOffline()) return;
+
+    final acao = await AcoesFotoSheet.mostrar(
+      context,
+      temFoto: usuario.fotoUrl != null,
+    );
+    if (acao == null || !mounted) return;
+
+    final auth = context.read<AuthProvider>();
+    setState(() => _enviandoFoto = true);
+
+    try {
+      if (acao == AcaoFoto.remover) {
+        await auth.removerFoto();
+        if (mounted) _avisar('Foto removida.');
+        return;
+      }
+
+      // O servidor redimensiona para 256x256, mas encolher aqui deixa o upload
+      // muito mais rápido no 4G — e longe do limite de 8 MB da API.
+      final imagem = await ImagePicker().pickImage(
+        source: acao == AcaoFoto.camera
+            ? ImageSource.camera
+            : ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (imagem == null) return; // o usuário desistiu
+
+      await auth.enviarFoto(imagem.path);
+      if (mounted) _avisar('Foto atualizada.');
+    } on ApiException catch (e) {
+      if (mounted) _avisar(e.message);
+    } on Exception catch (e) {
+      debugPrint('Erro inesperado ao alterar a foto: $e');
+      if (mounted) {
+        _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
+      }
+    } finally {
+      if (mounted) setState(() => _enviandoFoto = false);
+    }
+  }
+
+  Future<void> _sair() async {
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -94,12 +151,12 @@ class PerfilScreen extends StatelessWidget {
       ),
     );
 
-    if (confirmar != true || !context.mounted) return;
+    if (confirmar != true || !mounted) return;
     // O redirect do router leva de volta ao login ao mudar o status.
     await context.read<AuthProvider>().logout();
   }
 
-  void _avisar(BuildContext context, String mensagem) {
+  void _avisar(String mensagem) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(mensagem)));
@@ -115,9 +172,13 @@ class PerfilScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          CabecalhoPerfil(usuario: usuario),
+          CabecalhoPerfil(
+            usuario: usuario,
+            enviandoFoto: _enviandoFoto,
+            aoTocarNaFoto: usuario == null ? null : () => _alterarFoto(usuario),
+          ),
           const SizedBox(height: 24),
-          _TituloSecao('Conta'),
+          const _TituloSecao('Conta'),
           const SizedBox(height: 8),
           Card(
             child: Column(
@@ -130,9 +191,20 @@ class PerfilScreen extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  onTap: usuario == null
-                      ? null
-                      : () => _editarNome(context, usuario),
+                  onTap: usuario == null ? null : () => _editarNome(usuario),
+                ),
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                ListTile(
+                  leading: const Icon(Icons.photo_camera_outlined),
+                  title: const Text('Foto de perfil'),
+                  subtitle: Text(
+                    usuario?.fotoUrl == null ? 'Nenhuma foto' : 'Foto definida',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  onTap: usuario == null ? null : () => _alterarFoto(usuario),
                 ),
                 const Divider(height: 1, indent: 16, endIndent: 16),
                 ListTile(
@@ -143,14 +215,14 @@ class PerfilScreen extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  onTap: () => _trocarSenha(context),
+                  onTap: _trocarSenha,
                 ),
               ],
             ),
           ),
           const SizedBox(height: 24),
           OutlinedButton.icon(
-            onPressed: () => _sair(context),
+            onPressed: _sair,
             icon: const Icon(Icons.logout),
             label: const Text('Sair'),
             style: OutlinedButton.styleFrom(
