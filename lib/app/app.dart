@@ -103,6 +103,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
         _conexao.registrar(apiRespondeu: apiRespondeu);
 
     interceptor.onSessionExpired = _auth.handleSessionExpired;
+    interceptor.onSessionRenewed = _auth.aoRenovarSessao;
 
     _router = createRouter(_auth);
 

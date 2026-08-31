@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import 'package:allypay_app/core/config/api_config.dart';
 import 'package:allypay_app/core/storage/auth_storage.dart';
+import 'package:allypay_app/model/auth/usuario.dart';
 
 enum ResultadoRefresh {
   sucesso,
@@ -37,6 +38,10 @@ class AuthInterceptor extends Interceptor {
 
   /// Chamado só quando o servidor **recusa** o refresh — nunca por falha de rede.
   void Function()? onSessionExpired;
+
+  /// Chamado a cada refresh bem-sucedido, com o usuário que veio na resposta.
+  /// É o que mantém a `fotoUrl` (assinada, ~60 min) viva ao longo da sessão.
+  void Function(Usuario usuario)? onSessionRenewed;
 
   Future<ResultadoRefresh>? _refreshEmAndamento;
 
@@ -110,6 +115,14 @@ class AuthInterceptor extends Interceptor {
         access: data['token'] as String,
         refresh: data['refreshToken'] as String,
       );
+
+      // O `usuario` da resposta traz uma `fotoUrl` recém-assinada. Descartá-lo
+      // deixaria a URL em memória expirar junto com o token antigo.
+      final usuario = data['usuario'];
+      if (usuario is Map<String, dynamic>) {
+        onSessionRenewed?.call(Usuario.fromJson(usuario));
+      }
+
       return ResultadoRefresh.sucesso;
     } on DioException catch (e) {
       final status = e.response?.statusCode;
