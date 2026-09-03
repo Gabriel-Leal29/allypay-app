@@ -172,6 +172,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const SizedBox(height: 8),
           CabecalhoPerfil(
             usuario: usuario,
             enviandoFoto: _enviandoFoto,
@@ -221,17 +222,25 @@ class _PerfilScreenState extends State<PerfilScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          OutlinedButton.icon(
+          FilledButton.tonalIcon(
             onPressed: _sair,
             icon: const Icon(Icons.logout),
-            label: const Text('Sair'),
-            style: OutlinedButton.styleFrom(
+            label: const Text('Sair da conta'),
+            style: FilledButton.styleFrom(
+              backgroundColor: theme.colorScheme.error.withValues(alpha: 0.12),
               foregroundColor: theme.colorScheme.error,
-              side: BorderSide(color: theme.colorScheme.error),
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'AllyPay · TCC',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],

@@ -21,46 +21,60 @@ class CabecalhoPerfil extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            InkWell(
-              onTap: aoTocarNaFoto,
-              customBorder: const CircleBorder(),
-              child: AvatarPerfil(
+    return Column(
+      children: [
+        InkWell(
+          onTap: aoTocarNaFoto,
+          customBorder: const CircleBorder(),
+          child: Stack(
+            alignment: Alignment.bottomRight,
+            children: [
+              AvatarPerfil(
                 usuario: usuario,
-                raio: 28,
+                raio: 44,
                 carregando: enviandoFoto,
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    usuario?.nome ?? '—',
-                    style: theme.textTheme.titleLarge,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    usuario?.email ?? '',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+              if (aoTocarNaFoto != null && !enviandoFoto)
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: theme.colorScheme.surface,
+                      width: 2,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ],
-              ),
-            ),
-          ],
+                  child: Icon(
+                    Icons.photo_camera,
+                    size: 14,
+                    color: theme.colorScheme.onPrimary,
+                  ),
+                ),
+            ],
+          ),
         ),
-      ),
+        const SizedBox(height: 12),
+        Text(
+          usuario?.nome ?? '—',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          usuario?.email ?? '',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 }
