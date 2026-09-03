@@ -21,6 +21,9 @@ class CardNumero extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
+      // Fundo tingido na cor semântica: "a receber" e "a pagar" se distinguem
+      // de relance, sem precisar ler o rótulo.
+      color: cor?.withValues(alpha: 0.12),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -31,7 +34,7 @@ class CardNumero extends StatelessWidget {
             Text(
               rotulo,
               style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: cor ?? theme.colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 2),
