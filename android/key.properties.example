@@ -1,0 +1,23 @@
+# Modelo do key.properties — copie para `key.properties` (na mesma pasta) e
+# preencha com os valores que você definiu ao gerar a chave.
+#
+# O key.properties de verdade NÃO vai para o git (já está no .gitignore), e o
+# arquivo .jks também não deve ser commitado.
+#
+# Para gerar a chave (uma vez só, e guarde bem o arquivo e as senhas):
+#
+#   keytool -genkey -v -keystore %USERPROFILE%\allypay-upload.jks ^
+#     -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# O keytool vai pedir uma senha e alguns dados (nome, organização, país).
+# Use a MESMA senha nos dois campos abaixo, que é o mais simples.
+
+storePassword=SUA_SENHA_AQUI
+keyPassword=SUA_SENHA_AQUI
+keyAlias=upload
+# Caminho absoluto do .jks. Duas regras do formato .properties:
+#  - use barra normal (/), NUNCA contrabarra: nele a \ é escape, e
+#    C:\Users\gabriel\... seria lido como C:Usersgabriel... sem dar erro;
+#  - o \: é opcional (o : depois do = já é literal), mas o IntelliJ reclama
+#    sem ele.
+storeFile=C\:/Users/gabriel/allypay-upload.jks
