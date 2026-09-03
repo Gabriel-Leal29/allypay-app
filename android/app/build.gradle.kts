@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -5,8 +8,19 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Credenciais da chave de upload. O arquivo fica fora do git (ver .gitignore) e
+// só existe na máquina de quem publica — por isso tudo abaixo é condicional:
+// sem ele, o build de release cai na chave de debug e continua funcionando.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val temKeystore = keystorePropertiesFile.exists()
+val keystoreProperties = Properties().apply {
+    if (temKeystore) {
+        FileInputStream(keystorePropertiesFile).use { load(it) }
+    }
+}
+
 android {
-    namespace = "br.com.allypay.allypay_app"
+    namespace = "br.com.allypay.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,8 +34,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "br.com.allypay.allypay_app"
+        // Permanente depois da publicação na Play Store: não mudar.
+        applicationId = "br.com.allypay.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -30,11 +44,26 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (temKeystore) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (temKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                // Sem key.properties o release sai assinado em debug: serve para
+                // instalar na mão, mas a Play Store recusa.
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
