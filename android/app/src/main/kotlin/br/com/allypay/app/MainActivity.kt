@@ -1,4 +1,4 @@
-package br.com.allypay.allypay_app
+package br.com.allypay.app
 
 import io.flutter.embedding.android.FlutterActivity
 

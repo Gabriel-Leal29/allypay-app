@@ -57,6 +57,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.34.0
   build_runner: ^2.15.1
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -70,9 +72,6 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -99,3 +98,36 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Ícone do app. Gera com: fvm dart run flutter_launcher_icons
+# A origem é uma imagem só; o âmbar da marca entra como fundo nas duas
+# plataformas, então o PNG deve ter a marca centralizada e fundo transparente.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icone.png"
+  # iOS não aceita transparência no ícone: achata sobre o âmbar.
+  remove_alpha_ios: true
+  background_color_ios: "#E0A11C"
+  # Android adaptive: o sistema recorta o primeiro plano, por isso o fundo
+  # é cor sólida e a marca precisa de folga nas bordas.
+  adaptive_icon_background: "#E0A11C"
+  adaptive_icon_foreground: "assets/icone.png"
+  # A marca já foi dimensionada para a zona segura de 66dp; o inset padrão de
+  # 16% encolheria de novo, deixando o "A" pequeno demais dentro do âmbar.
+  adaptive_icon_foreground_inset: 0
+
+# Splash nativa (a tela antes do Flutter subir).
+# Gera com: fvm dart run flutter_native_splash:create
+# A marca é #17150F, a mesma cor do fundo escuro: no tema escuro ela sumiria.
+# Por isso o image_dark é a variante em âmbar (#EBB542).
+flutter_native_splash:
+  color: "#EFEDE6"
+  color_dark: "#17150F"
+  image: "assets/icone.png"
+  image_dark: "assets/icone_escuro.png"
+  android_12:
+    color: "#EFEDE6"
+    color_dark: "#17150F"
+    image: "assets/icone.png"
+    image_dark: "assets/icone_escuro.png"
