@@ -2,18 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
 import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/core/utils/validators.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/widgets/error_message.dart';
 import 'package:allypay_app/widgets/forms/app_text_field.dart';
 import 'package:allypay_app/widgets/forms/campo_data.dart';
 
 /// O que o formulário devolve pronto para o service.
-typedef DadosAcerto = ({
-  UsuarioResumo recebedor,
-  double valor,
-  DateTime? data,
-});
+typedef DadosAcerto = ({UsuarioResumo recebedor, double valor, DateTime? data});
 
 /// Bottom-sheet de "registrar acerto". Só fecha quando a API aceita: o erro
 /// aparece aqui dentro, com os campos preenchidos.
@@ -202,15 +197,8 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
                 ),
                 const SizedBox(height: 16),
 
-                AppTextField(
-                  rotulo: 'Valor',
+                AppTextField.dinheiro(
                   controller: _valorCtrl,
-                  dica: '0,00',
-                  icone: Icons.attach_money,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  validator: Validators.valorMonetario,
                   aoEnviar: _confirmar,
                   autofocus: widget.valorInicial == null,
                 ),
