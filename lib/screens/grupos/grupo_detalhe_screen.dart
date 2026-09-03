@@ -78,21 +78,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
               aoEscolher: (acao) => _executarAcaoDoMenu(acao, grupo),
             ),
         ],
-        bottom: pronto
-            ? TabBar(
-                controller: _abas,
-                // Com 4 abas fixas o rótulo "Participantes" era cortado; assim
-                // cada aba ocupa a largura do próprio texto.
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                tabs: const [
-                  Tab(text: 'Despesas'),
-                  Tab(text: 'Resumo'),
-                  Tab(text: 'Acertos'),
-                  Tab(text: 'Participantes'),
-                ],
-              )
-            : null,
+        bottom: pronto ? _Abas(controller: _abas) : null,
       ),
       floatingActionButton: pronto ? _fabDaAba() : null,
       body: switch (detalhe.status) {
@@ -574,6 +560,54 @@ class _MenuAcoes extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _Abas extends StatelessWidget implements PreferredSizeWidget {
+  const _Abas({required this.controller});
+
+  final TabController controller;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(56);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: TabBar(
+          controller: controller,
+          indicator: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          splashBorderRadius: BorderRadius.circular(9),
+          labelColor: theme.colorScheme.onSurface,
+          unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+          labelStyle: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: theme.textTheme.labelLarge,
+          labelPadding: EdgeInsets.zero,
+          tabs: const [
+            Tab(height: 36, text: 'Despesas'),
+            Tab(height: 36, text: 'Resumo'),
+            Tab(height: 36, text: 'Acertos'),
+            Tab(height: 36, text: 'Pessoas'),
+          ],
+        ),
+      ),
     );
   }
 }
