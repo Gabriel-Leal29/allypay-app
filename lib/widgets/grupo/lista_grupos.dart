@@ -15,6 +15,7 @@ class ListaGrupos extends StatelessWidget {
     required this.aoCarregarMais,
     required this.aoAbrir,
     this.aoReenviar,
+    this.saldoDe,
   });
 
   final List<Grupo> grupos;
@@ -24,6 +25,9 @@ class ListaGrupos extends StatelessWidget {
   final VoidCallback aoCarregarMais;
   final ValueChanged<Grupo> aoAbrir;
   final ValueChanged<Grupo>? aoReenviar;
+
+  /// Saldo do usuário em cada grupo, para o chip do card.
+  final double? Function(Grupo grupo)? saldoDe;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +51,7 @@ class ListaGrupos extends StatelessWidget {
         return ItemGrupo(
           grupo: grupo,
           usuarioId: usuarioId,
+          saldo: saldoDe?.call(grupo),
           onTap: () => aoAbrir(grupo),
           aoReenviar: aoReenviar == null ? null : () => aoReenviar!(grupo),
         );

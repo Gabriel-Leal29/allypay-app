@@ -122,9 +122,12 @@ class GruposScreen extends StatelessWidget {
                   aoCarregarMais: () => _carregarMais(context),
                   aoAbrir: (grupo) => context.goNamed(
                     AppRoutes.grupoDetalhe,
-                    pathParameters: {AppRoutes.grupoIdParam: '${grupo.idLocal}'},
+                    pathParameters: {
+                      AppRoutes.grupoIdParam: '${grupo.idLocal}',
+                    },
                   ),
                   aoReenviar: (grupo) => _reenviar(context, grupo),
+                  saldoDe: (grupo) => grupos.saldoDe(grupo.idLocal),
                 ),
         ),
       },
