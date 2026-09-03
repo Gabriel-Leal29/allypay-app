@@ -50,7 +50,7 @@ class ResumoService {
   }
 
   /// Puxa **todas** as páginas antes de calcular: conta feita sobre meia lista
-  /// de despesas daria um saldo errado.|
+  /// de despesas daria um saldo errado
   Future<Fechamento> sincronizar(int idGrupoLocal) async {
     await _gruposService.sincronizarUm(idGrupoLocal);
     await _despesasService.sincronizarTudo(idGrupoLocal);
