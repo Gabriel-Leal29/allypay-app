@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:allypay_app/app/router.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
 import 'package:allypay_app/providers/auth_provider.dart';
@@ -46,8 +49,7 @@ class DashboardScreen extends StatelessWidget {
         ),
         DashboardStatus.erro => ErroCarregamento(
           erro: dashboard.erro!,
-          aoTentarNovamente: () =>
-              context.read<DashboardProvider>().carregar(),
+          aoTentarNovamente: () => context.read<DashboardProvider>().carregar(),
         ),
         DashboardStatus.pronto => RefreshIndicator(
           onRefresh: () => _atualizar(context),
@@ -56,6 +58,7 @@ class DashboardScreen extends StatelessWidget {
               : ResumoDashboard(
                   resumo: dashboard.resumo!,
                   usuarioId: usuario?.id,
+                  aoVerGrupos: () => context.goNamed(AppRoutes.grupos),
                 ),
         ),
       },
