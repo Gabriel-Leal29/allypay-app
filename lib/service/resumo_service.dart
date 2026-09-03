@@ -32,16 +32,33 @@ class ResumoService {
     return (resumo: resumo, dividas: CalculadoraResumo.dividas(resumo));
   }
 
-  /// Puxa **todas** as páginas antes de calcular: conta feita sobre meia lista
-  /// de despesas daria um saldo errado.
-  Future<Fechamento> sincronizar(int grupoLocal) async {
-    await _gruposService.sincronizarUm(grupoLocal);
-    await _despesasService.sincronizarTudo(grupoLocal);
-    await _pagamentosService.sincronizarTudo(grupoLocal);
+  Future<Map<int, double>> lerSaldosPorGrupo(int usuarioId) async {
+    final saldos = <int, double>{};
 
-    final fechamento = await lerCache(grupoLocal);
+    for (final grupo in await _gruposService.lerCache()) {
+      final idLocal = grupo.idLocal;
+      if (idLocal == null) continue;
+
+      saldos[idLocal] = CalculadoraResumo.saldoDe(
+        usuarioId: usuarioId,
+        grupo: grupo,
+        despesas: await _despesasService.lerCache(idLocal),
+        pagamentos: await _pagamentosService.lerCache(idLocal),
+      );
+    }
+    return saldos;
+  }
+
+  /// Puxa **todas** as páginas antes de calcular: conta feita sobre meia lista
+  /// de despesas daria um saldo errado.|
+  Future<Fechamento> sincronizar(int idGrupoLocal) async {
+    await _gruposService.sincronizarUm(idGrupoLocal);
+    await _despesasService.sincronizarTudo(idGrupoLocal);
+    await _pagamentosService.sincronizarTudo(idGrupoLocal);
+
+    final fechamento = await lerCache(idGrupoLocal);
     if (fechamento == null) {
-      throw StateError('Grupo $grupoLocal sumiu do cache na sincronização.');
+      throw StateError('Grupo $idGrupoLocal sumiu do cache na sincronização.');
     }
     return fechamento;
   }

@@ -2,15 +2,17 @@ import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
 import 'package:allypay_app/service/grupo_service.dart';
+import 'package:allypay_app/service/resumo_service.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
 
 enum GruposStatus { carregando, pronto, erro }
 
 class GruposProvider extends ChangeNotifier {
-  GruposProvider(this._grupoService, this.dono);
+  GruposProvider(this._grupoService, this._resumoService, this.dono);
 
   final GrupoService _grupoService;
+  final ResumoService _resumoService;
 
   /// Sem servidor para carimbar, o app já grava o criador como dono e
   /// primeiro participante.
@@ -18,6 +20,9 @@ class GruposProvider extends ChangeNotifier {
 
   GruposStatus _status = GruposStatus.carregando;
   final List<Grupo> _grupos = [];
+
+  /// Saldo do usuário em cada grupo, por `idLocal` — o chip do card.
+  Map<int, double> _saldos = const {};
   ApiException? _erro;
   int? _proximaPagina;
   bool _carregandoMais = false;
@@ -28,6 +33,10 @@ class GruposProvider extends ChangeNotifier {
   bool get vazio => _grupos.isEmpty;
   bool get carregandoMais => _carregandoMais;
   bool get temMais => _proximaPagina != null;
+
+  /// `null` enquanto a conta não terminou — o card não mostra chip nenhum em
+  /// vez de piscar "R$ 0,00" e depois corrigir.
+  double? saldoDe(int? idLocal) => idLocal == null ? null : _saldos[idLocal];
 
   /// Cache primeiro, rede depois — a falha só ocupa a tela sem nada em cache.
   Future<void> carregar() async {
@@ -132,6 +141,10 @@ class GruposProvider extends ChangeNotifier {
     _grupos
       ..clear()
       ..addAll(cache);
+
+    // Depois da lista, porque o saldo é calculado sobre ela. Tudo local: são
+    // duas consultas por grupo no SQLite, sem rede.
+    _saldos = await _resumoService.lerSaldosPorGrupo(dono.id);
 
     if (_grupos.isNotEmpty) {
       _status = GruposStatus.pronto;
