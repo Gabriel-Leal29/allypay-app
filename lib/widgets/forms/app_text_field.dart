@@ -49,6 +49,30 @@ class AppTextField extends StatelessWidget {
        obscureText = false,
        maxLength = null;
 
+  AppTextField.dinheiro({
+    super.key,
+    this.controller,
+    this.rotulo = 'Valor',
+    this.ajuda,
+    this.focusNode,
+    this.proximoFoco,
+    this.aoEnviar,
+    this.enabled = true,
+    this.autovalidateMode = AutovalidateMode.onUnfocus,
+    this.autofocus = false,
+  }) : icone = Icons.attach_money,
+       dica = '0,00',
+       sufixo = null,
+       validator = Validators.valorMonetario,
+       keyboardType = const TextInputType.numberWithOptions(decimal: true),
+       textCapitalization = TextCapitalization.none,
+       autocorrect = false,
+       obscureText = false,
+       maxLength = null,
+       textInputFormatter = <TextInputFormatter>[
+         FilteringTextInputFormatter.allow(RegExp(r'[\d.,]')),
+       ];
+
   final String rotulo;
 
   final IconData? icone;

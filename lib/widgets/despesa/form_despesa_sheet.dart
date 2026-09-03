@@ -8,7 +8,6 @@ import 'package:allypay_app/model/despesa/despesa.dart';
 import 'package:allypay_app/widgets/error_message.dart';
 import 'package:allypay_app/widgets/forms/app_text_field.dart';
 import 'package:allypay_app/widgets/forms/campo_data.dart';
-import 'package:flutter/services.dart';
 
 /// O que o formulário devolve pronto para o service.
 typedef DadosDespesa = ({
@@ -190,26 +189,26 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
                 ),
                 const SizedBox(height: 16),
 
-                AppTextField(
-                  rotulo: 'Valor',
-                  controller: _valorCtrl,
-                  focusNode: _valorFocus,
-                  dica: '0,00',
-                  textInputFormatter: <TextInputFormatter>[
-                    FilteringTextInputFormatter.digitsOnly,
+                // Lado a lado: no bottom-sheet com o teclado aberto, cada linha
+                // economizada é uma a menos de rolagem.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: AppTextField.dinheiro(
+                        controller: _valorCtrl,
+                        focusNode: _valorFocus,
+                        aoEnviar: _confirmar,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CampoData(
+                        data: _dataEscolhida ? _data : null,
+                        aoTocar: _escolherData,
+                      ),
+                    ),
                   ],
-                  icone: Icons.attach_money,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  validator: Validators.valorMonetario,
-                  aoEnviar: _confirmar,
-                ),
-                const SizedBox(height: 16),
-
-                CampoData(
-                  data: _dataEscolhida ? _data : null,
-                  aoTocar: _escolherData,
                 ),
                 const SizedBox(height: 20),
 
@@ -246,8 +245,9 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
   }
 }
 
-/// Chips com o emoji de cada categoria. Tocar na selecionada desmarca — a
-/// categoria é opcional na API.
+/// Grade de categorias, como no protótipo: emoji em cima, nome embaixo.
+///
+/// Tocar na selecionada desmarca — a categoria é opcional na API.
 class _SeletorCategoria extends StatelessWidget {
   const _SeletorCategoria({
     required this.selecionada,
@@ -259,18 +259,81 @@ class _SeletorCategoria extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 4,
+      crossAxisSpacing: 8,
+      mainAxisSpacing: 8,
+      // As oito categorias cabem em duas linhas; a proporção deixa espaço para
+      // o nome quebrar em duas ("Alimentação" e "Transporte" são os apertados).
+      childAspectRatio: 0.92,
       children: [
         for (final categoria in Categoria.values)
-          ChoiceChip(
-            selected: categoria == selecionada,
-            onSelected: (marcou) => aoSelecionar(marcou ? categoria : null),
-            avatar: Text(categoria.emoji),
-            label: Text(categoria.rotulo),
+          _CelulaCategoria(
+            categoria: categoria,
+            selecionada: categoria == selecionada,
+            aoTocar: () =>
+                aoSelecionar(categoria == selecionada ? null : categoria),
           ),
       ],
+    );
+  }
+}
+
+class _CelulaCategoria extends StatelessWidget {
+  const _CelulaCategoria({
+    required this.categoria,
+    required this.selecionada,
+    required this.aoTocar,
+  });
+
+  final Categoria categoria;
+  final bool selecionada;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cor = theme.colorScheme.primary;
+
+    return Material(
+      color: selecionada
+          ? cor.withValues(alpha: 0.14)
+          : theme.colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: aoTocar,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selecionada ? cor : theme.colorScheme.outlineVariant,
+              width: selecionada ? 1.5 : 1,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(categoria.emoji, style: const TextStyle(fontSize: 20)),
+              const SizedBox(height: 4),
+              Text(
+                categoria.rotulo,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: selecionada ? cor : theme.colorScheme.onSurfaceVariant,
+                  fontWeight: selecionada ? FontWeight.w700 : FontWeight.w600,
+                  height: 1.1,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

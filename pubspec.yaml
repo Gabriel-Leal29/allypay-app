@@ -119,15 +119,16 @@ flutter_launcher_icons:
 
 # Splash nativa (a tela antes do Flutter subir).
 # Gera com: fvm dart run flutter_native_splash:create
-# A marca é #17150F, a mesma cor do fundo escuro: no tema escuro ela sumiria.
-# Por isso o image_dark é a variante em âmbar (#EBB542).
+# A marca é #17150F, quase igual ao fundo escuro (#0F110C): no tema escuro ela
+# sumiria. Por isso o image_dark é a variante em âmbar (#EBB542).
+# O color_dark acompanha o AppColors.fundoEscuro — se um mudar, o outro muda.
 flutter_native_splash:
   color: "#EFEDE6"
-  color_dark: "#17150F"
+  color_dark: "#0F110C"
   image: "assets/icone.png"
   image_dark: "assets/icone_escuro.png"
   android_12:
     color: "#EFEDE6"
-    color_dark: "#17150F"
+    color_dark: "#0F110C"
     image: "assets/icone.png"
     image_dark: "assets/icone_escuro.png"
