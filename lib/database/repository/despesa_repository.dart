@@ -62,7 +62,7 @@ class DespesaRepository {
     return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '');
   }
 
-  Future<int> salvarCriacaoDaDespesa({
+  Future<Despesa> salvarCriacaoDaDespesa({
     required int grupoLocal,
     required UsuarioResumo autor,
     required String descricao,
@@ -70,8 +70,8 @@ class DespesaRepository {
     required DateTime data,
     required String chaveIdempotencia,
     Categoria? categoria,
-  }) {
-    return _db
+  }) async {
+    final idLocal = await _db
         .into(_db.despesas)
         .insert(
           DespesasCompanion.insert(
@@ -86,19 +86,34 @@ class DespesaRepository {
             chaveIdempotencia: Value(chaveIdempotencia),
           ),
         );
+
+    final grupo = await _grupo(grupoLocal);
+    return Despesa(
+      idLocal: idLocal,
+      descricao: descricao,
+      valor: valor,
+      data: data,
+      categoria: categoria,
+      grupoId: grupo?.idRemoto,
+      grupoLocal: grupoLocal,
+      grupoNome: grupo?.nomeGrupo ?? '',
+      pagoPor: autor,
+      estadoSync: EstadoSync.criacaoPendente,
+      chaveIdempotencia: chaveIdempotencia,
+    );
   }
 
-  Future<void> salvarEdicaoDaDespesa(
-    int idLocal, {
+  Future<Despesa> salvarEdicaoDaDespesa(
+    Despesa atual, {
     required String descricao,
     required double valor,
     required DateTime data,
     required EstadoSync estado,
     Categoria? categoria,
-  }) {
-    return (_db.update(
+  }) async {
+    await (_db.update(
       _db.despesas,
-    )..where((d) => d.idLocal.equals(idLocal))).write(
+    )..where((d) => d.idLocal.equals(atual.idLocal!))).write(
       DespesasCompanion(
         descricao: Value(descricao),
         valor: Value(valor),
@@ -107,20 +122,32 @@ class DespesaRepository {
         estadoSync: Value(estado),
       ),
     );
-  }
 
-  Future<void> marcarDespesaParaExclusao(int idLocal) {
-    return (_db.update(
-      _db.despesas,
-    )..where((d) => d.idLocal.equals(idLocal))).write(
-      const DespesasCompanion(estadoSync: Value(EstadoSync.exclusaoPendente)),
+    return atual.copyWith(
+      descricao: descricao,
+      valor: valor,
+      data: data,
+      categoria: categoria,
+      estadoSync: estado,
     );
   }
 
-  Future<void> marcarDespesaSincronizada(int idLocal, Despesa daApi) {
-    return (_db.update(
+  Future<Despesa> marcarDespesaParaExclusao(Despesa despesa) async {
+    await (_db.update(
       _db.despesas,
-    )..where((d) => d.idLocal.equals(idLocal))).write(
+    )..where((d) => d.idLocal.equals(despesa.idLocal!))).write(
+      const DespesasCompanion(estadoSync: Value(EstadoSync.exclusaoPendente)),
+    );
+    return despesa.copyWith(estadoSync: EstadoSync.exclusaoPendente);
+  }
+
+  Future<Despesa> marcarDespesaSincronizada(
+    Despesa local,
+    Despesa daApi,
+  ) async {
+    await (_db.update(
+      _db.despesas,
+    )..where((d) => d.idLocal.equals(local.idLocal!))).write(
       DespesasCompanion(
         idRemoto: Value(daApi.id),
         descricao: Value(daApi.descricao),
@@ -129,6 +156,15 @@ class DespesaRepository {
         categoria: Value(daApi.categoria?.valorApi),
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
+    );
+
+    return local.copyWith(
+      id: daApi.id,
+      descricao: daApi.descricao,
+      valor: daApi.valor,
+      data: daApi.data,
+      categoria: daApi.categoria,
+      estadoSync: EstadoSync.sincronizado,
     );
   }
 

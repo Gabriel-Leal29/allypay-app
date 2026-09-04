@@ -138,7 +138,7 @@ class DespesasProvider extends ChangeNotifier {
     final idLocal = despesa.idLocal;
     if (idLocal == null) return;
     try {
-      await _despesaService.enviarPendente(idLocal);
+      await _despesaService.enviarPendentePorId(idLocal);
     } finally {
       await _lerDoBanco();
       notifyListeners();

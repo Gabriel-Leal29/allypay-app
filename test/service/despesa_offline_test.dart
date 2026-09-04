@@ -190,7 +190,7 @@ void main() {
     final chaveNoPrimeiroEnvio = api.chavesRecebidas.single;
 
     api.falhaAoCriar = null;
-    await service.enviarPendente(pendente.idLocal!);
+    await service.enviarPendentePorId(pendente.idLocal!);
 
     expect(api.chavesRecebidas, hasLength(2));
     expect(api.chavesRecebidas.last, chaveNoPrimeiroEnvio);
@@ -219,7 +219,7 @@ void main() {
     final pendente = await lancar();
 
     await expectLater(
-      service.enviarPendente(pendente.idLocal!),
+      service.enviarPendentePorId(pendente.idLocal!),
       throwsA(isA<ApiException>()),
     );
 
@@ -274,7 +274,7 @@ void main() {
       await service.editar(despesa.idLocal!, descricao: 'Corrigida', valor: 45);
 
       api.falhaAoEditar = null;
-      await service.enviarPendente(despesa.idLocal!);
+      await service.enviarPendentePorId(despesa.idLocal!);
 
       expect(api.editados, [100, 100]);
       final linha = await db.select(db.despesas).getSingle();
@@ -310,7 +310,7 @@ void main() {
       await service.excluir(despesa.idLocal!);
 
       api.falhaAoExcluir = null;
-      await service.enviarPendente(despesa.idLocal!);
+      await service.enviarPendentePorId(despesa.idLocal!);
 
       expect(api.excluidos, [100, 100]);
       expect(await db.select(db.despesas).get(), isEmpty);
@@ -326,7 +326,7 @@ void main() {
         message: 'Despesa não encontrada.',
         statusCode: 404,
       );
-      await service.enviarPendente(despesa.idLocal!);
+      await service.enviarPendentePorId(despesa.idLocal!);
 
       expect(await db.select(db.despesas).get(), isEmpty);
     });
