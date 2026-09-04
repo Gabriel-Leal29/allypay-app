@@ -46,15 +46,15 @@ class PagamentoRepository {
     return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '');
   }
 
-  Future<int> salvarCriacaoDoPagamento({
+  Future<Pagamento> salvarCriacaoDoPagamento({
     required int grupoLocal,
     required UsuarioResumo pagador,
     required UsuarioResumo recebedor,
     required double valor,
     required DateTime data,
     required String chaveIdempotencia,
-  }) {
-    return _db
+  }) async {
+    final idLocal = await _db
         .into(_db.pagamentos)
         .insert(
           PagamentosCompanion.insert(
@@ -69,12 +69,27 @@ class PagamentoRepository {
             chaveIdempotencia: Value(chaveIdempotencia),
           ),
         );
+
+    final grupo = await _grupo(grupoLocal);
+    return Pagamento(
+      idLocal: idLocal,
+      valor: valor,
+      data: data,
+      grupoId: grupo?.idRemoto,
+      grupoLocal: grupoLocal,
+      grupoNome: grupo?.nomeGrupo ?? '',
+      pagador: pagador,
+      recebedor: recebedor,
+      estadoSync: EstadoSync.criacaoPendente,
+      chaveIdempotencia: chaveIdempotencia,
+    );
   }
 
-  Future<void> marcarPagamentoParaExclusao(int idLocal) {
-    return (_db.update(_db.pagamentos)..where((p) => p.idLocal.equals(idLocal))).write(
+  Future<Pagamento> marcarPagamentoParaExclusao(Pagamento pagamento) async {
+    await (_db.update(_db.pagamentos)..where((p) => p.idLocal.equals(pagamento.idLocal!))).write(
       const PagamentosCompanion(estadoSync: Value(EstadoSync.exclusaoPendente)),
     );
+    return pagamento.copyWith(estadoSync: EstadoSync.exclusaoPendente);
   }
 
   Future<Pagamento> marcarPagamentoSincronizado(Pagamento local, Pagamento daApi) async {
@@ -87,18 +102,7 @@ class PagamentoRepository {
       ),
     );
 
-    return Pagamento(
-      id: daApi.id,
-      idLocal: local.idLocal,
-      valor: daApi.valor,
-      data: daApi.data,
-      grupoId: local.grupoId,
-      grupoLocal: local.grupoLocal,
-      grupoNome: local.grupoNome,
-      pagador: local.pagador,
-      recebedor: local.recebedor,
-      chaveIdempotencia: local.chaveIdempotencia,
-    );
+    return local.copyWith(id: daApi.id, valor: daApi.valor, data: daApi.data, estadoSync: EstadoSync.sincronizado);
   }
 
   /// O usuário aparece nos dois lados do acerto: quem pagou e quem recebeu.
