@@ -63,7 +63,7 @@ class DespesaService {
     DateTime? data,
     Categoria? categoria,
   }) async {
-    final idLocal = await _despesasRepository.salvarCriacaoDaDespesa(
+    final despesa = await _despesasRepository.salvarCriacaoDaDespesa(
       grupoLocal: grupoLocal,
       autor: autor,
       descricao: descricao,
@@ -74,16 +74,16 @@ class DespesaService {
     );
 
     try {
-      await enviarPendente(idLocal);
+      return (await enviarPendente(despesa)) ?? despesa;
     } on ApiException catch (e) {
       // Sem rede a despesa fica pendente; recusa de conteúdo desfaz o rascunho
       // e devolve o erro ao formulário, que ainda está aberto.
       if (!e.falhaDeRede) {
-        await _despesasRepository.apagarDespesa(idLocal);
+        await _despesasRepository.apagarDespesa(despesa.idLocal!);
         rethrow;
       }
+      return despesa;
     }
-    return (await _despesasRepository.buscarDespesaPorIdLocal(idLocal))!;
   }
 
   Future<Despesa> editar(
@@ -100,8 +100,8 @@ class DespesaService {
       );
     }
 
-    await _despesasRepository.salvarEdicaoDaDespesa(
-      idLocal,
+    final atualizada = await _despesasRepository.salvarEdicaoDaDespesa(
+      atual,
       descricao: descricao,
       valor: valor,
       data: data ?? atual.data,
@@ -113,13 +113,13 @@ class DespesaService {
     );
 
     try {
-      await enviarPendente(idLocal);
+      return (await enviarPendente(atualizada)) ?? atualizada;
     } on ApiException catch (e) {
       // Aqui a recusa não desfaz nada: a despesa já existia, e o valor novo
       // fica pendente para o usuário corrigir.
       if (!e.falhaDeRede) rethrow;
+      return atualizada;
     }
-    return (await _despesasRepository.buscarDespesaPorIdLocal(idLocal))!;
   }
 
   Future<void> excluir(int idLocal) async {
@@ -131,25 +131,26 @@ class DespesaService {
       return;
     }
 
-    await _despesasRepository.marcarDespesaParaExclusao(idLocal);
+    final marcada = await _despesasRepository.marcarDespesaParaExclusao(
+      despesa,
+    );
 
     try {
-      await enviarPendente(idLocal);
+      await enviarPendente(marcada);
     } on ApiException catch (e) {
       if (!e.falhaDeRede) rethrow;
     }
   }
 
-  /// O estado da linha diz qual verbo usar.
-  Future<void> enviarPendente(int idLocal) async {
-    final despesa = await _despesasRepository.buscarDespesaPorIdLocal(idLocal);
-    if (despesa == null || !despesa.pendente) return;
+  Future<Despesa?> enviarPendente(Despesa despesa) async {
+    if (!despesa.pendente) return despesa;
 
-    final grupoRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(
-      despesa.grupoLocal!,
-    );
+    // O id do grupo no servidor já veio junto com a despesa.
+    final grupoRemoto = despesa.grupoId;
     // O grupo dela também está na fila: sobe depois que o grupo tiver id.
-    if (grupoRemoto == null) return;
+    if (grupoRemoto == null) return null;
+
+    final idLocal = despesa.idLocal!;
 
     try {
       switch (despesa.estadoSync) {
@@ -162,7 +163,7 @@ class DespesaService {
             categoria: despesa.categoria,
             chaveIdempotencia: despesa.chaveIdempotencia,
           );
-          await _despesasRepository.marcarDespesaSincronizada(idLocal, criada);
+          return _despesasRepository.marcarDespesaSincronizada(despesa, criada);
 
         case EstadoSync.edicaoPendente:
           final editada = await _despesaApi.enviarEdicaoDeDespesa(
@@ -173,24 +174,34 @@ class DespesaService {
             data: Datas.paraEnvio(despesa.data),
             categoria: despesa.categoria,
           );
-          await _despesasRepository.marcarDespesaSincronizada(idLocal, editada);
+          return _despesasRepository.marcarDespesaSincronizada(
+            despesa,
+            editada,
+          );
 
         case EstadoSync.exclusaoPendente:
           await _despesaApi.enviarExclusaoDeDespesa(grupoRemoto, despesa.id!);
           await _despesasRepository.apagarDespesa(idLocal);
+          return null;
 
         case EstadoSync.sincronizado:
-          return;
+          return despesa;
       }
     } on ApiException catch (e) {
       // 404 numa exclusão é sucesso disfarçado: alguém já apagou lá.
       if (despesa.estadoSync == EstadoSync.exclusaoPendente &&
           e.tipo == TipoFalha.naoEncontrado) {
         await _despesasRepository.apagarDespesa(idLocal);
-        return;
+        return null;
       }
       rethrow;
     }
+  }
+
+  Future<Despesa?> enviarPendentePorId(int idLocal) async {
+    final despesa = await _despesasRepository.buscarDespesaPorIdLocal(idLocal);
+    if (despesa == null) return null;
+    return enviarPendente(despesa);
   }
 
   Future<void> enviarPendentes(int grupoLocal) async {
@@ -199,7 +210,7 @@ class DespesaService {
           grupoLocal,
         )) {
       try {
-        await enviarPendente(pendente.idLocal!);
+        await enviarPendente(pendente);
       } on ApiException catch (e) {
         // Um item recusado não pode travar a fila inteira.
         debugPrint('Despesa ${pendente.idLocal} não subiu: ${e.message}');
