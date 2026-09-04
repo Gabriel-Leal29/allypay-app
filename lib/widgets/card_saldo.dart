@@ -18,9 +18,7 @@ class CardSaldo extends StatelessWidget {
     final quitado = saldo.abs() < 0.01;
     final aReceber = saldo > 0;
 
-    final cor = quitado
-        ? theme.colorScheme.onSurface
-        : (aReceber ? semanticas.aReceber : semanticas.aPagar);
+    final cor = quitado ? theme.colorScheme.onSurface : (aReceber ? semanticas.aReceber : semanticas.aPagar);
 
     final explicacao = quitado
         ? 'Ninguém te deve e você não deve a ninguém.'
@@ -37,9 +35,7 @@ class CardSaldo extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  quitado
-                      ? Icons.check_circle_outline
-                      : (aReceber ? Icons.trending_up : Icons.trending_down),
+                  quitado ? Icons.check_circle_outline : (aReceber ? Icons.trending_up : Icons.trending_down),
                   color: cor,
                   size: 18,
                 ),
@@ -61,9 +57,7 @@ class CardSaldo extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                quitado
-                    ? Formatters.dinheiro(0)
-                    : '${aReceber ? '+' : '−'}${Formatters.dinheiro(saldo.abs())}',
+                quitado ? Formatters.dinheiro(0) : '${aReceber ? '+' : '−'}${Formatters.dinheiro(saldo.abs())}',
                 style: theme.textTheme.displaySmall?.copyWith(
                   color: cor,
                   fontWeight: FontWeight.w800,
@@ -72,12 +66,7 @@ class CardSaldo extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              explicacao,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
+            Text(explicacao, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ],
         ),
       ),

@@ -33,9 +33,7 @@ class AbaParticipantes extends StatelessWidget {
         const SizedBox(height: 24),
         Row(
           children: [
-            Expanded(
-              child: Text('Participantes', style: theme.textTheme.titleMedium),
-            ),
+            Expanded(child: Text('Participantes', style: theme.textTheme.titleMedium)),
             if (podeConvidar)
               TextButton.icon(
                 onPressed: aoAdicionar,
@@ -51,9 +49,7 @@ class AbaParticipantes extends StatelessWidget {
             ehVoce: participante.id == usuarioId,
             ehDono: grupo.dono?.id == participante.id,
             // O dono não pode ser removido; e só quem gerencia remove os outros.
-            aoRemover: podeGerenciar && grupo.dono?.id != participante.id
-                ? () => aoRemover(participante)
-                : null,
+            aoRemover: podeGerenciar && grupo.dono?.id != participante.id ? () => aoRemover(participante) : null,
           ),
           const SizedBox(height: 8),
         ],
@@ -85,14 +81,8 @@ class _CabecalhoGrupo extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 26,
-              backgroundColor: theme.colorScheme.primary.withValues(
-                alpha: 0.15,
-              ),
-              child: Icon(
-                Icons.groups_rounded,
-                size: 28,
-                color: theme.colorScheme.primary,
-              ),
+              backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+              child: Icon(Icons.groups_rounded, size: 28, color: theme.colorScheme.primary),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -103,9 +93,7 @@ class _CabecalhoGrupo extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     '$criadoPor · ${total == 1 ? '1 participante' : '$total participantes'}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),

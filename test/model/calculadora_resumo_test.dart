@@ -11,12 +11,7 @@ const bruna = UsuarioResumo(id: 8, nome: 'Bruna');
 const carla = UsuarioResumo(id: 9, nome: 'Carla');
 
 Grupo _grupo(List<UsuarioResumo> participantes) {
-  return Grupo(
-    id: 10,
-    nomeGrupo: 'teste',
-    dono: gabriel,
-    participantes: participantes,
-  );
+  return Grupo(id: 10, nomeGrupo: 'teste', dono: gabriel, participantes: participantes);
 }
 
 Despesa _despesa(double valor, UsuarioResumo quemPagou) {

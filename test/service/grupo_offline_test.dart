@@ -18,10 +18,7 @@ import 'package:allypay_app/service/grupo_service.dart';
 
 const _dono = UsuarioResumo(id: 7, nome: 'Gabriel');
 
-const _semRede = ApiException(
-  tipo: TipoFalha.semConexao,
-  message: 'Sem conexão com o servidor.',
-);
+const _semRede = ApiException(tipo: TipoFalha.semConexao, message: 'Sem conexão com o servidor.');
 
 class _GrupoApiFake extends GrupoApi {
   _GrupoApiFake() : super(Dio());
@@ -36,18 +33,10 @@ class _GrupoApiFake extends GrupoApi {
   }
 
   @override
-  Future<Grupo> enviarCriacaoDeGrupo(
-    String nomeGrupo, {
-    String? chaveIdempotencia,
-  }) async {
+  Future<Grupo> enviarCriacaoDeGrupo(String nomeGrupo, {String? chaveIdempotencia}) async {
     chavesRecebidas.add(chaveIdempotencia);
     if (falhaAoCriar != null) throw falhaAoCriar!;
-    return Grupo(
-      id: proximoId++,
-      nomeGrupo: nomeGrupo,
-      dono: _dono,
-      participantes: const [_dono],
-    );
+    return Grupo(id: proximoId++, nomeGrupo: nomeGrupo, dono: _dono, participantes: const [_dono]);
   }
 }
 
@@ -57,11 +46,7 @@ class _DespesaApiFake extends DespesaApi {
   final criadasNoGrupo = <int>[];
 
   @override
-  Future<Pagina<Despesa>> baixarPaginaDeDespesas(
-    int grupoId, {
-    int page = 0,
-    int size = 20,
-  }) {
+  Future<Pagina<Despesa>> baixarPaginaDeDespesas(int grupoId, {int page = 0, int size = 20}) {
     return Future.value(Pagina.vazia());
   }
 
@@ -101,11 +86,7 @@ void main() {
     despesaApi = _DespesaApiFake();
     final gruposRepository = GrupoRepository(db);
     grupos = GrupoService(grupoApi, gruposRepository);
-    despesas = DespesaService(
-      despesaApi,
-      DespesaRepository(db),
-      gruposRepository,
-    );
+    despesas = DespesaService(despesaApi, DespesaRepository(db), gruposRepository);
   });
   tearDown(() => db.close());
 
@@ -142,12 +123,7 @@ void main() {
     grupoApi.falhaAoCriar = _semRede;
     final grupo = await grupos.criar('Viagem', dono: _dono);
 
-    final despesa = await despesas.criar(
-      grupo.idLocal!,
-      autor: _dono,
-      descricao: 'Gasolina',
-      valor: 30,
-    );
+    final despesa = await despesas.criar(grupo.idLocal!, autor: _dono, descricao: 'Gasolina', valor: 30);
 
     // Nem tentou: sem id remoto do grupo, não há URL para onde mandar.
     expect(despesaApi.criadasNoGrupo, isEmpty);
@@ -157,12 +133,7 @@ void main() {
   test('quando o grupo sobe, a despesa dele encontra o caminho', () async {
     grupoApi.falhaAoCriar = _semRede;
     final grupo = await grupos.criar('Viagem', dono: _dono);
-    await despesas.criar(
-      grupo.idLocal!,
-      autor: _dono,
-      descricao: 'Gasolina',
-      valor: 30,
-    );
+    await despesas.criar(grupo.idLocal!, autor: _dono, descricao: 'Gasolina', valor: 30);
 
     grupoApi.falhaAoCriar = null;
     await grupos.enviarPendentes();
@@ -192,12 +163,7 @@ void main() {
   test('excluir grupo pendente leva as despesas dele junto', () async {
     grupoApi.falhaAoCriar = _semRede;
     final grupo = await grupos.criar('Viagem', dono: _dono);
-    await despesas.criar(
-      grupo.idLocal!,
-      autor: _dono,
-      descricao: 'Gasolina',
-      valor: 30,
-    );
+    await despesas.criar(grupo.idLocal!, autor: _dono, descricao: 'Gasolina', valor: 30);
 
     await grupos.excluir(grupo.idLocal!);
 

@@ -7,14 +7,7 @@ import 'package:allypay_app/widgets/avatar_iniciais.dart';
 import 'package:allypay_app/widgets/selo_pendente.dart';
 
 class ItemGrupo extends StatelessWidget {
-  const ItemGrupo({
-    super.key,
-    required this.grupo,
-    required this.usuarioId,
-    this.saldo,
-    this.onTap,
-    this.aoReenviar,
-  });
+  const ItemGrupo({super.key, required this.grupo, required this.usuarioId, this.saldo, this.onTap, this.aoReenviar});
 
   final Grupo grupo;
   final int? usuarioId;
@@ -46,13 +39,8 @@ class ItemGrupo extends StatelessWidget {
               if (grupo.participantes.isEmpty)
                 CircleAvatar(
                   radius: 22,
-                  backgroundColor: theme.colorScheme.primary.withValues(
-                    alpha: 0.15,
-                  ),
-                  child: Icon(
-                    Icons.groups_rounded,
-                    color: theme.colorScheme.primary,
-                  ),
+                  backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                  child: Icon(Icons.groups_rounded, color: theme.colorScheme.primary),
                 )
               else
                 PilhaAvatares(usuarios: grupo.participantes),
@@ -71,23 +59,15 @@ class ItemGrupo extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (grupo.ehDono(usuarioId)) ...[
-                          const SizedBox(width: 8),
-                          const _SeloDono(),
-                        ],
+                        if (grupo.ehDono(usuarioId)) ...[const SizedBox(width: 8), const _SeloDono()],
                       ],
                     ),
                     const SizedBox(height: 2),
                     Text(
                       total == 1 ? '1 participante' : '$total participantes',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
-                    if (grupo.pendente) ...[
-                      const SizedBox(height: 4),
-                      SeloPendente(aoReenviar: aoReenviar),
-                    ],
+                    if (grupo.pendente) ...[const SizedBox(height: 4), SeloPendente(aoReenviar: aoReenviar)],
                   ],
                 ),
               ),
@@ -96,10 +76,7 @@ class ItemGrupo extends StatelessWidget {
               if (saldo != null)
                 _ChipSaldo(saldo: saldo!)
               else if (onTap != null)
-                Icon(
-                  Icons.chevron_right,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
             ],
           ),
         ),
@@ -123,26 +100,16 @@ class _ChipSaldo extends StatelessWidget {
     final quitado = saldo.abs() < 0.01;
     final aReceber = saldo > 0;
 
-    final cor = quitado
-        ? theme.colorScheme.onSurfaceVariant
-        : (aReceber ? semanticas.aReceber : semanticas.aPagar);
+    final cor = quitado ? theme.colorScheme.onSurfaceVariant : (aReceber ? semanticas.aReceber : semanticas.aPagar);
 
-    final texto = quitado
-        ? 'Quitado'
-        : '${aReceber ? '+' : '−'}${Formatters.dinheiro(saldo.abs())}';
+    final texto = quitado ? 'Quitado' : '${aReceber ? '+' : '−'}${Formatters.dinheiro(saldo.abs())}';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: cor.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-      ),
+      decoration: BoxDecoration(color: cor.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(999)),
       child: Text(
         texto,
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: cor,
-          fontWeight: FontWeight.w700,
-        ),
+        style: theme.textTheme.labelMedium?.copyWith(color: cor, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -162,10 +129,7 @@ class _SeloDono extends StatelessWidget {
       ),
       child: Text(
         'Você é o dono',
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.w600,
-        ),
+        style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600),
       ),
     );
   }

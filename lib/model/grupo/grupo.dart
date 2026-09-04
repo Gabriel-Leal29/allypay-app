@@ -51,12 +51,8 @@ class Grupo {
     return Grupo(
       id: JsonParse.inteiro(json['id']),
       nomeGrupo: json['nomeGrupo'] as String? ?? '',
-      dono: dono == null
-          ? null
-          : UsuarioResumo.fromJson(dono as Map<String, dynamic>),
-      participantes: lista
-          .map((e) => UsuarioResumo.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      dono: dono == null ? null : UsuarioResumo.fromJson(dono as Map<String, dynamic>),
+      participantes: lista.map((e) => UsuarioResumo.fromJson(e as Map<String, dynamic>)).toList(),
     );
   }
 }

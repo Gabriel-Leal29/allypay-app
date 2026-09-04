@@ -17,17 +17,11 @@ Future<bool> confirmarAcao(
       title: Text(titulo),
       content: Text(mensagem),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancelar'),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
           style: perigoso
-              ? FilledButton.styleFrom(
-                  backgroundColor: scheme.error,
-                  foregroundColor: scheme.onError,
-                )
+              ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError)
               : null,
           child: Text(textoConfirmar),
         ),

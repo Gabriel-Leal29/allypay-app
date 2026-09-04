@@ -37,13 +37,11 @@ class GrupoDetalheScreen extends StatefulWidget {
   State<GrupoDetalheScreen> createState() => _GrupoDetalheScreenState();
 }
 
-class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
-    with SingleTickerProviderStateMixin {
+class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTickerProviderStateMixin {
   static const _abaDespesas = 0;
   static const _abaAcertos = 2;
 
-  late final TabController _abas = TabController(length: 4, vsync: this)
-    ..addListener(_aoTrocarAba);
+  late final TabController _abas = TabController(length: 4, vsync: this)..addListener(_aoTrocarAba);
 
   int _abaAtual = _abaDespesas;
 
@@ -82,14 +80,11 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
       ),
       floatingActionButton: pronto ? _fabDaAba() : null,
       body: switch (detalhe.status) {
-        GrupoDetalheStatus.carregando => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        GrupoDetalheStatus.carregando => const Center(child: CircularProgressIndicator()),
         GrupoDetalheStatus.erro => ErroCarregamento(
           erro: detalhe.erro!,
           tituloPadrao: 'Não foi possível abrir o grupo',
-          aoTentarNovamente: () =>
-              context.read<GrupoDetalheProvider>().carregar(),
+          aoTentarNovamente: () => context.read<GrupoDetalheProvider>().carregar(),
         ),
         GrupoDetalheStatus.pronto => TabBarView(
           controller: _abas,
@@ -149,12 +144,8 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
       context,
       titulo: 'Nova despesa',
       textoBotao: 'Lançar despesa',
-      aoConfirmar: (dados) => despesas.criar(
-        descricao: dados.descricao,
-        valor: dados.valor,
-        data: dados.data,
-        categoria: dados.categoria,
-      ),
+      aoConfirmar: (dados) =>
+          despesas.criar(descricao: dados.descricao, valor: dados.valor, data: dados.data, categoria: dados.categoria),
     );
 
     // Uma despesa nova refaz o rateio do grupo e mexe nos saldos do Início.
@@ -185,11 +176,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
   Future<void> _abrirAcoesDaDespesa(Despesa despesa) async {
     final usuarioId = context.read<AuthProvider>().usuario?.id;
 
-    final acao = await AcoesDespesaSheet.mostrar(
-      context,
-      despesa: despesa,
-      podeEditar: despesa.podeEditar(usuarioId),
-    );
+    final acao = await AcoesDespesaSheet.mostrar(context, despesa: despesa, podeEditar: despesa.podeEditar(usuarioId));
     if (acao == null || !mounted) return;
 
     switch (acao) {
@@ -261,9 +248,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     if (grupo == null) return;
 
     // Pagar a si mesmo é 400 na API: o usuário logado fica fora da lista.
-    final candidatos = grupo.participantes
-        .where((p) => p.id != usuarioId)
-        .toList();
+    final candidatos = grupo.participantes.where((p) => p.id != usuarioId).toList();
     if (candidatos.isEmpty) {
       _avisar('Você é o único participante — não há para quem pagar.');
       return;
@@ -278,11 +263,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
       candidatos: candidatos,
       recebedorInicial: divida?.credor,
       valorInicial: divida?.valor,
-      aoConfirmar: (dados) => pagamentos.registrar(
-        recebedor: dados.recebedor,
-        valor: dados.valor,
-        data: dados.data,
-      ),
+      aoConfirmar: (dados) => pagamentos.registrar(recebedor: dados.recebedor, valor: dados.valor, data: dados.data),
     );
 
     // O acerto abate os saldos: some (ou encolhe) a dívida no resumo.
@@ -412,9 +393,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     if (!confirmou || !mounted) return;
 
     try {
-      await context.read<GrupoDetalheProvider>().removerParticipante(
-        participante.id,
-      );
+      await context.read<GrupoDetalheProvider>().removerParticipante(participante.id);
       _refletirAlteracao();
     } on ApiException catch (e) {
       _avisar(e.message);
@@ -439,10 +418,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     );
     if (!confirmou || !mounted) return;
 
-    await _sairDaTela(
-      grupo,
-      () => context.read<GrupoDetalheProvider>().removerParticipante(usuarioId),
-    );
+    await _sairDaTela(grupo, () => context.read<GrupoDetalheProvider>().removerParticipante(usuarioId));
   }
 
   Future<void> _excluir(Grupo grupo) async {
@@ -457,10 +433,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
     );
     if (!confirmou || !mounted) return;
 
-    await _sairDaTela(
-      grupo,
-      () => context.read<GrupoDetalheProvider>().excluir(),
-    );
+    await _sairDaTela(grupo, () => context.read<GrupoDetalheProvider>().excluir());
   }
 
   /// Ações que terminam com o grupo fora da lista: some da lista, atualiza o
@@ -496,19 +469,12 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen>
 
   void _avisar(String mensagem) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(mensagem)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
   }
 }
 
 class _MenuAcoes extends StatelessWidget {
-  const _MenuAcoes({
-    required this.grupo,
-    required this.usuarioId,
-    required this.habilitado,
-    required this.aoEscolher,
-  });
+  const _MenuAcoes({required this.grupo, required this.usuarioId, required this.habilitado, required this.aoEscolher});
 
   final Grupo grupo;
   final int? usuarioId;
@@ -538,24 +504,14 @@ class _MenuAcoes extends StatelessWidget {
         if (podeSair)
           const PopupMenuItem(
             value: _AcaoGrupo.sair,
-            child: ListTile(
-              leading: Icon(Icons.logout),
-              title: Text('Sair do grupo'),
-              contentPadding: EdgeInsets.zero,
-            ),
+            child: ListTile(leading: Icon(Icons.logout), title: Text('Sair do grupo'), contentPadding: EdgeInsets.zero),
           ),
         if (podeGerenciar)
           PopupMenuItem(
             value: _AcaoGrupo.excluir,
             child: ListTile(
-              leading: Icon(
-                Icons.delete_outline,
-                color: Theme.of(context).colorScheme.error,
-              ),
-              title: Text(
-                'Excluir grupo',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+              title: Text('Excluir grupo', style: TextStyle(color: Theme.of(context).colorScheme.error)),
               contentPadding: EdgeInsets.zero,
             ),
           ),
@@ -595,9 +551,7 @@ class _Abas extends StatelessWidget implements PreferredSizeWidget {
           splashBorderRadius: BorderRadius.circular(9),
           labelColor: theme.colorScheme.onSurface,
           unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-          labelStyle: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+          labelStyle: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
           unselectedLabelStyle: theme.textTheme.labelLarge,
           labelPadding: EdgeInsets.zero,
           tabs: const [

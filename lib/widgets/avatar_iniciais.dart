@@ -3,12 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 
 class AvatarIniciais extends StatelessWidget {
-  const AvatarIniciais({
-    super.key,
-    required this.usuario,
-    this.raio = 17,
-    this.comBorda = false,
-  });
+  const AvatarIniciais({super.key, required this.usuario, this.raio = 17, this.comBorda = false});
 
   final UsuarioResumo usuario;
   final double raio;
@@ -35,12 +30,7 @@ class AvatarIniciais extends StatelessWidget {
       backgroundColor: cor,
       child: Text(
         _iniciais(usuario.nome),
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: raio * 0.72,
-          fontWeight: FontWeight.w700,
-          height: 1,
-        ),
+        style: TextStyle(color: Colors.white, fontSize: raio * 0.72, fontWeight: FontWeight.w700, height: 1),
       ),
     );
 
@@ -49,10 +39,7 @@ class AvatarIniciais extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: theme.colorScheme.surfaceContainerLowest,
-          width: 2,
-        ),
+        border: Border.all(color: theme.colorScheme.surfaceContainerLowest, width: 2),
       ),
       child: avatar,
     );
@@ -67,12 +54,7 @@ class AvatarIniciais extends StatelessWidget {
 }
 
 class PilhaAvatares extends StatelessWidget {
-  const PilhaAvatares({
-    super.key,
-    required this.usuarios,
-    this.maximo = 3,
-    this.raio = 15,
-  });
+  const PilhaAvatares({super.key, required this.usuarios, this.maximo = 3, this.raio = 15});
 
   final List<UsuarioResumo> usuarios;
   final int maximo;
@@ -89,20 +71,13 @@ class PilhaAvatares extends StatelessWidget {
 
     return SizedBox(
       height: raio * 2 + 4,
-      width:
-          (cabem + (restantes > 0 ? 1 : 0)) * (raio * 2 - sobreposicao) +
-          sobreposicao +
-          4,
+      width: (cabem + (restantes > 0 ? 1 : 0)) * (raio * 2 - sobreposicao) + sobreposicao + 4,
       child: Stack(
         children: [
           for (var i = 0; i < cabem; i++)
             Positioned(
               left: i * (raio * 2 - sobreposicao),
-              child: AvatarIniciais(
-                usuario: usuarios[i],
-                raio: raio,
-                comBorda: true,
-              ),
+              child: AvatarIniciais(usuario: usuarios[i], raio: raio, comBorda: true),
             ),
           if (restantes > 0)
             Positioned(
@@ -110,10 +85,7 @@ class PilhaAvatares extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: theme.colorScheme.surfaceContainerLowest,
-                    width: 2,
-                  ),
+                  border: Border.all(color: theme.colorScheme.surfaceContainerLowest, width: 2),
                 ),
                 child: CircleAvatar(
                   radius: raio,

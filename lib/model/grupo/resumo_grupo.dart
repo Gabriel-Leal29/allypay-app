@@ -1,11 +1,7 @@
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 
 class ParticipanteResumo {
-  const ParticipanteResumo({
-    required this.usuario,
-    required this.pagou,
-    required this.saldo,
-  });
+  const ParticipanteResumo({required this.usuario, required this.pagou, required this.saldo});
 
   final UsuarioResumo usuario;
 
@@ -22,7 +18,6 @@ class ParticipanteResumo {
 
   /// O sinal vira cor e texto na tela, não número negativo.
   double get valorAbsoluto => saldo.abs();
-
 }
 
 class ResumoGrupo {

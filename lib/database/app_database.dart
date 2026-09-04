@@ -9,9 +9,7 @@ import 'package:allypay_app/model/sync/estado_sync.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(
-  tables: [Grupos, Participantes, Despesas, Pagamentos],
-)
+@DriftDatabase(tables: [Grupos, Participantes, Despesas, Pagamentos])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'allypay'));
 

@@ -1,9 +1,7 @@
 abstract final class Datas {
   static bool ehHoje(DateTime data) {
     final agora = DateTime.now();
-    return data.year == agora.year &&
-        data.month == agora.month &&
-        data.day == agora.day;
+    return data.year == agora.year && data.month == agora.month && data.day == agora.day;
   }
 
   /// Data que vai no corpo da requisição — `null` quando é "hoje".

@@ -77,10 +77,7 @@ class DespesasProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _proximaPagina = (await _despesaService.sincronizar(
-        grupoId,
-        page: pagina,
-      )).proximaPagina;
+      _proximaPagina = (await _despesaService.sincronizar(grupoId, page: pagina)).proximaPagina;
       await _lerDoBanco();
     } finally {
       _carregandoMais = false;

@@ -18,42 +18,25 @@ class PagamentoRepository {
     final linhas =
         await (_db.select(_db.pagamentos)
               ..where(
-                (p) =>
-                    p.grupoLocal.equals(grupoLocal) &
-                    p.estadoSync.equalsValue(EstadoSync.exclusaoPendente).not(),
+                (p) => p.grupoLocal.equals(grupoLocal) & p.estadoSync.equalsValue(EstadoSync.exclusaoPendente).not(),
               )
-              ..orderBy([
-                (p) => OrderingTerm.desc(p.data),
-                (p) => OrderingTerm.desc(p.idRemoto),
-              ]))
+              ..orderBy([(p) => OrderingTerm.desc(p.data), (p) => OrderingTerm.desc(p.idRemoto)]))
             .get();
 
-    return [
-      for (final linha in linhas)
-        _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo),
-    ];
+    return [for (final linha in linhas) _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo)];
   }
 
-  Future<List<Pagamento>> buscarPagamentosPendentesDoGrupo(
-    int grupoLocal,
-  ) async {
+  Future<List<Pagamento>> buscarPagamentosPendentesDoGrupo(int grupoLocal) async {
     final grupo = await _grupo(grupoLocal);
     if (grupo == null) return const [];
 
     final linhas =
         await (_db.select(_db.pagamentos)
-              ..where(
-                (p) =>
-                    p.grupoLocal.equals(grupoLocal) &
-                    p.estadoSync.equalsValue(EstadoSync.sincronizado).not(),
-              )
+              ..where((p) => p.grupoLocal.equals(grupoLocal) & p.estadoSync.equalsValue(EstadoSync.sincronizado).not())
               ..orderBy([(p) => OrderingTerm.asc(p.idLocal)]))
             .get();
 
-    return [
-      for (final linha in linhas)
-        _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo),
-    ];
+    return [for (final linha in linhas) _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo)];
   }
 
   Future<Pagamento?> buscarPagamentoPorIdLocal(int idLocal) async {
@@ -89,20 +72,13 @@ class PagamentoRepository {
   }
 
   Future<void> marcarPagamentoParaExclusao(int idLocal) {
-    return (_db.update(
-      _db.pagamentos,
-    )..where((p) => p.idLocal.equals(idLocal))).write(
+    return (_db.update(_db.pagamentos)..where((p) => p.idLocal.equals(idLocal))).write(
       const PagamentosCompanion(estadoSync: Value(EstadoSync.exclusaoPendente)),
     );
   }
 
-  Future<Pagamento> marcarPagamentoSincronizado(
-    Pagamento local,
-    Pagamento daApi,
-  ) async {
-    await (_db.update(
-      _db.pagamentos,
-    )..where((p) => p.idLocal.equals(local.idLocal!))).write(
+  Future<Pagamento> marcarPagamentoSincronizado(Pagamento local, Pagamento daApi) async {
+    await (_db.update(_db.pagamentos)..where((p) => p.idLocal.equals(local.idLocal!))).write(
       PagamentosCompanion(
         idRemoto: Value(daApi.id),
         valor: Value(daApi.valor),
@@ -126,30 +102,21 @@ class PagamentoRepository {
   }
 
   /// O usuário aparece nos dois lados do acerto: quem pagou e quem recebeu.
-  Future<void> salvarNomeDoUsuarioNosPagamentos(
-    int usuarioId,
-    String nome,
-  ) async {
-    await (_db.update(_db.pagamentos)
-          ..where((p) => p.pagadorId.equals(usuarioId)))
-        .write(PagamentosCompanion(pagadorNome: Value(nome)));
+  Future<void> salvarNomeDoUsuarioNosPagamentos(int usuarioId, String nome) async {
+    await (_db.update(
+      _db.pagamentos,
+    )..where((p) => p.pagadorId.equals(usuarioId))).write(PagamentosCompanion(pagadorNome: Value(nome)));
 
-    await (_db.update(_db.pagamentos)
-          ..where((p) => p.recebedorId.equals(usuarioId)))
-        .write(PagamentosCompanion(recebedorNome: Value(nome)));
+    await (_db.update(
+      _db.pagamentos,
+    )..where((p) => p.recebedorId.equals(usuarioId))).write(PagamentosCompanion(recebedorNome: Value(nome)));
   }
 
   Future<void> apagarPagamento(int idLocal) {
-    return (_db.delete(
-      _db.pagamentos,
-    )..where((p) => p.idLocal.equals(idLocal))).go();
+    return (_db.delete(_db.pagamentos)..where((p) => p.idLocal.equals(idLocal))).go();
   }
 
-  Future<void> salvarPagamentosDaApi(
-    int grupoLocal,
-    List<Pagamento> pagamentos, {
-    required bool primeiraPagina,
-  }) async {
+  Future<void> salvarPagamentosDaApi(int grupoLocal, List<Pagamento> pagamentos, {required bool primeiraPagina}) async {
     if (await _grupo(grupoLocal) == null) return;
 
     await _db.transaction(() async {
@@ -188,9 +155,7 @@ class PagamentoRepository {
       return;
     }
 
-    await (_db.update(
-      _db.pagamentos,
-    )..where((p) => p.idLocal.equals(existente.idLocal))).write(
+    await (_db.update(_db.pagamentos)..where((p) => p.idLocal.equals(existente.idLocal))).write(
       PagamentosCompanion(
         valor: Value(pagamento.valor),
         data: Value(pagamento.data),
@@ -208,9 +173,7 @@ class PagamentoRepository {
     final apagar = _db.delete(_db.pagamentos);
 
     Expression<bool> doGrupoJaSincronizado($PagamentosTable p) =>
-        p.grupoLocal.equals(grupoLocal) &
-        p.idRemoto.isNotNull() &
-        p.estadoSync.equalsValue(EstadoSync.sincronizado);
+        p.grupoLocal.equals(grupoLocal) & p.idRemoto.isNotNull() & p.estadoSync.equalsValue(EstadoSync.sincronizado);
 
     if (ids.isEmpty) {
       apagar.where(doGrupoJaSincronizado);
@@ -221,22 +184,14 @@ class PagamentoRepository {
   }
 
   Future<PagamentoLinha?> _linha(int idLocal) {
-    return (_db.select(
-      _db.pagamentos,
-    )..where((p) => p.idLocal.equals(idLocal))).getSingleOrNull();
+    return (_db.select(_db.pagamentos)..where((p) => p.idLocal.equals(idLocal))).getSingleOrNull();
   }
 
   Future<GrupoLinha?> _grupo(int idLocal) {
-    return (_db.select(
-      _db.grupos,
-    )..where((g) => g.idLocal.equals(idLocal))).getSingleOrNull();
+    return (_db.select(_db.grupos)..where((g) => g.idLocal.equals(idLocal))).getSingleOrNull();
   }
 
-  Pagamento _paraModelo(
-    PagamentoLinha linha,
-    int? grupoRemoto,
-    String grupoNome,
-  ) {
+  Pagamento _paraModelo(PagamentoLinha linha, int? grupoRemoto, String grupoNome) {
     return Pagamento(
       id: linha.idRemoto,
       idLocal: linha.idLocal,
@@ -246,10 +201,7 @@ class PagamentoRepository {
       grupoLocal: linha.grupoLocal,
       grupoNome: grupoNome,
       pagador: UsuarioResumo(id: linha.pagadorId, nome: linha.pagadorNome),
-      recebedor: UsuarioResumo(
-        id: linha.recebedorId,
-        nome: linha.recebedorNome,
-      ),
+      recebedor: UsuarioResumo(id: linha.recebedorId, nome: linha.recebedorNome),
       estadoSync: linha.estadoSync,
       chaveIdempotencia: linha.chaveIdempotencia,
     );

@@ -19,20 +19,12 @@ class DespesaRepository {
     final linhas =
         await (_db.select(_db.despesas)
               ..where(
-                (d) =>
-                    d.grupoLocal.equals(grupoLocal) &
-                    d.estadoSync.equalsValue(EstadoSync.exclusaoPendente).not(),
+                (d) => d.grupoLocal.equals(grupoLocal) & d.estadoSync.equalsValue(EstadoSync.exclusaoPendente).not(),
               )
-              ..orderBy([
-                (d) => OrderingTerm.desc(d.data),
-                (d) => OrderingTerm.desc(d.idRemoto),
-              ]))
+              ..orderBy([(d) => OrderingTerm.desc(d.data), (d) => OrderingTerm.desc(d.idRemoto)]))
             .get();
 
-    return [
-      for (final linha in linhas)
-        _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo),
-    ];
+    return [for (final linha in linhas) _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo)];
   }
 
   Future<List<Despesa>> buscarDespesasPendentesDoGrupo(int grupoLocal) async {
@@ -41,18 +33,11 @@ class DespesaRepository {
 
     final linhas =
         await (_db.select(_db.despesas)
-              ..where(
-                (d) =>
-                    d.grupoLocal.equals(grupoLocal) &
-                    d.estadoSync.equalsValue(EstadoSync.sincronizado).not(),
-              )
+              ..where((d) => d.grupoLocal.equals(grupoLocal) & d.estadoSync.equalsValue(EstadoSync.sincronizado).not())
               ..orderBy([(d) => OrderingTerm.asc(d.idLocal)]))
             .get();
 
-    return [
-      for (final linha in linhas)
-        _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo),
-    ];
+    return [for (final linha in linhas) _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo)];
   }
 
   Future<Despesa?> buscarDespesaPorIdLocal(int idLocal) async {
@@ -111,9 +96,7 @@ class DespesaRepository {
     required EstadoSync estado,
     Categoria? categoria,
   }) async {
-    await (_db.update(
-      _db.despesas,
-    )..where((d) => d.idLocal.equals(atual.idLocal!))).write(
+    await (_db.update(_db.despesas)..where((d) => d.idLocal.equals(atual.idLocal!))).write(
       DespesasCompanion(
         descricao: Value(descricao),
         valor: Value(valor),
@@ -123,31 +106,18 @@ class DespesaRepository {
       ),
     );
 
-    return atual.copyWith(
-      descricao: descricao,
-      valor: valor,
-      data: data,
-      categoria: categoria,
-      estadoSync: estado,
-    );
+    return atual.copyWith(descricao: descricao, valor: valor, data: data, categoria: categoria, estadoSync: estado);
   }
 
   Future<Despesa> marcarDespesaParaExclusao(Despesa despesa) async {
-    await (_db.update(
-      _db.despesas,
-    )..where((d) => d.idLocal.equals(despesa.idLocal!))).write(
+    await (_db.update(_db.despesas)..where((d) => d.idLocal.equals(despesa.idLocal!))).write(
       const DespesasCompanion(estadoSync: Value(EstadoSync.exclusaoPendente)),
     );
     return despesa.copyWith(estadoSync: EstadoSync.exclusaoPendente);
   }
 
-  Future<Despesa> marcarDespesaSincronizada(
-    Despesa local,
-    Despesa daApi,
-  ) async {
-    await (_db.update(
-      _db.despesas,
-    )..where((d) => d.idLocal.equals(local.idLocal!))).write(
+  Future<Despesa> marcarDespesaSincronizada(Despesa local, Despesa daApi) async {
+    await (_db.update(_db.despesas)..where((d) => d.idLocal.equals(local.idLocal!))).write(
       DespesasCompanion(
         idRemoto: Value(daApi.id),
         descricao: Value(daApi.descricao),
@@ -170,23 +140,17 @@ class DespesaRepository {
 
   /// `pagoPorNome` é cópia do nome do usuário: acompanha a renomeação dele.
   Future<void> salvarNomeDoUsuarioNasDespesas(int usuarioId, String nome) {
-    return (_db.update(_db.despesas)
-          ..where((d) => d.pagoPorId.equals(usuarioId)))
-        .write(DespesasCompanion(pagoPorNome: Value(nome)));
+    return (_db.update(
+      _db.despesas,
+    )..where((d) => d.pagoPorId.equals(usuarioId))).write(DespesasCompanion(pagoPorNome: Value(nome)));
   }
 
   Future<void> apagarDespesa(int idLocal) {
-    return (_db.delete(
-      _db.despesas,
-    )..where((d) => d.idLocal.equals(idLocal))).go();
+    return (_db.delete(_db.despesas)..where((d) => d.idLocal.equals(idLocal))).go();
   }
 
   /// Na primeira página, o que o servidor não mandou é considerado apagado lá.
-  Future<void> salvarDespesasDaApi(
-    int grupoLocal,
-    List<Despesa> despesas, {
-    required bool primeiraPagina,
-  }) async {
+  Future<void> salvarDespesasDaApi(int grupoLocal, List<Despesa> despesas, {required bool primeiraPagina}) async {
     // Sem o grupo em cache não há onde pendurar a despesa. Acontece se alguém
     // abrir o detalhe sem a lista ter sincronizado antes.
     if (await _grupo(grupoLocal) == null) return;
@@ -200,9 +164,7 @@ class DespesaRepository {
   }
 
   Future<void> _upsert(int grupoLocal, Despesa despesa) async {
-    final existente = await (_db.select(
-      _db.despesas,
-    )..where((d) => d.idRemoto.equals(despesa.id!))).getSingleOrNull();
+    final existente = await (_db.select(_db.despesas)..where((d) => d.idRemoto.equals(despesa.id!))).getSingleOrNull();
 
     // Linha suja não é tocada: o que o usuário escreveu offline sobe depois e
     // é ele que deve prevalecer.
@@ -227,9 +189,7 @@ class DespesaRepository {
       return;
     }
 
-    await (_db.update(
-      _db.despesas,
-    )..where((d) => d.idLocal.equals(existente.idLocal))).write(
+    await (_db.update(_db.despesas)..where((d) => d.idLocal.equals(existente.idLocal))).write(
       DespesasCompanion(
         descricao: Value(despesa.descricao),
         valor: Value(despesa.valor),
@@ -247,9 +207,7 @@ class DespesaRepository {
     final apagar = _db.delete(_db.despesas);
 
     Expression<bool> doGrupoJaSincronizado($DespesasTable d) =>
-        d.grupoLocal.equals(grupoLocal) &
-        d.idRemoto.isNotNull() &
-        d.estadoSync.equalsValue(EstadoSync.sincronizado);
+        d.grupoLocal.equals(grupoLocal) & d.idRemoto.isNotNull() & d.estadoSync.equalsValue(EstadoSync.sincronizado);
 
     if (ids.isEmpty) {
       apagar.where(doGrupoJaSincronizado);
@@ -260,15 +218,11 @@ class DespesaRepository {
   }
 
   Future<DespesaLinha?> _linha(int idLocal) {
-    return (_db.select(
-      _db.despesas,
-    )..where((d) => d.idLocal.equals(idLocal))).getSingleOrNull();
+    return (_db.select(_db.despesas)..where((d) => d.idLocal.equals(idLocal))).getSingleOrNull();
   }
 
   Future<GrupoLinha?> _grupo(int idLocal) {
-    return (_db.select(
-      _db.grupos,
-    )..where((g) => g.idLocal.equals(idLocal))).getSingleOrNull();
+    return (_db.select(_db.grupos)..where((g) => g.idLocal.equals(idLocal))).getSingleOrNull();
   }
 
   Despesa _paraModelo(DespesaLinha linha, int? grupoRemoto, String grupoNome) {

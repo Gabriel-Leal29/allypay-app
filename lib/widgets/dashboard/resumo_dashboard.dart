@@ -11,12 +11,7 @@ import 'package:allypay_app/widgets/despesa/item_despesa.dart';
 /// Corpo do dashboard quando há dados: saldo, números do período e as últimas
 /// despesas.
 class ResumoDashboard extends StatelessWidget {
-  const ResumoDashboard({
-    super.key,
-    required this.resumo,
-    required this.usuarioId,
-    this.aoVerGrupos,
-  });
+  const ResumoDashboard({super.key, required this.resumo, required this.usuarioId, this.aoVerGrupos});
 
   final DashboardResumo resumo;
   final int? usuarioId;
@@ -78,12 +73,7 @@ class ResumoDashboard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Expanded(
-              child: Text(
-                'Últimas despesas',
-                style: theme.textTheme.titleMedium,
-              ),
-            ),
+            Expanded(child: Text('Últimas despesas', style: theme.textTheme.titleMedium)),
             if (aoVerGrupos != null)
               TextButton(
                 onPressed: aoVerGrupos,
@@ -110,12 +100,7 @@ class ResumoDashboard extends StatelessWidget {
 }
 
 class _ChipInfo extends StatelessWidget {
-  const _ChipInfo({
-    required this.icone,
-    required this.rotulo,
-    required this.valor,
-    this.valorPrimeiro = false,
-  });
+  const _ChipInfo({required this.icone, required this.rotulo, required this.valor, this.valorPrimeiro = false});
 
   final IconData icone;
   final String rotulo;
@@ -127,9 +112,7 @@ class _ChipInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final fraco = theme.textTheme.labelMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final fraco = theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final forte = theme.textTheme.labelMedium?.copyWith(
       color: theme.colorScheme.onSurface,
       fontWeight: FontWeight.w700,

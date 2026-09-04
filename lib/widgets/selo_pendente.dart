@@ -16,10 +16,7 @@ class SeloPendente extends StatelessWidget {
       children: [
         Icon(Icons.cloud_upload_outlined, size: 14, color: cor),
         const SizedBox(width: 4),
-        Text(
-          'Aguardando envio',
-          style: theme.textTheme.labelSmall?.copyWith(color: cor),
-        ),
+        Text('Aguardando envio', style: theme.textTheme.labelSmall?.copyWith(color: cor)),
         if (aoReenviar != null)
           IconButton(
             onPressed: aoReenviar,

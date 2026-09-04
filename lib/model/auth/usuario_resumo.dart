@@ -7,10 +7,7 @@ class UsuarioResumo {
   final String nome;
 
   factory UsuarioResumo.fromJson(Map<String, dynamic> json) {
-    return UsuarioResumo(
-      id: JsonParse.inteiro(json['id']),
-      nome: json['nome'] as String? ?? '',
-    );
+    return UsuarioResumo(id: JsonParse.inteiro(json['id']), nome: json['nome'] as String? ?? '');
   }
 
   /// Primeira letra do nome, para o avatar circular das listas.

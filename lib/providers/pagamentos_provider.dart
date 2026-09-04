@@ -74,10 +74,7 @@ class PagamentosProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _proximaPagina = (await _pagamentoService.sincronizar(
-        grupoId,
-        page: pagina,
-      )).proximaPagina;
+      _proximaPagina = (await _pagamentoService.sincronizar(grupoId, page: pagina)).proximaPagina;
       await _lerDoBanco();
     } finally {
       _carregandoMais = false;
@@ -85,11 +82,7 @@ class PagamentosProvider extends ChangeNotifier {
     }
   }
 
-  Future<Pagamento> registrar({
-    required UsuarioResumo recebedor,
-    required double valor,
-    DateTime? data,
-  }) async {
+  Future<Pagamento> registrar({required UsuarioResumo recebedor, required double valor, DateTime? data}) async {
     final pagamento = await _pagamentoService.registrar(
       grupoId,
       pagador: pagador,

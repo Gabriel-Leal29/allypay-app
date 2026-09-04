@@ -13,16 +13,13 @@ class FormSenhaSheet extends StatefulWidget {
   /// Devolve `true` quando a API aceitou a troca.
   static Future<bool?> mostrar(
     BuildContext context, {
-    required Future<void> Function(String senhaAtual, String senhaNova)
-    aoConfirmar,
+    required Future<void> Function(String senhaAtual, String senhaNova) aoConfirmar,
   }) {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
         child: FormSenhaSheet(aoConfirmar: aoConfirmar),
       ),
     );
@@ -126,9 +123,7 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
               const SizedBox(height: 8),
               Text(
                 'Ao trocar a senha, você sairá deste e dos outros aparelhos.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               AppPasswordField(
@@ -159,19 +154,12 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
                 aoEnviar: _confirmar,
                 enabled: !_salvando,
               ),
-              if (_erro != null) ...[
-                const SizedBox(height: 12),
-                ErrorMessage(_erro!),
-              ],
+              if (_erro != null) ...[const SizedBox(height: 12), ErrorMessage(_erro!)],
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: _salvando ? null : _confirmar,
                 child: _salvando
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Text('Alterar senha'),
               ),
             ],

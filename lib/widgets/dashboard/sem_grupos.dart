@@ -19,8 +19,7 @@ class SemGrupos extends StatelessWidget {
           child: EmptyState(
             icon: Icons.groups_outlined,
             titulo: 'Comece criando um grupo',
-            mensagem:
-                'Junte quem divide as contas com você e lance a primeira despesa.',
+            mensagem: 'Junte quem divide as contas com você e lance a primeira despesa.',
             acao: FilledButton.icon(
               onPressed: () => context.goNamed(AppRoutes.grupos),
               icon: const Icon(Icons.add),

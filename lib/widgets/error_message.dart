@@ -11,19 +11,13 @@ class ErrorMessage extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: scheme.errorContainer, borderRadius: BorderRadius.circular(12)),
       child: Row(
         children: [
           Icon(Icons.error_outline, size: 20, color: scheme.onErrorContainer),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              mensagem,
-              style: TextStyle(color: scheme.onErrorContainer),
-            ),
+            child: Text(mensagem, style: TextStyle(color: scheme.onErrorContainer)),
           ),
         ],
       ),

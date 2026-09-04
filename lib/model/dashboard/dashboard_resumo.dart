@@ -24,5 +24,4 @@ class DashboardResumo {
 
   /// Usuário sem nenhum grupo ainda — o dashboard mostra o empty state.
   bool get vazio => quantidadeGrupos == 0;
-
 }

@@ -5,20 +5,13 @@ import 'package:allypay_app/model/grupo/calculadora_resumo.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
 import 'package:allypay_app/model/pagamento/pagamento.dart';
 
-typedef DadosDoGrupo = ({
-  Grupo grupo,
-  List<Despesa> despesas,
-  List<Pagamento> pagamentos,
-});
+typedef DadosDoGrupo = ({Grupo grupo, List<Despesa> despesas, List<Pagamento> pagamentos});
 
 /// Espelha o `DashboardService` da API
 abstract final class CalculadoraDashboard {
   static const _ultimasDespesas = 5;
 
-  static DashboardResumo calcular({
-    required int usuarioId,
-    required List<DadosDoGrupo> grupos,
-  }) {
+  static DashboardResumo calcular({required int usuarioId, required List<DadosDoGrupo> grupos}) {
     var gasto = 0;
     var aReceber = 0;
     var aPagar = 0;
@@ -28,11 +21,7 @@ abstract final class CalculadoraDashboard {
       despesas.addAll(dados.despesas);
 
       // Quitação é acerto de dívida, não gasto: fora da conta.
-      gasto += Dinheiro.somar(
-        dados.despesas
-            .where((d) => d.pagoPor.id == usuarioId)
-            .map((d) => d.valor),
-      );
+      gasto += Dinheiro.somar(dados.despesas.where((d) => d.pagoPor.id == usuarioId).map((d) => d.valor));
 
       final saldo = Dinheiro.centavos(
         CalculadoraResumo.saldoDe(
@@ -57,5 +46,4 @@ abstract final class CalculadoraDashboard {
       ultimasDespesas: despesas.take(_ultimasDespesas).toList(),
     );
   }
-
 }

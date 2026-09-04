@@ -31,10 +31,7 @@ class ItemParticipante extends StatelessWidget {
               radius: 18,
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,
-              child: Text(
-                participante.inicial,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
+              child: Text(participante.inicial, style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 12),
             Expanded(

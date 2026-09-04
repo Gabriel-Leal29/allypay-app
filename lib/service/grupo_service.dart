@@ -16,15 +16,11 @@ class GrupoService {
 
   Future<List<Grupo>> lerCache() => _gruposRepository.buscarGrupos();
 
-  Future<Grupo?> lerCachePorId(int idLocal) =>
-      _gruposRepository.buscarGrupoPorIdLocal(idLocal);
+  Future<Grupo?> lerCachePorId(int idLocal) => _gruposRepository.buscarGrupoPorIdLocal(idLocal);
 
   Future<Pagina<Grupo>> sincronizar({int page = 0}) async {
     final pagina = await _grupoApi.baixarPaginaDeGrupos(page: page);
-    await _gruposRepository.salvarGruposDaApi(
-      pagina.content,
-      primeiraPagina: page == 0,
-    );
+    await _gruposRepository.salvarGruposDaApi(pagina.content, primeiraPagina: page == 0);
     return pagina;
   }
 
@@ -43,9 +39,7 @@ class GrupoService {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(idLocal);
     if (idRemoto == null) return lerCachePorId(idLocal);
 
-    await _gruposRepository.salvarGrupoDaApi(
-      await _grupoApi.baixarGrupoPorId(idRemoto),
-    );
+    await _gruposRepository.salvarGrupoDaApi(await _grupoApi.baixarGrupoPorId(idRemoto));
     return lerCachePorId(idLocal);
   }
 
@@ -76,26 +70,20 @@ class GrupoService {
     if (idRemoto == null) {
       await _gruposRepository.salvarEdicaoDoGrupo(idLocal, nomeGrupo);
     } else {
-      await _gruposRepository.salvarGrupoDaApi(
-        await _grupoApi.enviarEdicaoDeGrupo(idRemoto, nomeGrupo),
-      );
+      await _gruposRepository.salvarGrupoDaApi(await _grupoApi.enviarEdicaoDeGrupo(idRemoto, nomeGrupo));
     }
     return (await lerCachePorId(idLocal))!;
   }
 
   Future<Grupo> adicionarParticipante(int idLocal, String email) async {
     final idRemoto = await _exigirIdRemoto(idLocal);
-    await _gruposRepository.salvarGrupoDaApi(
-      await _grupoApi.enviarAdicaoDeParticipante(idRemoto, email),
-    );
+    await _gruposRepository.salvarGrupoDaApi(await _grupoApi.enviarAdicaoDeParticipante(idRemoto, email));
     return (await lerCachePorId(idLocal))!;
   }
 
   Future<Grupo> removerParticipante(int idLocal, int usuarioId) async {
     final idRemoto = await _exigirIdRemoto(idLocal);
-    await _gruposRepository.salvarGrupoDaApi(
-      await _grupoApi.enviarRemocaoDeParticipante(idRemoto, usuarioId),
-    );
+    await _gruposRepository.salvarGrupoDaApi(await _grupoApi.enviarRemocaoDeParticipante(idRemoto, usuarioId));
     return (await lerCachePorId(idLocal))!;
   }
 
@@ -112,10 +100,7 @@ class GrupoService {
     final grupo = await _gruposRepository.buscarGrupoPorIdLocal(idLocal);
     if (grupo == null || !grupo.pendente || grupo.id != null) return;
 
-    final criado = await _grupoApi.enviarCriacaoDeGrupo(
-      grupo.nomeGrupo,
-      chaveIdempotencia: grupo.chaveIdempotencia,
-    );
+    final criado = await _grupoApi.enviarCriacaoDeGrupo(grupo.nomeGrupo, chaveIdempotencia: grupo.chaveIdempotencia);
     await _gruposRepository.marcarGrupoSincronizado(idLocal, criado);
   }
 

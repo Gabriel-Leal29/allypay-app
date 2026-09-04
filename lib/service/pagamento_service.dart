@@ -12,32 +12,20 @@ import 'package:allypay_app/model/sync/estado_sync.dart';
 import 'package:allypay_app/service/api/pagamento_api.dart';
 
 class PagamentoService {
-  const PagamentoService(
-    this._pagamentoApi,
-    this._pagamentosRepository,
-    this._gruposRepository,
-  );
+  const PagamentoService(this._pagamentoApi, this._pagamentosRepository, this._gruposRepository);
 
   final PagamentoApi _pagamentoApi;
   final PagamentoRepository _pagamentosRepository;
   final GrupoRepository _gruposRepository;
 
-  Future<List<Pagamento>> lerCache(int grupoLocal) =>
-      _pagamentosRepository.buscarPagamentosDoGrupo(grupoLocal);
+  Future<List<Pagamento>> lerCache(int grupoLocal) => _pagamentosRepository.buscarPagamentosDoGrupo(grupoLocal);
 
   Future<Pagina<Pagamento>> sincronizar(int grupoLocal, {int page = 0}) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
     if (idRemoto == null) return Pagina.vazia();
 
-    final pagina = await _pagamentoApi.baixarPaginaDePagamentos(
-      idRemoto,
-      page: page,
-    );
-    await _pagamentosRepository.salvarPagamentosDaApi(
-      grupoLocal,
-      pagina.content,
-      primeiraPagina: page == 0,
-    );
+    final pagina = await _pagamentoApi.baixarPaginaDePagamentos(idRemoto, page: page);
+    await _pagamentosRepository.salvarPagamentosDaApi(grupoLocal, pagina.content, primeiraPagina: page == 0);
     return pagina;
   }
 
@@ -45,10 +33,7 @@ class PagamentoService {
   Future<void> sincronizarTudo(int grupoLocal) async {
     var pagina = 0;
     while (pagina < 50) {
-      final proxima = (await sincronizar(
-        grupoLocal,
-        page: pagina,
-      )).proximaPagina;
+      final proxima = (await sincronizar(grupoLocal, page: pagina)).proximaPagina;
       if (proxima == null) return;
       pagina = proxima;
     }
@@ -86,9 +71,7 @@ class PagamentoService {
   }
 
   Future<void> excluir(int idLocal) async {
-    final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(
-      idLocal,
-    );
+    final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal);
     if (pagamento == null) return;
 
     if (pagamento.id == null) {
@@ -106,9 +89,7 @@ class PagamentoService {
   }
 
   Future<Pagamento?> enviarPendente(int idLocal) async {
-    final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(
-      idLocal,
-    );
+    final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal);
     if (pagamento == null || !pagamento.pendente) return pagamento;
 
     // O id do grupo no servidor já veio junto com o acerto.
@@ -128,16 +109,10 @@ class PagamentoService {
             data: Datas.paraEnvio(pagamento.data),
             chaveIdempotencia: pagamento.chaveIdempotencia,
           );
-          return _pagamentosRepository.marcarPagamentoSincronizado(
-            pagamento,
-            registrado,
-          );
+          return _pagamentosRepository.marcarPagamentoSincronizado(pagamento, registrado);
 
         case EstadoSync.exclusaoPendente:
-          await _pagamentoApi.enviarExclusaoDePagamento(
-            grupoRemoto,
-            pagamento.id!,
-          );
+          await _pagamentoApi.enviarExclusaoDePagamento(grupoRemoto, pagamento.id!);
           await _pagamentosRepository.apagarPagamento(idLocal);
           return null;
 
@@ -146,8 +121,7 @@ class PagamentoService {
       }
     } on ApiException catch (e) {
       // 404 estornando é sucesso disfarçado: já não existe do outro lado.
-      if (pagamento.estadoSync == EstadoSync.exclusaoPendente &&
-          e.tipo == TipoFalha.naoEncontrado) {
+      if (pagamento.estadoSync == EstadoSync.exclusaoPendente && e.tipo == TipoFalha.naoEncontrado) {
         await _pagamentosRepository.apagarPagamento(idLocal);
         return null;
       }
@@ -156,10 +130,7 @@ class PagamentoService {
   }
 
   Future<void> enviarPendentes(int grupoLocal) async {
-    for (final pendente
-        in await _pagamentosRepository.buscarPagamentosPendentesDoGrupo(
-          grupoLocal,
-        )) {
+    for (final pendente in await _pagamentosRepository.buscarPagamentosPendentesDoGrupo(grupoLocal)) {
       try {
         await enviarPendente(pendente.idLocal!);
       } on ApiException catch (e) {

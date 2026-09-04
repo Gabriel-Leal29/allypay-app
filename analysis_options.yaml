@@ -26,3 +26,7 @@ linter:
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
+
+# Estilo do projeto: 120 colunas em vez das 80 padrão.
+formatter:
+  page_width: 120

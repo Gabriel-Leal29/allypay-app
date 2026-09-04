@@ -6,11 +6,7 @@ import 'package:allypay_app/model/auth/usuario.dart';
 /// Lembrete da rotação: no refresh, o par `token`/`refreshToken` vem **novo** e
 /// o antigo é revogado — sempre substituir os dois no storage.
 class AuthSession {
-  const AuthSession({
-    required this.token,
-    required this.refreshToken,
-    required this.usuario,
-  });
+  const AuthSession({required this.token, required this.refreshToken, required this.usuario});
 
   final String token;
   final String refreshToken;

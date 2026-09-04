@@ -30,9 +30,7 @@ class ItemDespesa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final quemPagou = despesa.pagoPor.id == usuarioId
-        ? 'Você'
-        : despesa.pagoPor.nome;
+    final quemPagou = despesa.pagoPor.id == usuarioId ? 'Você' : despesa.pagoPor.nome;
 
     return Card(
       child: InkWell(
@@ -50,10 +48,7 @@ class ItemDespesa extends StatelessWidget {
                   color: theme.colorScheme.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  despesa.categoriaExibida.emoji,
-                  style: const TextStyle(fontSize: 18),
-                ),
+                child: Text(despesa.categoriaExibida.emoji, style: const TextStyle(fontSize: 18)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -68,19 +63,12 @@ class ItemDespesa extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      mostrarGrupo
-                          ? '${despesa.grupoNome} · $quemPagou'
-                          : quemPagou,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      mostrarGrupo ? '${despesa.grupoNome} · $quemPagou' : quemPagou,
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (despesa.pendente) ...[
-                      const SizedBox(height: 4),
-                      SeloPendente(aoReenviar: aoReenviar),
-                    ],
+                    if (despesa.pendente) ...[const SizedBox(height: 4), SeloPendente(aoReenviar: aoReenviar)],
                   ],
                 ),
               ),
@@ -90,16 +78,12 @@ class ItemDespesa extends StatelessWidget {
                 children: [
                   Text(
                     Formatters.dinheiro(despesa.valor),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     Formatters.diaMes(despesa.data),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),

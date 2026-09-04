@@ -25,6 +25,7 @@ class Pagamento {
 
   final double valor;
   final DateTime data;
+
   /// Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
   final int? grupoId;
 
@@ -44,8 +45,7 @@ class Pagamento {
   bool get pendente => estadoSync.pendente;
 
   /// Só quem registrou pode estornar (403 para os demais).
-  bool podeEstornar(int? usuarioId) =>
-      idLocal != null && usuarioId != null && pagador.id == usuarioId;
+  bool podeEstornar(int? usuarioId) => idLocal != null && usuarioId != null && pagador.id == usuarioId;
 
   static int maisRecentePrimeiro(Pagamento a, Pagamento b) {
     final porData = b.data.compareTo(a.data);
@@ -62,9 +62,7 @@ class Pagamento {
       grupoId: JsonParse.inteiro(json['grupoId']),
       grupoNome: json['grupoNome'] as String? ?? '',
       pagador: UsuarioResumo.fromJson(json['pagador'] as Map<String, dynamic>),
-      recebedor: UsuarioResumo.fromJson(
-        json['recebedor'] as Map<String, dynamic>,
-      ),
+      recebedor: UsuarioResumo.fromJson(json['recebedor'] as Map<String, dynamic>),
     );
   }
 }

@@ -13,11 +13,7 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.account_balance_wallet_rounded,
-              size: 64,
-              color: scheme.primary,
-            ),
+            Icon(Icons.account_balance_wallet_rounded, size: 64, color: scheme.primary),
             const SizedBox(height: 16),
             Text('AllyPay', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 32),

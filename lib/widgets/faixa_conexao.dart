@@ -20,9 +20,7 @@ class FaixaConexao extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     // Offline é aviso (âmbar da marca); só pendências, com rede, é informação.
-    final fundo = offline
-        ? scheme.primary.withValues(alpha: 0.16)
-        : scheme.surfaceContainerHighest;
+    final fundo = offline ? scheme.primary.withValues(alpha: 0.16) : scheme.surfaceContainerHighest;
     final cor = offline ? scheme.primary : scheme.onSurfaceVariant;
 
     return Material(
@@ -33,17 +31,10 @@ class FaixaConexao extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
             children: [
-              Icon(
-                offline ? Icons.cloud_off_rounded : Icons.cloud_upload_outlined,
-                size: 16,
-                color: cor,
-              ),
+              Icon(offline ? Icons.cloud_off_rounded : Icons.cloud_upload_outlined, size: 16, color: cor),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  _mensagem(offline, pendentes),
-                  style: theme.textTheme.labelMedium?.copyWith(color: cor),
-                ),
+                child: Text(_mensagem(offline, pendentes), style: theme.textTheme.labelMedium?.copyWith(color: cor)),
               ),
             ],
           ),
@@ -53,9 +44,7 @@ class FaixaConexao extends StatelessWidget {
   }
 
   String _mensagem(bool offline, int pendentes) {
-    final itens = pendentes == 1
-        ? '1 lançamento aguardando envio'
-        : '$pendentes lançamentos aguardando envio';
+    final itens = pendentes == 1 ? '1 lançamento aguardando envio' : '$pendentes lançamentos aguardando envio';
 
     if (!offline) return itens;
     if (pendentes == 0) return 'Sem conexão — mostrando dados salvos.';

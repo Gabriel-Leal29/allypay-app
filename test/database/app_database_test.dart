@@ -11,19 +11,10 @@ void main() {
   setUp(() => db = AppDatabase.paraTeste(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  Future<int> inserirGrupo({
-    int? idRemoto,
-    EstadoSync estado = EstadoSync.sincronizado,
-  }) {
+  Future<int> inserirGrupo({int? idRemoto, EstadoSync estado = EstadoSync.sincronizado}) {
     return db
         .into(db.grupos)
-        .insert(
-          GruposCompanion.insert(
-            idRemoto: Value(idRemoto),
-            nomeGrupo: 'Viagem',
-            estadoSync: estado,
-          ),
-        );
+        .insert(GruposCompanion.insert(idRemoto: Value(idRemoto), nomeGrupo: 'Viagem', estadoSync: estado));
   }
 
   test('abre no schema v2 com as quatro tabelas vazias', () async {
@@ -39,16 +30,9 @@ void main() {
     final grupoLocal = await inserirGrupo(idRemoto: 10);
     await db
         .into(db.participantes)
-        .insert(
-          ParticipantesCompanion.insert(
-            grupoLocal: grupoLocal,
-            usuarioId: 7,
-            nome: 'Gabriel',
-          ),
-        );
+        .insert(ParticipantesCompanion.insert(grupoLocal: grupoLocal, usuarioId: 7, nome: 'Gabriel'));
 
-    await (db.delete(db.grupos)..where((g) => g.idLocal.equals(grupoLocal)))
-        .go();
+    await (db.delete(db.grupos)..where((g) => g.idLocal.equals(grupoLocal))).go();
 
     expect(await db.select(db.participantes).get(), isEmpty);
   });
@@ -57,9 +41,7 @@ void main() {
     await inserirGrupo(estado: EstadoSync.criacaoPendente);
     await inserirGrupo(estado: EstadoSync.criacaoPendente);
 
-    final pendentes = await (db.select(
-      db.grupos,
-    )..where((g) => g.idRemoto.isNull())).get();
+    final pendentes = await (db.select(db.grupos)..where((g) => g.idRemoto.isNull())).get();
 
     expect(pendentes, hasLength(2));
     expect(pendentes.every((g) => g.estadoSync.pendente), isTrue);

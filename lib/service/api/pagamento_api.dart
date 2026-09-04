@@ -10,11 +10,7 @@ class PagamentoApi {
 
   final Dio _dio;
 
-  Future<Pagina<Pagamento>> baixarPaginaDePagamentos(
-    int grupoId, {
-    int page = 0,
-    int size = 20,
-  }) {
+  Future<Pagina<Pagamento>> baixarPaginaDePagamentos(int grupoId, {int page = 0, int size = 20}) {
     return chamarApi(() async {
       final resposta = await _dio.get<Map<String, dynamic>>(
         '/grupos/$grupoId/pagamentos',
@@ -34,14 +30,8 @@ class PagamentoApi {
     return chamarApi(() async {
       final resposta = await _dio.post<Map<String, dynamic>>(
         '/grupos/$grupoId/pagamentos',
-        data: {
-          'recebedorId': recebedorId,
-          'valor': valor,
-          if (data != null) 'data': Formatters.dataParaApi(data),
-        },
-        options: chaveIdempotencia == null
-            ? null
-            : Options(headers: {'Idempotency-Key': chaveIdempotencia}),
+        data: {'recebedorId': recebedorId, 'valor': valor, if (data != null) 'data': Formatters.dataParaApi(data)},
+        options: chaveIdempotencia == null ? null : Options(headers: {'Idempotency-Key': chaveIdempotencia}),
       );
       return Pagamento.fromJson(resposta.data!);
     });
@@ -49,8 +39,6 @@ class PagamentoApi {
 
   /// `DELETE` → 204. Só quem registrou pode estornar (403 para os demais).
   Future<void> enviarExclusaoDePagamento(int grupoId, int pagamentoId) {
-    return chamarApi(
-      () => _dio.delete<void>('/grupos/$grupoId/pagamentos/$pagamentoId'),
-    );
+    return chamarApi(() => _dio.delete<void>('/grupos/$grupoId/pagamentos/$pagamentoId'));
   }
 }

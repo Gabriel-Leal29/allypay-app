@@ -7,10 +7,7 @@ class AcoesFotoSheet extends StatelessWidget {
 
   final bool temFoto;
 
-  static Future<AcaoFoto?> mostrar(
-    BuildContext context, {
-    required bool temFoto,
-  }) {
+  static Future<AcaoFoto?> mostrar(BuildContext context, {required bool temFoto}) {
     return showModalBottomSheet<AcaoFoto>(
       context: context,
       builder: (context) => AcoesFotoSheet(temFoto: temFoto),
@@ -29,10 +26,7 @@ class AcoesFotoSheet extends StatelessWidget {
           Container(
             width: 40,
             height: 4,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.outlineVariant,
-              borderRadius: BorderRadius.circular(2),
-            ),
+            decoration: BoxDecoration(color: theme.colorScheme.outlineVariant, borderRadius: BorderRadius.circular(2)),
           ),
           const SizedBox(height: 16),
           ListTile(
@@ -47,14 +41,8 @@ class AcoesFotoSheet extends StatelessWidget {
           ),
           if (temFoto)
             ListTile(
-              leading: Icon(
-                Icons.delete_outline,
-                color: theme.colorScheme.error,
-              ),
-              title: Text(
-                'Remover foto',
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
+              leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              title: Text('Remover foto', style: TextStyle(color: theme.colorScheme.error)),
               onTap: () => Navigator.pop(context, AcaoFoto.remover),
             ),
           const SizedBox(height: 8),

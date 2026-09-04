@@ -57,9 +57,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // Falha de conexão não é culpa do que o usuário digitou: vira aviso
       // passageiro, e não uma caixa vermelha no formulário.
       if (e.falhaDeRede) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
         return;
       }
       setState(() => _erro = e.message);
@@ -68,9 +66,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // tela e o rastro no log.
       debugPrint('Erro inesperado no cadastro: $e');
       if (!mounted) return;
-      setState(
-        () => _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido),
-      );
+      setState(() => _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
 
@@ -102,9 +98,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   children: [
                     Text(
                       'Só o essencial para começar a dividir despesas.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 24),
 
@@ -113,44 +107,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       controller: _nomeCtrl,
                       icone: Icons.person_outline,
                       textCapitalization: TextCapitalization.words,
-                      validator: (v) =>
-                          Validators.obrigatorio(v, 'Informe seu nome.'),
+                      validator: (v) => Validators.obrigatorio(v, 'Informe seu nome.'),
                       proximoFoco: _emailFocus,
                     ),
                     const SizedBox(height: 16),
-                    AppTextField.email(
-                      controller: _emailCtrl,
-                      focusNode: _emailFocus,
-                      proximoFoco: _senhaFocus,
-                    ),
+                    AppTextField.email(controller: _emailCtrl, focusNode: _emailFocus, proximoFoco: _senhaFocus),
                     const SizedBox(height: 16),
-                    AppPasswordField.nova(
-                      controller: _senhaCtrl,
-                      focusNode: _senhaFocus,
-                      aoEnviar: _cadastrar,
-                    ),
+                    AppPasswordField.nova(controller: _senhaCtrl, focusNode: _senhaFocus, aoEnviar: _cadastrar),
 
-                    if (_erro != null) ...[
-                      const SizedBox(height: 8),
-                      ErrorMessage(_erro!),
-                    ],
+                    if (_erro != null) ...[const SizedBox(height: 8), ErrorMessage(_erro!)],
 
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: entrando ? null : _cadastrar,
                       child: entrando
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Text('Criar conta'),
                     ),
                     const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: entrando ? null : _irParaLogin,
-                      child: const Text('Já tenho conta'),
-                    ),
+                    TextButton(onPressed: entrando ? null : _irParaLogin, child: const Text('Já tenho conta')),
                   ],
                 ),
               ),

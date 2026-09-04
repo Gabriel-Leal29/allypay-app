@@ -21,11 +21,7 @@ class NenhumGrupo extends StatelessWidget {
             mensagem:
                 'Crie um grupo para dividir despesas de viagens, '
                 'repúblicas, churrascos e o que mais precisar.',
-            acao: FilledButton.icon(
-              onPressed: aoCriar,
-              icon: const Icon(Icons.add),
-              label: const Text('Criar grupo'),
-            ),
+            acao: FilledButton.icon(onPressed: aoCriar, icon: const Icon(Icons.add), label: const Text('Criar grupo')),
           ),
         ),
       ],

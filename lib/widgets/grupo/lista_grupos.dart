@@ -41,10 +41,7 @@ class ListaGrupos extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: carregandoMais
                 ? const Center(child: CircularProgressIndicator())
-                : OutlinedButton(
-                    onPressed: aoCarregarMais,
-                    child: const Text('Carregar mais'),
-                  ),
+                : OutlinedButton(onPressed: aoCarregarMais, child: const Text('Carregar mais')),
           );
         }
         final grupo = grupos[index];

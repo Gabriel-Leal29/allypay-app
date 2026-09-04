@@ -23,29 +23,17 @@ class Pagina<T> {
   bool get vazia => content.isEmpty;
 
   /// Página que nunca foi buscada: não há o que pedir ao servidor.
-  factory Pagina.vazia() => Pagina(
-    content: const [],
-    page: 0,
-    size: 0,
-    totalElements: 0,
-    totalPages: 0,
-    first: true,
-    last: true,
-  );
+  factory Pagina.vazia() =>
+      Pagina(content: const [], page: 0, size: 0, totalElements: 0, totalPages: 0, first: true, last: true);
 
   int? get proximaPagina => last ? null : page + 1;
 
   /// O `itemFromJson` sabe ler cada elemento — é o que torna o envelope
   /// reaproveitável por qualquer lista da API.
-  factory Pagina.fromJson(
-    Map<String, dynamic> json,
-    T Function(Map<String, dynamic>) itemFromJson,
-  ) {
+  factory Pagina.fromJson(Map<String, dynamic> json, T Function(Map<String, dynamic>) itemFromJson) {
     final itens = json['content'] as List<dynamic>? ?? const [];
     return Pagina(
-      content: itens
-          .map((e) => itemFromJson(e as Map<String, dynamic>))
-          .toList(),
+      content: itens.map((e) => itemFromJson(e as Map<String, dynamic>)).toList(),
       page: JsonParse.inteiro(json['page']),
       size: JsonParse.inteiro(json['size']),
       totalElements: JsonParse.inteiro(json['totalElements']),

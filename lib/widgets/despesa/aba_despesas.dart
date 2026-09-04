@@ -30,9 +30,7 @@ class AbaDespesas extends StatelessWidget {
     final despesas = context.watch<DespesasProvider>();
 
     return switch (despesas.status) {
-      DespesasStatus.carregando => const Center(
-        child: CircularProgressIndicator(),
-      ),
+      DespesasStatus.carregando => const Center(child: CircularProgressIndicator()),
       DespesasStatus.erro => ErroCarregamento(
         erro: despesas.erro!,
         tituloPadrao: 'Não foi possível carregar as despesas',
@@ -82,8 +80,6 @@ class AbaDespesas extends StatelessWidget {
   }
 
   void _avisar(BuildContext context, String mensagem) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(mensagem)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
   }
 }

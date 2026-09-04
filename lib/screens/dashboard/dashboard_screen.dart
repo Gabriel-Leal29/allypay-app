@@ -28,9 +28,7 @@ class DashboardScreen extends StatelessWidget {
   }
 
   void _avisar(BuildContext context, String mensagem) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(mensagem)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
   }
 
   @override
@@ -40,13 +38,9 @@ class DashboardScreen extends StatelessWidget {
     final primeiroNome = (usuario?.nome ?? '').trim().split(' ').first;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(primeiroNome.isEmpty ? 'Início' : 'Olá, $primeiroNome'),
-      ),
+      appBar: AppBar(title: Text(primeiroNome.isEmpty ? 'Início' : 'Olá, $primeiroNome')),
       body: switch (dashboard.status) {
-        DashboardStatus.carregando => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        DashboardStatus.carregando => const Center(child: CircularProgressIndicator()),
         DashboardStatus.erro => ErroCarregamento(
           erro: dashboard.erro!,
           aoTentarNovamente: () => context.read<DashboardProvider>().carregar(),

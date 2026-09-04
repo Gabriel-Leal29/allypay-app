@@ -7,12 +7,7 @@ import 'package:allypay_app/model/grupo/divida.dart';
 /// Uma transferência sugerida: "Você paga Bruna R$ 30,00". O botão de acertar
 /// só existe quando o devedor é o usuário logado.
 class ItemDivida extends StatelessWidget {
-  const ItemDivida({
-    super.key,
-    required this.divida,
-    required this.usuarioId,
-    this.aoAcertar,
-  });
+  const ItemDivida({super.key, required this.divida, required this.usuarioId, this.aoAcertar});
 
   final Divida divida;
   final int? usuarioId;
@@ -28,9 +23,7 @@ class ItemDivida extends StatelessWidget {
     final euPago = divida.euPago(usuarioId);
     final euRecebo = divida.euRecebo(usuarioId);
 
-    final cor = euPago
-        ? semanticas.aPagar
-        : (euRecebo ? semanticas.aReceber : theme.colorScheme.onSurface);
+    final cor = euPago ? semanticas.aPagar : (euRecebo ? semanticas.aReceber : theme.colorScheme.onSurface);
 
     final devedor = euPago ? 'Você' : divida.devedor.nome;
     final credor = euRecebo ? 'você' : divida.credor.nome;
@@ -55,10 +48,7 @@ class ItemDivida extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   Formatters.dinheiro(divida.valor),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: cor,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: theme.textTheme.titleMedium?.copyWith(color: cor, fontWeight: FontWeight.w700),
                 ),
               ],
             ),
