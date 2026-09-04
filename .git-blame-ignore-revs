@@ -1,0 +1,9 @@
+# Commits que só mexeram em formatação, nunca em comportamento.
+# O git blame pula estes e mostra quem de fato escreveu a linha.
+#
+# Ative uma vez por clone:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# O GitHub lê este arquivo automaticamente.
+
+# chore: formata o projeto com page_width 120
+e3ba857d20d81404c9689744a2dc3c5276fef0ff
