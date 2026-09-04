@@ -96,16 +96,32 @@ class PagamentoRepository {
     );
   }
 
-  Future<void> marcarPagamentoSincronizado(int idLocal, Pagamento daApi) {
-    return (_db.update(
+  Future<Pagamento> marcarPagamentoSincronizado(
+    Pagamento local,
+    Pagamento daApi,
+  ) async {
+    await (_db.update(
       _db.pagamentos,
-    )..where((p) => p.idLocal.equals(idLocal))).write(
+    )..where((p) => p.idLocal.equals(local.idLocal!))).write(
       PagamentosCompanion(
         idRemoto: Value(daApi.id),
         valor: Value(daApi.valor),
         data: Value(daApi.data),
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
+    );
+
+    return Pagamento(
+      id: daApi.id,
+      idLocal: local.idLocal,
+      valor: daApi.valor,
+      data: daApi.data,
+      grupoId: local.grupoId,
+      grupoLocal: local.grupoLocal,
+      grupoNome: local.grupoNome,
+      pagador: local.pagador,
+      recebedor: local.recebedor,
+      chaveIdempotencia: local.chaveIdempotencia,
     );
   }
 
