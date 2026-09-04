@@ -106,7 +106,7 @@ class PagamentosProvider extends ChangeNotifier {
     final idLocal = pagamento.idLocal;
     if (idLocal == null) return;
     try {
-      await _pagamentoService.enviarPendente(idLocal);
+      await _pagamentoService.enviarPendentePorId(idLocal);
     } finally {
       await _lerDoBanco();
       notifyListeners();

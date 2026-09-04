@@ -46,7 +46,7 @@ class PagamentoService {
     required double valor,
     DateTime? data,
   }) async {
-    final idLocal = await _pagamentosRepository.salvarCriacaoDoPagamento(
+    final pagamento = await _pagamentosRepository.salvarCriacaoDoPagamento(
       grupoLocal: grupoLocal,
       pagador: pagador,
       recebedor: recebedor,
@@ -56,18 +56,16 @@ class PagamentoService {
     );
 
     try {
-      final enviado = await enviarPendente(idLocal);
-      if (enviado != null) return enviado;
+      return (await enviarPendente(pagamento)) ?? pagamento;
     } on ApiException catch (e) {
       // Sem rede o acerto fica pendente; recusa de conteúdo desfaz o rascunho
       // e devolve o erro ao formulário, que ainda está aberto.
       if (!e.falhaDeRede) {
-        await _pagamentosRepository.apagarPagamento(idLocal);
+        await _pagamentosRepository.apagarPagamento(pagamento.idLocal!);
         rethrow;
       }
+      return pagamento;
     }
-    // Só chega aqui quando o acerto continuou na fila: aí o disco é a fonte.
-    return (await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal))!;
   }
 
   Future<void> excluir(int idLocal) async {
@@ -79,23 +77,24 @@ class PagamentoService {
       return;
     }
 
-    await _pagamentosRepository.marcarPagamentoParaExclusao(idLocal);
+    final marcado = await _pagamentosRepository.marcarPagamentoParaExclusao(pagamento);
 
     try {
-      await enviarPendente(idLocal);
+      await enviarPendente(marcado);
     } on ApiException catch (e) {
       if (!e.falhaDeRede) rethrow;
     }
   }
 
-  Future<Pagamento?> enviarPendente(int idLocal) async {
-    final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal);
-    if (pagamento == null || !pagamento.pendente) return pagamento;
+  Future<Pagamento?> enviarPendente(Pagamento pagamento) async {
+    if (!pagamento.pendente) return pagamento;
 
     // O id do grupo no servidor já veio junto com o acerto.
     final grupoRemoto = pagamento.grupoId;
     // O grupo dele também está na fila: sobe depois que o grupo tiver id.
     if (grupoRemoto == null) return null;
+
+    final idLocal = pagamento.idLocal!;
 
     try {
       switch (pagamento.estadoSync) {
@@ -129,10 +128,16 @@ class PagamentoService {
     }
   }
 
+  Future<Pagamento?> enviarPendentePorId(int idLocal) async {
+    final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal);
+    if (pagamento == null) return null;
+    return enviarPendente(pagamento);
+  }
+
   Future<void> enviarPendentes(int grupoLocal) async {
     for (final pendente in await _pagamentosRepository.buscarPagamentosPendentesDoGrupo(grupoLocal)) {
       try {
-        await enviarPendente(pendente.idLocal!);
+        await enviarPendente(pendente);
       } on ApiException catch (e) {
         // Um item recusado não pode travar a fila inteira.
         debugPrint('Acerto ${pendente.idLocal} não subiu: ${e.message}');
