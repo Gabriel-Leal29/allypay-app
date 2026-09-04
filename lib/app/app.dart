@@ -66,41 +66,19 @@ class _AllyPayAppState extends State<AllyPayApp> {
     final pagamentosRepository = PagamentoRepository(_db);
 
     _grupoService = GrupoService(GrupoApi(dio), gruposRepository);
-    _despesaService = DespesaService(
-      DespesaApi(dio),
-      despesasRepository,
-      gruposRepository,
-    );
-    _pagamentoService = PagamentoService(
-      PagamentoApi(dio),
-      pagamentosRepository,
-      gruposRepository,
-    );
-    _resumoService = ResumoService(
-      _grupoService,
-      _despesaService,
-      _pagamentoService,
-    );
-    _dashboardService = DashboardService(
-      _grupoService,
-      _despesaService,
-      _pagamentoService,
-    );
+    _despesaService = DespesaService(DespesaApi(dio), despesasRepository, gruposRepository);
+    _pagamentoService = PagamentoService(PagamentoApi(dio), pagamentosRepository, gruposRepository);
+    _resumoService = ResumoService(_grupoService, _despesaService, _pagamentoService);
+    _dashboardService = DashboardService(_grupoService, _despesaService, _pagamentoService);
 
     _auth = AuthProvider(
       api: AuthApi(dio),
-      perfilService: PerfilService(
-        UsuarioApi(dio),
-        gruposRepository,
-        despesasRepository,
-        pagamentosRepository,
-      ),
+      perfilService: PerfilService(UsuarioApi(dio), gruposRepository, despesasRepository, pagamentosRepository),
       storage: storage,
     );
     _conexao = ConexaoProvider(SincronizacaoRepository(_db));
 
-    conexaoInterceptor.aoMudar = (apiRespondeu) =>
-        _conexao.registrar(apiRespondeu: apiRespondeu);
+    conexaoInterceptor.aoMudar = (apiRespondeu) => _conexao.registrar(apiRespondeu: apiRespondeu);
 
     interceptor.onSessionExpired = _auth.handleSessionExpired;
     interceptor.onSessionRenewed = _auth.aoRenovarSessao;

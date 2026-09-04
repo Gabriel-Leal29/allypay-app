@@ -10,13 +10,10 @@ import 'package:intl/intl.dart';
 /// Sem plataforma, não há keychain: o canal responde vazio e o app conclui que
 /// não existe sessão salva.
 void _secureStorageVazio() {
-  TestDefaultBinaryMessengerBinding
-      .instance
-      .defaultBinaryMessenger
-      .setMockMethodCallHandler(
-        const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
-        (chamada) async => chamada.method == 'readAll' ? <String, String>{} : null,
-      );
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+    const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
+    (chamada) async => chamada.method == 'readAll' ? <String, String>{} : null,
+  );
 }
 
 void main() {

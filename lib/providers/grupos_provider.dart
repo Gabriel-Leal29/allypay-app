@@ -83,9 +83,7 @@ class GruposProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _proximaPagina = (await _grupoService.sincronizar(
-        page: pagina,
-      )).proximaPagina;
+      _proximaPagina = (await _grupoService.sincronizar(page: pagina)).proximaPagina;
       await _lerDoBanco();
     } finally {
       _carregandoMais = false;
@@ -153,8 +151,7 @@ class GruposProvider extends ChangeNotifier {
   }
 
   // Mesma ordenação da API, para o grupo novo cair no lugar certo da lista.
-  int _porNome(Grupo a, Grupo b) =>
-      a.nomeGrupo.toLowerCase().compareTo(b.nomeGrupo.toLowerCase());
+  int _porNome(Grupo a, Grupo b) => a.nomeGrupo.toLowerCase().compareTo(b.nomeGrupo.toLowerCase());
 
   void _guardarSeNaoHaDados(ApiException erro) {
     if (_grupos.isNotEmpty) return;

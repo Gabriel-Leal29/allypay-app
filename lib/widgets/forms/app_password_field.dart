@@ -62,9 +62,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       enabled: widget.enabled,
       sufixo: IconButton(
         onPressed: () => setState(() => _visivel = !_visivel),
-        icon: Icon(
-          _visivel ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-        ),
+        icon: Icon(_visivel ? Icons.visibility_off_outlined : Icons.visibility_outlined),
         tooltip: _visivel ? 'Ocultar senha' : 'Mostrar senha',
       ),
     );

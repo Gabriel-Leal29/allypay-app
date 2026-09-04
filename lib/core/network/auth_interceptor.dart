@@ -61,10 +61,7 @@ class AuthInterceptor extends Interceptor {
   }
 
   @override
-  Future<void> onError(
-    DioException err,
-    ErrorInterceptorHandler handler,
-  ) async {
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     final requisicao = err.requestOptions;
     final naoAutorizado = err.response?.statusCode == 401;
     final jaTentou = requisicao.extra[_extraJaTentado] == true;
@@ -111,10 +108,7 @@ class AuthInterceptor extends Interceptor {
         data: {'refreshToken': refreshToken},
       );
       final data = resposta.data!;
-      await storage.atualizarTokens(
-        access: data['token'] as String,
-        refresh: data['refreshToken'] as String,
-      );
+      await storage.atualizarTokens(access: data['token'] as String, refresh: data['refreshToken'] as String);
 
       // O `usuario` da resposta traz uma `fotoUrl` recém-assinada. Descartá-lo
       // deixaria a URL em memória expirar junto com o token antigo.

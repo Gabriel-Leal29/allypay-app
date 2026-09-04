@@ -18,10 +18,7 @@ import 'package:allypay_app/service/despesa_service.dart';
 const _grupoRemoto = 10;
 const _autor = UsuarioResumo(id: 7, nome: 'Gabriel');
 
-const _semRede = ApiException(
-  tipo: TipoFalha.semConexao,
-  message: 'Sem conexão com o servidor.',
-);
+const _semRede = ApiException(tipo: TipoFalha.semConexao, message: 'Sem conexão com o servidor.');
 const _valorInvalido = ApiException(
   tipo: TipoFalha.dadoInvalido,
   message: 'O valor deve ser maior que zero.',
@@ -41,11 +38,7 @@ class _DespesaApiFake extends DespesaApi {
   int proximoId = 100;
 
   @override
-  Future<Pagina<Despesa>> baixarPaginaDeDespesas(
-    int grupoId, {
-    int page = 0,
-    int size = 20,
-  }) {
+  Future<Pagina<Despesa>> baixarPaginaDeDespesas(int grupoId, {int page = 0, int size = 20}) {
     return Future.value(
       Pagina(
         content: naListagem,
@@ -218,10 +211,7 @@ void main() {
     api.falhaAoCriar = _semRede;
     final pendente = await lancar();
 
-    await expectLater(
-      service.enviarPendentePorId(pendente.idLocal!),
-      throwsA(isA<ApiException>()),
-    );
+    await expectLater(service.enviarPendentePorId(pendente.idLocal!), throwsA(isA<ApiException>()));
 
     final linha = await db.select(db.despesas).getSingle();
     expect(linha.estadoSync, EstadoSync.criacaoPendente);
@@ -242,11 +232,7 @@ void main() {
       final despesa = await lancar(); // sobe: fica sincronizada
       api.falhaAoEditar = _semRede;
 
-      final editada = await service.editar(
-        despesa.idLocal!,
-        descricao: 'Gasolina (ida e volta)',
-        valor: 45,
-      );
+      final editada = await service.editar(despesa.idLocal!, descricao: 'Gasolina (ida e volta)', valor: 45);
 
       expect(editada.descricao, 'Gasolina (ida e volta)');
       expect(editada.valor, 45);
@@ -258,11 +244,7 @@ void main() {
       api.falhaAoCriar = _semRede;
       final pendente = await lancar();
 
-      final editada = await service.editar(
-        pendente.idLocal!,
-        descricao: 'Outro nome',
-        valor: 99,
-      );
+      final editada = await service.editar(pendente.idLocal!, descricao: 'Outro nome', valor: 99);
 
       expect(editada.estadoSync, EstadoSync.criacaoPendente);
       expect(editada.id, isNull);
@@ -335,11 +317,7 @@ void main() {
   test('o servidor não sobrescreve a edição que ainda não subiu', () async {
     final despesa = await lancar();
     api.falhaAoEditar = _semRede;
-    await service.editar(
-      despesa.idLocal!,
-      descricao: 'Valor que eu corrigi',
-      valor: 45,
-    );
+    await service.editar(despesa.idLocal!, descricao: 'Valor que eu corrigi', valor: 45);
 
     // A listagem traz a versão antiga, que ainda é o que existe no servidor.
     api.naListagem = [

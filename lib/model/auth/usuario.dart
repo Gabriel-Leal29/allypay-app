@@ -1,10 +1,5 @@
 class Usuario {
-  const Usuario({
-    required this.id,
-    required this.nome,
-    required this.email,
-    this.fotoUrl,
-  });
+  const Usuario({required this.id, required this.nome, required this.email, this.fotoUrl});
 
   final int id;
   final String nome;

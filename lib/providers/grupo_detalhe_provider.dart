@@ -73,8 +73,7 @@ class GrupoDetalheProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> renomear(String nomeGrupo) =>
-      _aplicar(() => _grupoService.renomear(grupoId, nomeGrupo));
+  Future<void> renomear(String nomeGrupo) => _aplicar(() => _grupoService.renomear(grupoId, nomeGrupo));
 
   Future<void> adicionarParticipante(String email) =>
       _aplicar(() => _grupoService.adicionarParticipante(grupoId, email));

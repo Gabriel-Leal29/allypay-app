@@ -74,9 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void _mostrarErro(ApiException erro) {
     if (!mounted) return;
     if (erro.falhaDeRede) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(erro.message)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(erro.message)));
       return;
     }
     setState(() => _erro = erro.message);
@@ -118,8 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
     // Sessão guardada → entra só com o toque. Sem sessão, o card vira atalho
     // para a senha.
     final modoSessao = conta != null && auth.temSessaoSalva && !_usarOutraConta;
-    final modoContaLembrada =
-        conta != null && !auth.temSessaoSalva && !_usarOutraConta;
+    final modoContaLembrada = conta != null && !auth.temSessaoSalva && !_usarOutraConta;
     final mostrarCard = modoSessao || modoContaLembrada;
 
     return Scaffold(
@@ -140,13 +137,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (mostrarCard) ...[
                       _ContaSalvaCard(
                         conta: conta,
-                        chamada: modoSessao
-                            ? 'Toque para entrar'
-                            : 'Digite sua senha para entrar',
+                        chamada: modoSessao ? 'Toque para entrar' : 'Digite sua senha para entrar',
                         carregando: modoSessao && auth.entrando,
-                        onTap: modoSessao
-                            ? _entrarComSessao
-                            : () => _senhaFocus.requestFocus(),
+                        onTap: modoSessao ? _entrarComSessao : () => _senhaFocus.requestFocus(),
                       ),
                       const SizedBox(height: 16),
                     ],
@@ -154,10 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     // No modo sessão o card é o próprio botão: nada de senha.
                     if (!modoSessao) ...[
                       if (!modoContaLembrada) ...[
-                        AppTextField.email(
-                          controller: _emailCtrl,
-                          proximoFoco: _senhaFocus,
-                        ),
+                        AppTextField.email(controller: _emailCtrl, proximoFoco: _senhaFocus),
                         const SizedBox(height: 16),
                       ],
                       AppPasswordField(
@@ -168,8 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 8),
                       CheckboxListTile(
                         value: _manterLogin,
-                        onChanged: (v) =>
-                            setState(() => _manterLogin = v ?? false),
+                        onChanged: (v) => setState(() => _manterLogin = v ?? false),
                         title: const Text('Manter login salvo'),
                         controlAffinity: ListTileControlAffinity.leading,
                         contentPadding: EdgeInsets.zero,
@@ -177,28 +166,18 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ],
 
-                    if (_erro != null) ...[
-                      const SizedBox(height: 8),
-                      ErrorMessage(_erro!),
-                    ],
+                    if (_erro != null) ...[const SizedBox(height: 8), ErrorMessage(_erro!)],
 
                     if (!modoSessao) ...[
                       const SizedBox(height: 16),
                       FilledButton(
-                        onPressed:
-                            auth.entrando ? null : () => _entrar(conta: conta),
+                        onPressed: auth.entrando ? null : () => _entrar(conta: conta),
                         child: auth.entrando
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
+                            ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                             : const Text('Entrar'),
                       ),
                       TextButton(
-                        onPressed: auth.entrando
-                            ? null
-                            : () => context.pushNamed(AppRoutes.registro),
+                        onPressed: auth.entrando ? null : () => context.pushNamed(AppRoutes.registro),
                         child: const Text('Criar conta'),
                       ),
                     ],
@@ -223,7 +202,6 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-
 }
 
 class _Marca extends StatelessWidget {
@@ -236,24 +214,15 @@ class _Marca extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withValues(alpha: 0.15),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.account_balance_wallet_rounded,
-            size: 40,
-            color: theme.colorScheme.primary,
-          ),
+          decoration: BoxDecoration(color: theme.colorScheme.primary.withValues(alpha: 0.15), shape: BoxShape.circle),
+          child: Icon(Icons.account_balance_wallet_rounded, size: 40, color: theme.colorScheme.primary),
         ),
         const SizedBox(height: 16),
         Text('AllyPay', style: theme.textTheme.headlineMedium),
         const SizedBox(height: 4),
         Text(
           'Divida despesas sem complicação',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -263,12 +232,7 @@ class _Marca extends StatelessWidget {
 /// Card da conta lembrada no aparelho. Com sessão salva ele é o próprio botão
 /// de entrar; sem sessão, é um atalho para o campo de senha.
 class _ContaSalvaCard extends StatelessWidget {
-  const _ContaSalvaCard({
-    required this.conta,
-    required this.chamada,
-    required this.onTap,
-    this.carregando = false,
-  });
+  const _ContaSalvaCard({required this.conta, required this.chamada, required this.onTap, this.carregando = false});
 
   final SavedAccount conta;
   final String chamada;
@@ -290,30 +254,17 @@ class _ContaSalvaCard extends StatelessWidget {
                 radius: 24,
                 backgroundColor: theme.colorScheme.primary,
                 foregroundColor: theme.colorScheme.onPrimary,
-                child: Text(
-                  conta.inicial,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                child: Text(conta.inicial, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      conta.nome,
-                      style: theme.textTheme.titleMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    Text(conta.nome, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
                     Text(
                       conta.email,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -330,16 +281,9 @@ class _ContaSalvaCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               if (carregando)
-                const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
+                const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
               else
-                Icon(
-                  Icons.chevron_right,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
             ],
           ),
         ),

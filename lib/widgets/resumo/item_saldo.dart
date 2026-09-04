@@ -7,11 +7,7 @@ import 'package:allypay_app/model/grupo/resumo_grupo.dart';
 /// Como está a conta de uma pessoa: quanto pagou e quanto sobra a receber ou
 /// a pagar.
 class ItemSaldo extends StatelessWidget {
-  const ItemSaldo({
-    super.key,
-    required this.participante,
-    required this.ehVoce,
-  });
+  const ItemSaldo({super.key, required this.participante, required this.ehVoce});
 
   final ParticipanteResumo participante;
   final bool ehVoce;
@@ -22,10 +18,7 @@ class ItemSaldo extends StatelessWidget {
     final semanticas = theme.extension<SemanticColors>()!;
 
     final (cor, rotulo) = switch (participante) {
-      ParticipanteResumo(quitado: true) => (
-        theme.colorScheme.onSurfaceVariant,
-        'quitado',
-      ),
+      ParticipanteResumo(quitado: true) => (theme.colorScheme.onSurfaceVariant, 'quitado'),
       ParticipanteResumo(aReceber: true) => (semanticas.aReceber, 'a receber'),
       _ => (semanticas.aPagar, 'deve'),
     };
@@ -39,10 +32,7 @@ class ItemSaldo extends StatelessWidget {
               radius: 18,
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,
-              child: Text(
-                participante.usuario.inicial,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
+              child: Text(participante.usuario.inicial, style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -50,18 +40,14 @@ class ItemSaldo extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    ehVoce
-                        ? '${participante.usuario.nome} (você)'
-                        : participante.usuario.nome,
+                    ehVoce ? '${participante.usuario.nome} (você)' : participante.usuario.nome,
                     style: theme.textTheme.bodyLarge,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     'Pagou ${Formatters.dinheiro(participante.pagou)}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -72,15 +58,9 @@ class ItemSaldo extends StatelessWidget {
               children: [
                 Text(
                   Formatters.dinheiro(participante.valorAbsoluto),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: cor,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: theme.textTheme.titleMedium?.copyWith(color: cor, fontWeight: FontWeight.w700),
                 ),
-                Text(
-                  rotulo,
-                  style: theme.textTheme.labelSmall?.copyWith(color: cor),
-                ),
+                Text(rotulo, style: theme.textTheme.labelSmall?.copyWith(color: cor)),
               ],
             ),
           ],

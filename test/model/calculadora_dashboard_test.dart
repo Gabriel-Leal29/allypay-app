@@ -10,21 +10,10 @@ const gabriel = UsuarioResumo(id: 7, nome: 'Gabriel');
 const bruna = UsuarioResumo(id: 8, nome: 'Bruna');
 
 Grupo _grupo(int id, String nome) {
-  return Grupo(
-    id: id,
-    nomeGrupo: nome,
-    dono: gabriel,
-    participantes: const [gabriel, bruna],
-  );
+  return Grupo(id: id, nomeGrupo: nome, dono: gabriel, participantes: const [gabriel, bruna]);
 }
 
-Despesa _despesa(
-  int id,
-  double valor,
-  UsuarioResumo quemPagou, {
-  DateTime? data,
-  int grupoId = 10,
-}) {
+Despesa _despesa(int id, double valor, UsuarioResumo quemPagou, {DateTime? data, int grupoId = 10}) {
   return Despesa(
     id: id,
     descricao: 'Despesa $id',
@@ -37,20 +26,13 @@ Despesa _despesa(
   );
 }
 
-DadosDoGrupo _dados(
-  Grupo grupo, {
-  List<Despesa> despesas = const [],
-  List<Pagamento> pagamentos = const [],
-}) {
+DadosDoGrupo _dados(Grupo grupo, {List<Despesa> despesas = const [], List<Pagamento> pagamentos = const []}) {
   return (grupo: grupo, despesas: despesas, pagamentos: pagamentos);
 }
 
 void main() {
   test('sem grupo nenhum fica zerado', () {
-    final dashboard = CalculadoraDashboard.calcular(
-      usuarioId: gabriel.id,
-      grupos: const [],
-    );
+    final dashboard = CalculadoraDashboard.calcular(usuarioId: gabriel.id, grupos: const []);
 
     expect(dashboard.vazio, isTrue);
     expect(dashboard.totalGasto, 0);
@@ -62,10 +44,7 @@ void main() {
     final dashboard = CalculadoraDashboard.calcular(
       usuarioId: gabriel.id,
       grupos: [
-        _dados(
-          _grupo(10, 'Viagem'),
-          despesas: [_despesa(1, 21, gabriel), _despesa(2, 4, bruna)],
-        ),
+        _dados(_grupo(10, 'Viagem'), despesas: [_despesa(1, 21, gabriel), _despesa(2, 4, bruna)]),
       ],
     );
 
@@ -83,10 +62,7 @@ void main() {
         // Gabriel pagou tudo: tem 50 a receber.
         _dados(_grupo(10, 'Viagem'), despesas: [_despesa(1, 100, gabriel)]),
         // Bruna pagou tudo: Gabriel deve 20.
-        _dados(
-          _grupo(11, 'República'),
-          despesas: [_despesa(2, 40, bruna, grupoId: 11)],
-        ),
+        _dados(_grupo(11, 'República'), despesas: [_despesa(2, 40, bruna, grupoId: 11)]),
       ],
     );
 
@@ -134,12 +110,7 @@ void main() {
             _despesa(2, 10, gabriel, data: DateTime(2026, 8, 10)),
           ],
         ),
-        _dados(
-          _grupo(11, 'República'),
-          despesas: [
-            _despesa(3, 10, gabriel, data: DateTime(2026, 8, 5), grupoId: 11),
-          ],
-        ),
+        _dados(_grupo(11, 'República'), despesas: [_despesa(3, 10, gabriel, data: DateTime(2026, 8, 5), grupoId: 11)]),
       ],
     );
 
@@ -152,10 +123,7 @@ void main() {
       grupos: [
         _dados(
           _grupo(10, 'Viagem'),
-          despesas: [
-            for (var i = 1; i <= 8; i++)
-              _despesa(i, 10, gabriel, data: DateTime(2026, 8, i)),
-          ],
+          despesas: [for (var i = 1; i <= 8; i++) _despesa(i, 10, gabriel, data: DateTime(2026, 8, i))],
         ),
       ],
     );

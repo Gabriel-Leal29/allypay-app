@@ -28,22 +28,13 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
   final Color aReceber;
   final Color aPagar;
 
-  static const light = SemanticColors(
-    aReceber: AppColors.aReceberClaro,
-    aPagar: AppColors.aPagarClaro,
-  );
+  static const light = SemanticColors(aReceber: AppColors.aReceberClaro, aPagar: AppColors.aPagarClaro);
 
-  static const dark = SemanticColors(
-    aReceber: AppColors.aReceberEscuro,
-    aPagar: AppColors.aPagarEscuro,
-  );
+  static const dark = SemanticColors(aReceber: AppColors.aReceberEscuro, aPagar: AppColors.aPagarEscuro);
 
   @override
   SemanticColors copyWith({Color? aReceber, Color? aPagar}) {
-    return SemanticColors(
-      aReceber: aReceber ?? this.aReceber,
-      aPagar: aPagar ?? this.aPagar,
-    );
+    return SemanticColors(aReceber: aReceber ?? this.aReceber, aPagar: aPagar ?? this.aPagar);
   }
 
   @override

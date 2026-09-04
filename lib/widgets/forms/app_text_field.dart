@@ -69,9 +69,7 @@ class AppTextField extends StatelessWidget {
        autocorrect = false,
        obscureText = false,
        maxLength = null,
-       textInputFormatter = <TextInputFormatter>[
-         FilteringTextInputFormatter.allow(RegExp(r'[\d.,]')),
-       ];
+       textInputFormatter = <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp(r'[\d.,]'))];
 
   final String rotulo;
 
@@ -121,9 +119,7 @@ class AppTextField extends StatelessWidget {
       autocorrect: autocorrect,
       obscureText: obscureText,
       maxLength: maxLength,
-      textInputAction: _ultimoDoFormulario
-          ? TextInputAction.done
-          : TextInputAction.next,
+      textInputAction: _ultimoDoFormulario ? TextInputAction.done : TextInputAction.next,
       onFieldSubmitted: (_) {
         if (_ultimoDoFormulario) {
           aoEnviar?.call();

@@ -13,32 +13,20 @@ import 'package:allypay_app/model/sync/estado_sync.dart';
 import 'package:allypay_app/service/api/despesa_api.dart';
 
 class DespesaService {
-  const DespesaService(
-    this._despesaApi,
-    this._despesasRepository,
-    this._gruposRepository,
-  );
+  const DespesaService(this._despesaApi, this._despesasRepository, this._gruposRepository);
 
   final DespesaApi _despesaApi;
   final DespesaRepository _despesasRepository;
   final GrupoRepository _gruposRepository;
 
-  Future<List<Despesa>> lerCache(int grupoLocal) =>
-      _despesasRepository.buscarDespesasDoGrupo(grupoLocal);
+  Future<List<Despesa>> lerCache(int grupoLocal) => _despesasRepository.buscarDespesasDoGrupo(grupoLocal);
 
   Future<Pagina<Despesa>> sincronizar(int grupoLocal, {int page = 0}) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
     if (idRemoto == null) return Pagina.vazia();
 
-    final pagina = await _despesaApi.baixarPaginaDeDespesas(
-      idRemoto,
-      page: page,
-    );
-    await _despesasRepository.salvarDespesasDaApi(
-      grupoLocal,
-      pagina.content,
-      primeiraPagina: page == 0,
-    );
+    final pagina = await _despesaApi.baixarPaginaDeDespesas(idRemoto, page: page);
+    await _despesasRepository.salvarDespesasDaApi(grupoLocal, pagina.content, primeiraPagina: page == 0);
     return pagina;
   }
 
@@ -46,10 +34,7 @@ class DespesaService {
   Future<void> sincronizarTudo(int grupoLocal) async {
     var pagina = 0;
     while (pagina < 50) {
-      final proxima = (await sincronizar(
-        grupoLocal,
-        page: pagina,
-      )).proximaPagina;
+      final proxima = (await sincronizar(grupoLocal, page: pagina)).proximaPagina;
       if (proxima == null) return;
       pagina = proxima;
     }
@@ -95,9 +80,7 @@ class DespesaService {
   }) async {
     final atual = await _despesasRepository.buscarDespesaPorIdLocal(idLocal);
     if (atual == null) {
-      throw ApiException.inesperada(
-        StateError('Despesa nao esta no cache do aparelho.'),
-      );
+      throw ApiException.inesperada(StateError('Despesa nao esta no cache do aparelho.'));
     }
 
     final atualizada = await _despesasRepository.salvarEdicaoDaDespesa(
@@ -107,9 +90,7 @@ class DespesaService {
       data: data ?? atual.data,
       categoria: categoria,
       // Editar algo que nem existe no servidor continua sendo uma criação.
-      estado: atual.estadoSync == EstadoSync.criacaoPendente
-          ? EstadoSync.criacaoPendente
-          : EstadoSync.edicaoPendente,
+      estado: atual.estadoSync == EstadoSync.criacaoPendente ? EstadoSync.criacaoPendente : EstadoSync.edicaoPendente,
     );
 
     try {
@@ -131,9 +112,7 @@ class DespesaService {
       return;
     }
 
-    final marcada = await _despesasRepository.marcarDespesaParaExclusao(
-      despesa,
-    );
+    final marcada = await _despesasRepository.marcarDespesaParaExclusao(despesa);
 
     try {
       await enviarPendente(marcada);
@@ -174,10 +153,7 @@ class DespesaService {
             data: Datas.paraEnvio(despesa.data),
             categoria: despesa.categoria,
           );
-          return _despesasRepository.marcarDespesaSincronizada(
-            despesa,
-            editada,
-          );
+          return _despesasRepository.marcarDespesaSincronizada(despesa, editada);
 
         case EstadoSync.exclusaoPendente:
           await _despesaApi.enviarExclusaoDeDespesa(grupoRemoto, despesa.id!);
@@ -189,8 +165,7 @@ class DespesaService {
       }
     } on ApiException catch (e) {
       // 404 numa exclusão é sucesso disfarçado: alguém já apagou lá.
-      if (despesa.estadoSync == EstadoSync.exclusaoPendente &&
-          e.tipo == TipoFalha.naoEncontrado) {
+      if (despesa.estadoSync == EstadoSync.exclusaoPendente && e.tipo == TipoFalha.naoEncontrado) {
         await _despesasRepository.apagarDespesa(idLocal);
         return null;
       }
@@ -205,10 +180,7 @@ class DespesaService {
   }
 
   Future<void> enviarPendentes(int grupoLocal) async {
-    for (final pendente
-        in await _despesasRepository.buscarDespesasPendentesDoGrupo(
-          grupoLocal,
-        )) {
+    for (final pendente in await _despesasRepository.buscarDespesasPendentesDoGrupo(grupoLocal)) {
       try {
         await enviarPendente(pendente);
       } on ApiException catch (e) {

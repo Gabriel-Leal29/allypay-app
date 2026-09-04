@@ -73,16 +73,8 @@ GoRouter createRouter(AuthProvider auth) {
       }
     },
     routes: [
-      GoRoute(
-        path: AppRoutes.splashPath,
-        name: AppRoutes.splash,
-        builder: (context, state) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.loginPath,
-        name: AppRoutes.login,
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: AppRoutes.splashPath, name: AppRoutes.splash, builder: (context, state) => const SplashScreen()),
+      GoRoute(path: AppRoutes.loginPath, name: AppRoutes.login, builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: AppRoutes.registroPath,
         name: AppRoutes.registro,
@@ -95,30 +87,21 @@ GoRouter createRouter(AuthProvider auth) {
         builder: (context, state, navigationShell) => MultiProvider(
           providers: [
             ChangeNotifierProvider(
-              create: (context) => DashboardProvider(
-                context.read<DashboardService>(),
-                context.read<AuthProvider>().usuario?.id ?? 0,
-              )..carregar(),
+              create: (context) =>
+                  DashboardProvider(context.read<DashboardService>(), context.read<AuthProvider>().usuario?.id ?? 0)
+                    ..carregar(),
             ),
             ChangeNotifierProvider(
-              create: (context) => GruposProvider(
-                context.read<GrupoService>(),
-                context.read<ResumoService>(),
-                _autorLogado(context),
-              )..carregar(),
+              create: (context) =>
+                  GruposProvider(context.read<GrupoService>(), context.read<ResumoService>(), _autorLogado(context))
+                    ..carregar(),
             ),
           ],
           child: ScaffoldWithNavBar(navigationShell: navigationShell),
         ),
         branches: [
           StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/',
-                name: AppRoutes.inicio,
-                builder: (context, state) => const DashboardScreen(),
-              ),
-            ],
+            routes: [GoRoute(path: '/', name: AppRoutes.inicio, builder: (context, state) => const DashboardScreen())],
           ),
           StatefulShellBranch(
             routes: [
@@ -134,38 +117,23 @@ GoRouter createRouter(AuthProvider auth) {
                     builder: (context, state) {
                       // Id inválido na URL vira id inexistente no banco: a tela
                       // mostra o erro, sem caminho especial.
-                      final id =
-                          int.tryParse(
-                            state.pathParameters[AppRoutes.grupoIdParam] ?? '',
-                          ) ??
-                          -1;
+                      final id = int.tryParse(state.pathParameters[AppRoutes.grupoIdParam] ?? '') ?? -1;
                       return MultiProvider(
                         providers: [
                           ChangeNotifierProvider(
-                            create: (context) => GrupoDetalheProvider(
-                              context.read<GrupoService>(),
-                              id,
-                            )..carregar(),
+                            create: (context) => GrupoDetalheProvider(context.read<GrupoService>(), id)..carregar(),
                           ),
                           ChangeNotifierProvider(
-                            create: (context) => DespesasProvider(
-                              context.read<DespesaService>(),
-                              id,
-                              _autorLogado(context),
-                            )..carregar(),
+                            create: (context) =>
+                                DespesasProvider(context.read<DespesaService>(), id, _autorLogado(context))..carregar(),
                           ),
                           ChangeNotifierProvider(
-                            create: (context) => ResumoProvider(
-                              context.read<ResumoService>(),
-                              id,
-                            )..carregar(),
+                            create: (context) => ResumoProvider(context.read<ResumoService>(), id)..carregar(),
                           ),
                           ChangeNotifierProvider(
-                            create: (context) => PagamentosProvider(
-                              context.read<PagamentoService>(),
-                              id,
-                              _autorLogado(context),
-                            )..carregar(),
+                            create: (context) =>
+                                PagamentosProvider(context.read<PagamentoService>(), id, _autorLogado(context))
+                                  ..carregar(),
                           ),
                         ],
                         child: const GrupoDetalheScreen(),
@@ -178,11 +146,7 @@ GoRouter createRouter(AuthProvider auth) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/perfil',
-                name: AppRoutes.perfil,
-                builder: (context, state) => const PerfilScreen(),
-              ),
+              GoRoute(path: '/perfil', name: AppRoutes.perfil, builder: (context, state) => const PerfilScreen()),
             ],
           ),
         ],

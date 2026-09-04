@@ -11,12 +11,7 @@ import 'package:allypay_app/service/api/usuario_api.dart';
 /// Por isso aqui a API vem primeiro e o banco depois — o inverso do resto do
 /// app, onde grava-se local e sobe-se depois.
 class PerfilService {
-  const PerfilService(
-    this._usuarioApi,
-    this._gruposRepository,
-    this._despesasRepository,
-    this._pagamentosRepository,
-  );
+  const PerfilService(this._usuarioApi, this._gruposRepository, this._despesasRepository, this._pagamentosRepository);
 
   final UsuarioApi _usuarioApi;
   final GrupoRepository _gruposRepository;
@@ -31,18 +26,9 @@ class PerfilService {
   Future<Usuario> editarNome(String nome) async {
     final atualizado = await _usuarioApi.enviarEdicaoDePerfil(nome.trim());
 
-    await _gruposRepository.salvarNomeDoUsuarioNosGrupos(
-      atualizado.id,
-      atualizado.nome,
-    );
-    await _despesasRepository.salvarNomeDoUsuarioNasDespesas(
-      atualizado.id,
-      atualizado.nome,
-    );
-    await _pagamentosRepository.salvarNomeDoUsuarioNosPagamentos(
-      atualizado.id,
-      atualizado.nome,
-    );
+    await _gruposRepository.salvarNomeDoUsuarioNosGrupos(atualizado.id, atualizado.nome);
+    await _despesasRepository.salvarNomeDoUsuarioNasDespesas(atualizado.id, atualizado.nome);
+    await _pagamentosRepository.salvarNomeDoUsuarioNosPagamentos(atualizado.id, atualizado.nome);
 
     return atualizado;
   }
@@ -53,13 +39,7 @@ class PerfilService {
 
   /// A API revoga todas as sessões ao trocar a senha. Nada muda no cache local,
   /// então aqui é só o repasse — quem avisa e desloga é a tela.
-  Future<void> alterarSenha({
-    required String senhaAtual,
-    required String senhaNova,
-  }) {
-    return _usuarioApi.enviarTrocaDeSenha(
-      senhaAtual: senhaAtual,
-      senhaNova: senhaNova,
-    );
+  Future<void> alterarSenha({required String senhaAtual, required String senhaNova}) {
+    return _usuarioApi.enviarTrocaDeSenha(senhaAtual: senhaAtual, senhaNova: senhaNova);
   }
 }

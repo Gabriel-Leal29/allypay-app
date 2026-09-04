@@ -59,8 +59,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     final auth = context.read<AuthProvider>();
     final trocou = await FormSenhaSheet.mostrar(
       context,
-      aoConfirmar: (senhaAtual, senhaNova) =>
-          auth.alterarSenha(senhaAtual: senhaAtual, senhaNova: senhaNova),
+      aoConfirmar: (senhaAtual, senhaNova) => auth.alterarSenha(senhaAtual: senhaAtual, senhaNova: senhaNova),
     );
 
     if (trocou != true || !mounted) return;
@@ -74,12 +73,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           'Por segurança, todas as sessões foram encerradas. '
           'Entre novamente com a senha nova.',
         ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Entendi'),
-          ),
-        ],
+        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Entendi'))],
       ),
     );
 
@@ -90,10 +84,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
   Future<void> _alterarFoto(Usuario usuario) async {
     if (_enviandoFoto || _bloqueadoOffline()) return;
 
-    final acao = await AcoesFotoSheet.mostrar(
-      context,
-      temFoto: usuario.fotoUrl != null,
-    );
+    final acao = await AcoesFotoSheet.mostrar(context, temFoto: usuario.fotoUrl != null);
     if (acao == null || !mounted) return;
 
     final auth = context.read<AuthProvider>();
@@ -109,9 +100,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
       // O servidor redimensiona para 256x256, mas encolher aqui deixa o upload
       // muito mais rápido no 4G — e longe do limite de 8 MB da API.
       final imagem = await ImagePicker().pickImage(
-        source: acao == AcaoFoto.camera
-            ? ImageSource.camera
-            : ImageSource.gallery,
+        source: acao == AcaoFoto.camera ? ImageSource.camera : ImageSource.gallery,
         maxWidth: 1024,
         maxHeight: 1024,
         imageQuality: 85,
@@ -139,14 +128,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
         title: const Text('Sair da conta?'),
         content: const Text('Você precisará entrar novamente para usar o app.'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sair'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Sair')),
         ],
       ),
     );
@@ -189,22 +172,16 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   title: const Text('Nome'),
                   subtitle: Text(usuario?.nome ?? '—'),
                   trailing: const Icon(Icons.chevron_right),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   onTap: usuario == null ? null : () => _editarNome(usuario),
                 ),
                 const Divider(height: 1, indent: 16, endIndent: 16),
                 ListTile(
                   leading: const Icon(Icons.photo_camera_outlined),
                   title: const Text('Foto de perfil'),
-                  subtitle: Text(
-                    usuario?.fotoUrl == null ? 'Nenhuma foto' : 'Foto definida',
-                  ),
+                  subtitle: Text(usuario?.fotoUrl == null ? 'Nenhuma foto' : 'Foto definida'),
                   trailing: const Icon(Icons.chevron_right),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   onTap: usuario == null ? null : () => _alterarFoto(usuario),
                 ),
                 const Divider(height: 1, indent: 16, endIndent: 16),
@@ -213,9 +190,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                   title: const Text('Senha'),
                   subtitle: const Text('Alterar a senha de acesso'),
                   trailing: const Icon(Icons.chevron_right),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   onTap: _trocarSenha,
                 ),
               ],
@@ -230,18 +205,14 @@ class _PerfilScreenState extends State<PerfilScreen> {
               backgroundColor: theme.colorScheme.error.withValues(alpha: 0.12),
               foregroundColor: theme.colorScheme.error,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
           const SizedBox(height: 20),
           Text(
             'AllyPay · TCC',
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -262,10 +233,7 @@ class _TituloSecao extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4),
       child: Text(
         texto.toUpperCase(),
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-          letterSpacing: 0.8,
-        ),
+        style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant, letterSpacing: 0.8),
       ),
     );
   }

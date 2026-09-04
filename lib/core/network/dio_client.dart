@@ -3,10 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:allypay_app/core/config/api_config.dart';
 
 abstract final class DioClient {
-  static Dio create(
-    Interceptor authInterceptor, [
-    Interceptor? conexaoInterceptor,
-  ]) {
+  static Dio create(Interceptor authInterceptor, [Interceptor? conexaoInterceptor]) {
     final dio = Dio(
       BaseOptions(
         baseUrl: ApiConfig.baseUrl,

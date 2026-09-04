@@ -61,9 +61,7 @@ class ResumoProvider extends ChangeNotifier {
   /// no banco local, então refazer a conta em cima dele é instantâneo e —
   /// principalmente — funciona offline, que é quando a despesa fica pendente.
   void atualizarEmSegundoPlano() {
-    _recalcular().catchError(
-      (Object erro) => debugPrint('Resumo não recalculou: $erro'),
-    );
+    _recalcular().catchError((Object erro) => debugPrint('Resumo não recalculou: $erro'));
   }
 
   Future<void> _recalcular() async {

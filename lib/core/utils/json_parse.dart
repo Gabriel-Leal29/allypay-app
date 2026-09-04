@@ -1,5 +1,4 @@
 abstract final class JsonParse {
-
   static double decimal(Object? valor) => switch (valor) {
     num n => n.toDouble(),
     String s => double.tryParse(s) ?? 0,

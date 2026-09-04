@@ -54,9 +54,7 @@ class FormTextoSheet extends StatefulWidget {
       // O teclado precisa empurrar o sheet, não cobrir o campo.
       isScrollControlled: true,
       builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
         child: FormTextoSheet(
           titulo: titulo,
           rotulo: rotulo,
@@ -78,9 +76,7 @@ class FormTextoSheet extends StatefulWidget {
 
 class _FormTextoSheetState extends State<FormTextoSheet> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _ctrl = TextEditingController(
-    text: widget.valorInicial,
-  );
+  late final TextEditingController _ctrl = TextEditingController(text: widget.valorInicial);
 
   bool _salvando = false;
   String? _erro;
@@ -155,19 +151,12 @@ class _FormTextoSheetState extends State<FormTextoSheet> {
                 aoEnviar: _confirmar,
                 autofocus: true,
               ),
-              if (_erro != null) ...[
-                const SizedBox(height: 12),
-                ErrorMessage(_erro!),
-              ],
+              if (_erro != null) ...[const SizedBox(height: 12), ErrorMessage(_erro!)],
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: _salvando ? null : _confirmar,
                 child: _salvando
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                     : Text(widget.textoBotao),
               ),
             ],

@@ -22,11 +22,7 @@ class _DespesaApiFake extends DespesaApi {
   List<Despesa> resposta = const [];
 
   @override
-  Future<Pagina<Despesa>> baixarPaginaDeDespesas(
-    int grupoId, {
-    int page = 0,
-    int size = 20,
-  }) {
+  Future<Pagina<Despesa>> baixarPaginaDeDespesas(int grupoId, {int page = 0, int size = 20}) {
     return Future.value(
       Pagina(
         content: resposta,
@@ -107,8 +103,9 @@ void main() {
     api.resposta = [_despesa(1, 'Gasolina')];
     await service.sincronizar(grupoLocal);
 
-    await (db.update(db.grupos)..where((g) => g.idLocal.equals(grupoLocal)))
-        .write(const GruposCompanion(nomeGrupo: Value('Viagem de férias')));
+    await (db.update(
+      db.grupos,
+    )..where((g) => g.idLocal.equals(grupoLocal))).write(const GruposCompanion(nomeGrupo: Value('Viagem de férias')));
 
     final cache = await service.lerCache(grupoLocal);
     expect(cache.single.grupoNome, 'Viagem de férias');
@@ -147,10 +144,7 @@ void main() {
 
     final linhas = await db.select(db.despesas).get();
     expect(linhas, hasLength(2));
-    expect(
-      linhas.where((d) => d.estadoSync == EstadoSync.criacaoPendente),
-      hasLength(1),
-    );
+    expect(linhas.where((d) => d.estadoSync == EstadoSync.criacaoPendente), hasLength(1));
   });
 
   test('cache sai na mesma ordem da API: mais recente primeiro', () async {

@@ -51,15 +51,8 @@ class FormDespesaSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: FormDespesaSheet(
-          titulo: titulo,
-          textoBotao: textoBotao,
-          aoConfirmar: aoConfirmar,
-          despesa: despesa,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: FormDespesaSheet(titulo: titulo, textoBotao: textoBotao, aoConfirmar: aoConfirmar, despesa: despesa),
       ),
     );
   }
@@ -72,13 +65,9 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
   final _formKey = GlobalKey<FormState>();
   final _valorFocus = FocusNode();
 
-  late final TextEditingController _descricaoCtrl = TextEditingController(
-    text: widget.despesa?.descricao,
-  );
+  late final TextEditingController _descricaoCtrl = TextEditingController(text: widget.despesa?.descricao);
   late final TextEditingController _valorCtrl = TextEditingController(
-    text: widget.despesa == null
-        ? null
-        : Formatters.valorParaEdicao(widget.despesa!.valor),
+    text: widget.despesa == null ? null : Formatters.valorParaEdicao(widget.despesa!.valor),
   );
 
   late DateTime _data = widget.despesa?.data ?? DateTime.now();
@@ -182,8 +171,7 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
                   rotulo: 'Descrição',
                   controller: _descricaoCtrl,
                   icone: Icons.notes_outlined,
-                  validator: (v) =>
-                      Validators.obrigatorio(v, 'Descreva a despesa.'),
+                  validator: (v) => Validators.obrigatorio(v, 'Descreva a despesa.'),
                   proximoFoco: _valorFocus,
                   autofocus: widget.despesa == null,
                 ),
@@ -203,10 +191,7 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: CampoData(
-                        data: _dataEscolhida ? _data : null,
-                        aoTocar: _escolherData,
-                      ),
+                      child: CampoData(data: _dataEscolhida ? _data : null, aoTocar: _escolherData),
                     ),
                   ],
                 ),
@@ -216,24 +201,16 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
                 const SizedBox(height: 8),
                 _SeletorCategoria(
                   selecionada: _categoria,
-                  aoSelecionar: (categoria) =>
-                      setState(() => _categoria = categoria),
+                  aoSelecionar: (categoria) => setState(() => _categoria = categoria),
                 ),
 
-                if (_erro != null) ...[
-                  const SizedBox(height: 16),
-                  ErrorMessage(_erro!),
-                ],
+                if (_erro != null) ...[const SizedBox(height: 16), ErrorMessage(_erro!)],
 
                 const SizedBox(height: 20),
                 FilledButton(
                   onPressed: _salvando ? null : _confirmar,
                   child: _salvando
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                       : Text(widget.textoBotao),
                 ),
               ],
@@ -249,10 +226,7 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
 ///
 /// Tocar na selecionada desmarca — a categoria é opcional na API.
 class _SeletorCategoria extends StatelessWidget {
-  const _SeletorCategoria({
-    required this.selecionada,
-    required this.aoSelecionar,
-  });
+  const _SeletorCategoria({required this.selecionada, required this.aoSelecionar});
 
   final Categoria? selecionada;
   final ValueChanged<Categoria?> aoSelecionar;
@@ -273,8 +247,7 @@ class _SeletorCategoria extends StatelessWidget {
           _CelulaCategoria(
             categoria: categoria,
             selecionada: categoria == selecionada,
-            aoTocar: () =>
-                aoSelecionar(categoria == selecionada ? null : categoria),
+            aoTocar: () => aoSelecionar(categoria == selecionada ? null : categoria),
           ),
       ],
     );
@@ -282,11 +255,7 @@ class _SeletorCategoria extends StatelessWidget {
 }
 
 class _CelulaCategoria extends StatelessWidget {
-  const _CelulaCategoria({
-    required this.categoria,
-    required this.selecionada,
-    required this.aoTocar,
-  });
+  const _CelulaCategoria({required this.categoria, required this.selecionada, required this.aoTocar});
 
   final Categoria categoria;
   final bool selecionada;
@@ -298,9 +267,7 @@ class _CelulaCategoria extends StatelessWidget {
     final cor = theme.colorScheme.primary;
 
     return Material(
-      color: selecionada
-          ? cor.withValues(alpha: 0.14)
-          : theme.colorScheme.surfaceContainerHighest,
+      color: selecionada ? cor.withValues(alpha: 0.14) : theme.colorScheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: aoTocar,

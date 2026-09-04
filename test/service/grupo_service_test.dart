@@ -18,10 +18,7 @@ class _GrupoApiFake extends GrupoApi {
   Object? falha;
 
   @override
-  Future<Pagina<Grupo>> baixarPaginaDeGrupos({
-    int page = 0,
-    int size = 20,
-  }) async {
+  Future<Pagina<Grupo>> baixarPaginaDeGrupos({int page = 0, int size = 20}) async {
     if (falha != null) throw falha!;
     return Pagina(
       content: resposta,
@@ -35,11 +32,7 @@ class _GrupoApiFake extends GrupoApi {
   }
 }
 
-Grupo _grupo(
-  int id,
-  String nome, {
-  List<UsuarioResumo> participantes = const [],
-}) {
+Grupo _grupo(int id, String nome, {List<UsuarioResumo> participantes = const []}) {
   return Grupo(
     id: id,
     nomeGrupo: nome,
@@ -112,22 +105,14 @@ void main() {
   test('grupo pendente de envio sobrevive à sincronização', () async {
     await db
         .into(db.grupos)
-        .insert(
-          GruposCompanion.insert(
-            nomeGrupo: 'Criado offline',
-            estadoSync: EstadoSync.criacaoPendente,
-          ),
-        );
+        .insert(GruposCompanion.insert(nomeGrupo: 'Criado offline', estadoSync: EstadoSync.criacaoPendente));
 
     api.resposta = [_grupo(10, 'Viagem')];
     await service.sincronizar();
 
     final linhas = await db.select(db.grupos).get();
     expect(linhas, hasLength(2));
-    expect(
-      linhas.where((g) => g.estadoSync == EstadoSync.criacaoPendente),
-      hasLength(1),
-    );
+    expect(linhas.where((g) => g.estadoSync == EstadoSync.criacaoPendente), hasLength(1));
   });
 
   test('cache continua legível quando a API falha', () async {
@@ -141,11 +126,7 @@ void main() {
   });
 
   test('lista sai ordenada por nome, ignorando maiúsculas', () async {
-    api.resposta = [
-      _grupo(10, 'viagem'),
-      _grupo(11, 'Aluguel'),
-      _grupo(12, 'Churrasco'),
-    ];
+    api.resposta = [_grupo(10, 'viagem'), _grupo(11, 'Aluguel'), _grupo(12, 'Churrasco')];
 
     await service.sincronizar();
 

@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Card pequeno de um número do resumo (rótulo + valor já formatado).
 class CardNumero extends StatelessWidget {
-  const CardNumero({
-    super.key,
-    required this.rotulo,
-    required this.texto,
-    required this.icone,
-    this.cor,
-  });
+  const CardNumero({super.key, required this.rotulo, required this.texto, required this.icone, this.cor});
 
   final String rotulo;
   final String texto;
@@ -33,9 +27,7 @@ class CardNumero extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               rotulo,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: cor ?? theme.colorScheme.onSurfaceVariant,
-              ),
+              style: theme.textTheme.labelMedium?.copyWith(color: cor ?? theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 2),
             // Valores longos (R$ 12.345,67) encolhem em vez de estourar o card.
@@ -44,10 +36,7 @@ class CardNumero extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 texto,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: cor,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: theme.textTheme.titleLarge?.copyWith(color: cor, fontWeight: FontWeight.w700),
               ),
             ),
           ],

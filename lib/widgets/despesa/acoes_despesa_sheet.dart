@@ -9,26 +9,17 @@ enum AcaoDespesa { editar, excluir }
 /// que não são suas, explica por que não há botões em vez de simplesmente não
 /// reagir ao toque.
 class AcoesDespesaSheet extends StatelessWidget {
-  const AcoesDespesaSheet({
-    super.key,
-    required this.despesa,
-    required this.podeEditar,
-  });
+  const AcoesDespesaSheet({super.key, required this.despesa, required this.podeEditar});
 
   final Despesa despesa;
 
   /// Só quem pagou edita ou exclui — o back devolve 403 para os demais.
   final bool podeEditar;
 
-  static Future<AcaoDespesa?> mostrar(
-    BuildContext context, {
-    required Despesa despesa,
-    required bool podeEditar,
-  }) {
+  static Future<AcaoDespesa?> mostrar(BuildContext context, {required Despesa despesa, required bool podeEditar}) {
     return showModalBottomSheet<AcaoDespesa>(
       context: context,
-      builder: (context) =>
-          AcoesDespesaSheet(despesa: despesa, podeEditar: podeEditar),
+      builder: (context) => AcoesDespesaSheet(despesa: despesa, podeEditar: podeEditar),
     );
   }
 
@@ -59,13 +50,8 @@ class AcoesDespesaSheet extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 22,
-                  backgroundColor: theme.colorScheme.primary.withValues(
-                    alpha: 0.15,
-                  ),
-                  child: Text(
-                    despesa.categoriaExibida.emoji,
-                    style: const TextStyle(fontSize: 20),
-                  ),
+                  backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                  child: Text(despesa.categoriaExibida.emoji, style: const TextStyle(fontSize: 20)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -82,9 +68,7 @@ class AcoesDespesaSheet extends StatelessWidget {
                       Text(
                         '${despesa.pagoPor.nome} · '
                         '${Formatters.dataCompleta(despesa.data)}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -92,9 +76,7 @@ class AcoesDespesaSheet extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   Formatters.dinheiro(despesa.valor),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -109,14 +91,8 @@ class AcoesDespesaSheet extends StatelessWidget {
               onTap: () => Navigator.pop(context, AcaoDespesa.editar),
             ),
             ListTile(
-              leading: Icon(
-                Icons.delete_outline,
-                color: theme.colorScheme.error,
-              ),
-              title: Text(
-                'Excluir despesa',
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
+              leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              title: Text('Excluir despesa', style: TextStyle(color: theme.colorScheme.error)),
               onTap: () => Navigator.pop(context, AcaoDespesa.excluir),
             ),
           ] else
@@ -124,18 +100,12 @@ class AcoesDespesaSheet extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.lock_outline,
-                    size: 20,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                  Icon(Icons.lock_outline, size: 20, color: theme.colorScheme.onSurfaceVariant),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       'Só quem pagou pode editar ou excluir esta despesa.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ),
                 ],

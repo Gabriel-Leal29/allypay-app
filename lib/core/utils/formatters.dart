@@ -5,10 +5,7 @@ import 'package:intl/intl.dart';
 /// Valores monetários são `BigDecimal` no back e chegam do JSON como `num` ou
 /// `String`.
 abstract final class Formatters {
-  static final NumberFormat _moeda = NumberFormat.currency(
-    locale: 'pt_BR',
-    symbol: r'R$',
-  );
+  static final NumberFormat _moeda = NumberFormat.currency(locale: 'pt_BR', symbol: r'R$');
   static final NumberFormat _valorSimples = NumberFormat('#,##0.00', 'pt_BR');
 
   static final DateFormat _diaMes = DateFormat('dd/MM', 'pt_BR');

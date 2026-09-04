@@ -11,13 +11,10 @@ enum AuthStatus { unknown, authenticated, unauthenticated }
 
 /// Estado global de autenticação (via `provider`).
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({
-    required AuthApi api,
-    required PerfilService perfilService,
-    required AuthStorage storage,
-  }) : _api = api,
-       _perfilService = perfilService,
-       _storage = storage;
+  AuthProvider({required AuthApi api, required PerfilService perfilService, required AuthStorage storage})
+    : _api = api,
+      _perfilService = perfilService,
+      _storage = storage;
 
   final AuthApi _api;
   final PerfilService _perfilService;
@@ -60,10 +57,7 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       final sessao = await _api.enviarRefresh(refreshToken);
-      await _storage.atualizarTokens(
-        access: sessao.token,
-        refresh: sessao.refreshToken,
-      );
+      await _storage.atualizarTokens(access: sessao.token, refresh: sessao.refreshToken);
       await _storage.salvarConta(sessao.usuario);
       _usuario = sessao.usuario;
       _contaSalva = SavedAccount.fromUsuario(sessao.usuario);
@@ -92,21 +86,13 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> login({
-    required String email,
-    required String senha,
-    required bool manterLogin,
-  }) async {
+  Future<void> login({required String email, required String senha, required bool manterLogin}) async {
     _entrando = true;
     notifyListeners();
 
     try {
       final sessao = await _api.enviarLogin(email, senha);
-      await _storage.definirTokens(
-        access: sessao.token,
-        refresh: sessao.refreshToken,
-        persistir: manterLogin,
-      );
+      await _storage.definirTokens(access: sessao.token, refresh: sessao.refreshToken, persistir: manterLogin);
       await _storage.salvarConta(sessao.usuario);
       _usuario = sessao.usuario;
       _contaSalva = SavedAccount.fromUsuario(sessao.usuario);
@@ -119,11 +105,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> cadastrar({
-    required String nome,
-    required String email,
-    required String senha,
-  }) async {
+  Future<void> cadastrar({required String nome, required String email, required String senha}) async {
     _entrando = true;
     notifyListeners();
 
@@ -181,14 +163,8 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> alterarSenha({
-    required String senhaAtual,
-    required String senhaNova,
-  }) {
-    return _perfilService.alterarSenha(
-      senhaAtual: senhaAtual,
-      senhaNova: senhaNova,
-    );
+  Future<void> alterarSenha({required String senhaAtual, required String senhaNova}) {
+    return _perfilService.alterarSenha(senhaAtual: senhaAtual, senhaNova: senhaNova);
   }
 
   Future<void> logout() async {

@@ -16,12 +16,7 @@ import 'package:allypay_app/widgets/resumo/item_saldo.dart';
 /// Aba "Resumo": totais, saldo de cada participante e quem paga quem para
 /// zerar tudo.
 class AbaResumo extends StatelessWidget {
-  const AbaResumo({
-    super.key,
-    required this.usuarioId,
-    required this.aoLancarDespesa,
-    this.aoAcertar,
-  });
+  const AbaResumo({super.key, required this.usuarioId, required this.aoLancarDespesa, this.aoAcertar});
 
   final int? usuarioId;
   final VoidCallback aoLancarDespesa;
@@ -34,9 +29,7 @@ class AbaResumo extends StatelessWidget {
     final provider = context.watch<ResumoProvider>();
 
     return switch (provider.status) {
-      ResumoStatus.carregando => const Center(
-        child: CircularProgressIndicator(),
-      ),
+      ResumoStatus.carregando => const Center(child: CircularProgressIndicator()),
       ResumoStatus.erro => ErroCarregamento(
         erro: provider.erro!,
         tituloPadrao: 'Não foi possível carregar o resumo',
@@ -69,9 +62,7 @@ class AbaResumo extends StatelessWidget {
   }
 
   void _avisar(BuildContext context, String mensagem) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(mensagem)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
   }
 }
 
@@ -101,10 +92,7 @@ class _Conteudo extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (meuSaldo != null) ...[
-          CardSaldo(saldo: meuSaldo.saldo),
-          const SizedBox(height: 12),
-        ],
+        if (meuSaldo != null) ...[CardSaldo(saldo: meuSaldo.saldo), const SizedBox(height: 12)],
         Row(
           children: [
             Expanded(
@@ -128,10 +116,7 @@ class _Conteudo extends StatelessWidget {
         Text('Saldo de cada um', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         for (final participante in resumo.participantes) ...[
-          ItemSaldo(
-            participante: participante,
-            ehVoce: participante.usuario.id == usuarioId,
-          ),
+          ItemSaldo(participante: participante, ehVoce: participante.usuario.id == usuarioId),
           const SizedBox(height: 8),
         ],
         const SizedBox(height: 16),
@@ -142,18 +127,14 @@ class _Conteudo extends StatelessWidget {
         else ...[
           Text(
             'O caminho mais curto para zerar o grupo.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
           for (final divida in dividas) ...[
             ItemDivida(
               divida: divida,
               usuarioId: usuarioId,
-              aoAcertar: aoAcertar != null && divida.euPago(usuarioId)
-                  ? () => aoAcertar!(divida)
-                  : null,
+              aoAcertar: aoAcertar != null && divida.euPago(usuarioId) ? () => aoAcertar!(divida) : null,
             ),
             const SizedBox(height: 8),
           ],
@@ -174,18 +155,9 @@ class _TudoQuitado extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(
-              Icons.check_circle_outline,
-              color: theme.colorScheme.primary,
-              size: 22,
-            ),
+            Icon(Icons.check_circle_outline, color: theme.colorScheme.primary, size: 22),
             const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Ninguém deve nada. O grupo está quitado.',
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
+            Expanded(child: Text('Ninguém deve nada. O grupo está quitado.', style: theme.textTheme.bodyMedium)),
           ],
         ),
       ),

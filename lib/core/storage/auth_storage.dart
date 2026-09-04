@@ -4,8 +4,7 @@ import 'package:allypay_app/model/auth/saved_account.dart';
 import 'package:allypay_app/model/auth/usuario.dart';
 
 class AuthStorage {
-  AuthStorage([FlutterSecureStorage? secure])
-    : _secure = secure ?? const FlutterSecureStorage();
+  AuthStorage([FlutterSecureStorage? secure]) : _secure = secure ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _secure;
 
@@ -23,11 +22,7 @@ class AuthStorage {
   String? get accessToken => _accessToken;
   String? get refreshToken => _refreshToken;
 
-  Future<void> definirTokens({
-    required String access,
-    required String refresh,
-    required bool persistir,
-  }) async {
+  Future<void> definirTokens({required String access, required String refresh, required bool persistir}) async {
     _accessToken = access;
     _refreshToken = refresh;
     _persistida = persistir;
@@ -42,10 +37,7 @@ class AuthStorage {
     }
   }
 
-  Future<void> atualizarTokens({
-    required String access,
-    required String refresh,
-  }) async {
+  Future<void> atualizarTokens({required String access, required String refresh}) async {
     _accessToken = access;
     _refreshToken = refresh;
 

@@ -11,11 +11,7 @@ class DespesaApi {
 
   final Dio _dio;
 
-  Future<Pagina<Despesa>> baixarPaginaDeDespesas(
-    int grupoId, {
-    int page = 0,
-    int size = 20,
-  }) {
+  Future<Pagina<Despesa>> baixarPaginaDeDespesas(int grupoId, {int page = 0, int size = 20}) {
     return chamarApi(() async {
       final resposta = await _dio.get<Map<String, dynamic>>(
         '/grupos/$grupoId/despesas',
@@ -36,15 +32,8 @@ class DespesaApi {
     return chamarApi(() async {
       final resposta = await _dio.post<Map<String, dynamic>>(
         '/grupos/$grupoId/despesas',
-        data: _corpo(
-          descricao: descricao,
-          valor: valor,
-          data: data,
-          categoria: categoria,
-        ),
-        options: chaveIdempotencia == null
-            ? null
-            : Options(headers: {'Idempotency-Key': chaveIdempotencia}),
+        data: _corpo(descricao: descricao, valor: valor, data: data, categoria: categoria),
+        options: chaveIdempotencia == null ? null : Options(headers: {'Idempotency-Key': chaveIdempotencia}),
       );
       return Despesa.fromJson(resposta.data!);
     });
@@ -61,21 +50,14 @@ class DespesaApi {
     return chamarApi(() async {
       final resposta = await _dio.put<Map<String, dynamic>>(
         '/grupos/$grupoId/despesas/$despesaId',
-        data: _corpo(
-          descricao: descricao,
-          valor: valor,
-          data: data,
-          categoria: categoria,
-        ),
+        data: _corpo(descricao: descricao, valor: valor, data: data, categoria: categoria),
       );
       return Despesa.fromJson(resposta.data!);
     });
   }
 
   Future<void> enviarExclusaoDeDespesa(int grupoId, int despesaId) {
-    return chamarApi(
-      () => _dio.delete<void>('/grupos/$grupoId/despesas/$despesaId'),
-    );
+    return chamarApi(() => _dio.delete<void>('/grupos/$grupoId/despesas/$despesaId'));
   }
 
   Map<String, dynamic> _corpo({

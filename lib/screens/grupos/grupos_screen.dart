@@ -80,9 +80,7 @@ class GruposScreen extends StatelessWidget {
   }
 
   void _avisar(BuildContext context, String mensagem) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(mensagem)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
   }
 
   @override
@@ -102,9 +100,7 @@ class GruposScreen extends StatelessWidget {
             )
           : null,
       body: switch (grupos.status) {
-        GruposStatus.carregando => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        GruposStatus.carregando => const Center(child: CircularProgressIndicator()),
         GruposStatus.erro => ErroCarregamento(
           erro: grupos.erro!,
           tituloPadrao: 'Não foi possível carregar seus grupos',
@@ -122,9 +118,7 @@ class GruposScreen extends StatelessWidget {
                   aoCarregarMais: () => _carregarMais(context),
                   aoAbrir: (grupo) => context.goNamed(
                     AppRoutes.grupoDetalhe,
-                    pathParameters: {
-                      AppRoutes.grupoIdParam: '${grupo.idLocal}',
-                    },
+                    pathParameters: {AppRoutes.grupoIdParam: '${grupo.idLocal}'},
                   ),
                   aoReenviar: (grupo) => _reenviar(context, grupo),
                   saldoDe: (grupo) => grupos.saldoDe(grupo.idLocal),

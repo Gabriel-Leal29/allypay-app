@@ -10,11 +10,7 @@ typedef Fechamento = ({ResumoGrupo resumo, List<Divida> dividas});
 /// O resumo não é buscado na API: é calculado sobre o que está no banco local.
 /// Assim ele continua de pé offline e já conta a despesa que ainda não subiu.
 class ResumoService {
-  const ResumoService(
-    this._gruposService,
-    this._despesasService,
-    this._pagamentosService,
-  );
+  const ResumoService(this._gruposService, this._despesasService, this._pagamentosService);
 
   final GrupoService _gruposService;
   final DespesaService _despesasService;

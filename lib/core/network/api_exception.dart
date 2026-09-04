@@ -24,12 +24,7 @@ enum TipoFalha {
 /// falhando, volta pro login. **403** = sem permissão → mostrar a mensagem e
 /// **não** deslogar.
 class ApiException implements Exception {
-  const ApiException({
-    required this.tipo,
-    required this.message,
-    this.statusCode,
-    this.causa,
-  });
+  const ApiException({required this.tipo, required this.message, this.statusCode, this.causa});
 
   final TipoFalha tipo;
 
@@ -46,8 +41,7 @@ class ApiException implements Exception {
 
   /// Não deu para saber o que o servidor pensa. Nunca apagar tokens nem
   /// descartar cache por causa disso — é o gancho do modo offline.
-  bool get falhaDeRede =>
-      tipo == TipoFalha.semConexao || tipo == TipoFalha.tempoEsgotado;
+  bool get falhaDeRede => tipo == TipoFalha.semConexao || tipo == TipoFalha.tempoEsgotado;
 
   factory ApiException.fromDio(DioException erro) {
     final resposta = erro.response;
@@ -71,29 +65,18 @@ class ApiException implements Exception {
           };
 
     final data = resposta?.data;
-    final mensagemDaApi = (data is Map && data['message'] is String)
-        ? data['message'] as String
-        : null;
+    final mensagemDaApi = (data is Map && data['message'] is String) ? data['message'] as String : null;
 
-    return ApiException(
-      tipo: tipo,
-      message: mensagemDaApi ?? mensagemPadrao(tipo),
-      statusCode: status,
-      causa: erro,
-    );
+    return ApiException(tipo: tipo, message: mensagemDaApi ?? mensagemPadrao(tipo), statusCode: status, causa: erro);
   }
 
   /// Erro que não veio do Dio (parse quebrado, bug): a camada de dados nunca
   /// deixa vazar um erro cru para a UI.
-  factory ApiException.inesperada(Object erro) => ApiException(
-    tipo: TipoFalha.desconhecido,
-    message: mensagemPadrao(TipoFalha.desconhecido),
-    causa: erro,
-  );
+  factory ApiException.inesperada(Object erro) =>
+      ApiException(tipo: TipoFalha.desconhecido, message: mensagemPadrao(TipoFalha.desconhecido), causa: erro);
 
   static String mensagemPadrao(TipoFalha tipo) => switch (tipo) {
-    TipoFalha.semConexao =>
-      'Não foi possível falar com o servidor. Verifique sua conexão.',
+    TipoFalha.semConexao => 'Não foi possível falar com o servidor. Verifique sua conexão.',
     TipoFalha.tempoEsgotado => 'O servidor demorou para responder. Tente novamente.',
     TipoFalha.naoAutenticado => 'Sua sessão expirou. Entre novamente.',
     TipoFalha.semPermissao => 'Você não tem permissão para fazer isso.',

@@ -5,10 +5,7 @@ import 'package:allypay_app/app/theme/app_colors.dart';
 /// Temas claro e escuro da AllyPay (Material 3, seed âmbar).
 abstract final class AppTheme {
   static ThemeData get light {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.ambarClaro,
-      brightness: Brightness.light,
-    ).copyWith(
+    final scheme = ColorScheme.fromSeed(seedColor: AppColors.ambarClaro, brightness: Brightness.light).copyWith(
       primary: AppColors.ambarClaro,
       surface: AppColors.fundoClaro,
       surfaceContainerLowest: AppColors.superficieClara,
@@ -17,10 +14,7 @@ abstract final class AppTheme {
   }
 
   static ThemeData get dark {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.ambarEscuro,
-      brightness: Brightness.dark,
-    ).copyWith(
+    final scheme = ColorScheme.fromSeed(seedColor: AppColors.ambarEscuro, brightness: Brightness.dark).copyWith(
       primary: AppColors.ambarEscuro,
       surface: AppColors.fundoEscuro,
       surfaceContainerLowest: AppColors.superficieEscura,
@@ -39,11 +33,7 @@ abstract final class AppTheme {
         foregroundColor: scheme.onSurface,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(
-          color: scheme.onSurface,
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-        ),
+        titleTextStyle: TextStyle(color: scheme.onSurface, fontSize: 22, fontWeight: FontWeight.w700),
       ),
       cardTheme: CardThemeData(
         color: scheme.surfaceContainerLowest,
@@ -62,9 +52,7 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         ),
       ),

@@ -25,10 +25,7 @@ abstract final class CalculadoraResumo {
       grupoNome: grupo.nomeGrupo,
       totalDespesas: Dinheiro.reais(total),
       valorPorPessoa: Dinheiro.reais(porPessoa),
-      participantes: [
-        for (final pessoa in participantes)
-          _linhaDe(pessoa, porPessoa, despesas, pagamentos),
-      ],
+      participantes: [for (final pessoa in participantes) _linhaDe(pessoa, porPessoa, despesas, pagamentos)],
     );
   }
 
@@ -40,11 +37,7 @@ abstract final class CalculadoraResumo {
     required List<Despesa> despesas,
     required List<Pagamento> pagamentos,
   }) {
-    final linha = resumo(
-      grupo: grupo,
-      despesas: despesas,
-      pagamentos: pagamentos,
-    ).de(usuarioId);
+    final linha = resumo(grupo: grupo, despesas: despesas, pagamentos: pagamentos).de(usuarioId);
     return linha?.saldo ?? 0;
   }
 
@@ -69,13 +62,7 @@ abstract final class CalculadoraResumo {
     while (i < devedores.length && j < credores.length) {
       final valor = min(devedores[i].valor, credores[j].valor);
 
-      dividas.add(
-        Divida(
-          devedor: devedores[i].usuario,
-          credor: credores[j].usuario,
-          valor: Dinheiro.reais(valor),
-        ),
-      );
+      dividas.add(Divida(devedor: devedores[i].usuario, credor: credores[j].usuario, valor: Dinheiro.reais(valor)));
 
       devedores[i].valor -= valor;
       credores[j].valor -= valor;
@@ -91,15 +78,9 @@ abstract final class CalculadoraResumo {
     List<Despesa> despesas,
     List<Pagamento> pagamentos,
   ) {
-    final pagou = Dinheiro.somar(
-      despesas.where((d) => d.pagoPor.id == pessoa.id).map((d) => d.valor),
-    );
-    final quitou = Dinheiro.somar(
-      pagamentos.where((p) => p.pagador.id == pessoa.id).map((p) => p.valor),
-    );
-    final recebeu = Dinheiro.somar(
-      pagamentos.where((p) => p.recebedor.id == pessoa.id).map((p) => p.valor),
-    );
+    final pagou = Dinheiro.somar(despesas.where((d) => d.pagoPor.id == pessoa.id).map((d) => d.valor));
+    final quitou = Dinheiro.somar(pagamentos.where((p) => p.pagador.id == pessoa.id).map((p) => p.valor));
+    final recebeu = Dinheiro.somar(pagamentos.where((p) => p.recebedor.id == pessoa.id).map((p) => p.valor));
 
     return ParticipanteResumo(
       usuario: pessoa,

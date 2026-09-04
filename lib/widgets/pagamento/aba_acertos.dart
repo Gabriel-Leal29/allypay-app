@@ -28,9 +28,7 @@ class AbaAcertos extends StatelessWidget {
     final pagamentos = context.watch<PagamentosProvider>();
 
     return switch (pagamentos.status) {
-      PagamentosStatus.carregando => const Center(
-        child: CircularProgressIndicator(),
-      ),
+      PagamentosStatus.carregando => const Center(child: CircularProgressIndicator()),
       PagamentosStatus.erro => ErroCarregamento(
         erro: pagamentos.erro!,
         tituloPadrao: 'Não foi possível carregar os acertos',
@@ -80,8 +78,6 @@ class AbaAcertos extends StatelessWidget {
   }
 
   void _avisar(BuildContext context, String mensagem) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(mensagem)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
   }
 }

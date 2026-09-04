@@ -8,12 +8,7 @@ import 'package:allypay_app/model/auth/usuario.dart';
 /// ao carregar é situação normal, não erro: sem rede, ou com a URL vencida,
 /// cai na inicial em vez de mostrar ícone quebrado.
 class AvatarPerfil extends StatelessWidget {
-  const AvatarPerfil({
-    super.key,
-    required this.usuario,
-    this.raio = 28,
-    this.carregando = false,
-  });
+  const AvatarPerfil({super.key, required this.usuario, this.raio = 28, this.carregando = false});
 
   final Usuario? usuario;
   final double raio;
@@ -32,10 +27,7 @@ class AvatarPerfil extends StatelessWidget {
         child: SizedBox(
           height: raio * 0.8,
           width: raio * 0.8,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: theme.colorScheme.onPrimary,
-          ),
+          child: CircularProgressIndicator(strokeWidth: 2, color: theme.colorScheme.onPrimary),
         ),
       );
     }

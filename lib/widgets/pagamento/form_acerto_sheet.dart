@@ -41,9 +41,7 @@ class FormAcertoSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
         child: FormAcertoSheet(
           candidatos: candidatos,
           aoConfirmar: aoConfirmar,
@@ -62,9 +60,7 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _valorCtrl = TextEditingController(
-    text: widget.valorInicial == null
-        ? null
-        : Formatters.valorParaEdicao(widget.valorInicial!),
+    text: widget.valorInicial == null ? null : Formatters.valorParaEdicao(widget.valorInicial!),
   );
 
   // O objeto da dívida não é o mesmo da lista de participantes, então casamos
@@ -172,27 +168,18 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
                 const SizedBox(height: 4),
                 Text(
                   'Quem paga é você. Registre o que já saiu da sua mão.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 16),
 
                 DropdownButtonFormField<UsuarioResumo>(
                   initialValue: _recebedor,
-                  decoration: const InputDecoration(
-                    labelText: 'Quem recebeu',
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
+                  decoration: const InputDecoration(labelText: 'Quem recebeu', prefixIcon: Icon(Icons.person_outline)),
                   items: [
                     for (final candidato in widget.candidatos)
-                      DropdownMenuItem(
-                        value: candidato,
-                        child: Text(candidato.nome),
-                      ),
+                      DropdownMenuItem(value: candidato, child: Text(candidato.nome)),
                   ],
-                  onChanged: (escolhido) =>
-                      setState(() => _recebedor = escolhido),
+                  onChanged: (escolhido) => setState(() => _recebedor = escolhido),
                   validator: (v) => v == null ? 'Escolha quem recebeu.' : null,
                 ),
                 const SizedBox(height: 16),
@@ -204,25 +191,15 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
                 ),
                 const SizedBox(height: 16),
 
-                CampoData(
-                  data: _dataEscolhida ? _data : null,
-                  aoTocar: _escolherData,
-                ),
+                CampoData(data: _dataEscolhida ? _data : null, aoTocar: _escolherData),
 
-                if (_erro != null) ...[
-                  const SizedBox(height: 16),
-                  ErrorMessage(_erro!),
-                ],
+                if (_erro != null) ...[const SizedBox(height: 16), ErrorMessage(_erro!)],
 
                 const SizedBox(height: 20),
                 FilledButton(
                   onPressed: _salvando ? null : _confirmar,
                   child: _salvando
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Text('Registrar'),
                 ),
               ],

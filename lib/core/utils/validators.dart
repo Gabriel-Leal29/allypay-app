@@ -3,10 +3,7 @@ import 'package:allypay_app/core/utils/formatters.dart';
 abstract final class Validators {
   static final RegExp _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
-  static String? obrigatorio(
-    String? valor, [
-    String mensagem = 'Preencha este campo.',
-  ]) {
+  static String? obrigatorio(String? valor, [String mensagem = 'Preencha este campo.']) {
     return (valor?.trim().isEmpty ?? true) ? mensagem : null;
   }
 

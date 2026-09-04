@@ -7,13 +7,7 @@ import 'package:allypay_app/widgets/selo_pendente.dart';
 
 /// Linha da lista de acertos: "Você pagou Bruna · R$ 30,00 · 02/08".
 class ItemPagamento extends StatelessWidget {
-  const ItemPagamento({
-    super.key,
-    required this.pagamento,
-    required this.usuarioId,
-    this.onTap,
-    this.aoReenviar,
-  });
+  const ItemPagamento({super.key, required this.pagamento, required this.usuarioId, this.onTap, this.aoReenviar});
 
   final Pagamento pagamento;
   final int? usuarioId;
@@ -32,9 +26,7 @@ class ItemPagamento extends StatelessWidget {
 
     // Mesma semântica do resto do app: saiu do seu bolso é vermelho, entrou é
     // verde, entre outras pessoas é neutro.
-    final cor = euPaguei
-        ? semanticas.aPagar
-        : (euRecebi ? semanticas.aReceber : theme.colorScheme.onSurface);
+    final cor = euPaguei ? semanticas.aPagar : (euRecebi ? semanticas.aReceber : theme.colorScheme.onSurface);
 
     final pagador = euPaguei ? 'Você' : pagamento.pagador.nome;
     final recebedor = euRecebi ? 'você' : pagamento.recebedor.nome;
@@ -49,14 +41,8 @@ class ItemPagamento extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 20,
-                backgroundColor: theme.colorScheme.primary.withValues(
-                  alpha: 0.15,
-                ),
-                child: Icon(
-                  Icons.handshake_outlined,
-                  size: 20,
-                  color: theme.colorScheme.primary,
-                ),
+                backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                child: Icon(Icons.handshake_outlined, size: 20, color: theme.colorScheme.primary),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -69,10 +55,7 @@ class ItemPagamento extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (pagamento.pendente) ...[
-                      const SizedBox(height: 4),
-                      SeloPendente(aoReenviar: aoReenviar),
-                    ],
+                    if (pagamento.pendente) ...[const SizedBox(height: 4), SeloPendente(aoReenviar: aoReenviar)],
                   ],
                 ),
               ),
@@ -82,17 +65,12 @@ class ItemPagamento extends StatelessWidget {
                 children: [
                   Text(
                     Formatters.dinheiro(pagamento.valor),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: cor,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: theme.textTheme.titleSmall?.copyWith(color: cor, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     Formatters.diaMes(pagamento.data),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),

@@ -12,10 +12,7 @@ class AuthApi {
   Future<AuthSession> enviarLogin(String email, String senha) {
     return chamarApi(() async {
       try {
-        final resposta = await _dio.post<Map<String, dynamic>>(
-          '/auth/login',
-          data: {'email': email, 'senha': senha},
-        );
+        final resposta = await _dio.post<Map<String, dynamic>>('/auth/login', data: {'email': email, 'senha': senha});
         return AuthSession.fromJson(resposta.data!);
       } on DioException catch (e) {
         if (e.response?.statusCode != 401) rethrow;
@@ -30,33 +27,18 @@ class AuthApi {
     });
   }
 
-  Future<void> enviarCadastro({
-    required String nome,
-    required String email,
-    required String senha,
-  }) {
-    return chamarApi(
-      () => _dio.post<void>(
-        '/auth/register',
-        data: {'nome': nome, 'email': email, 'senha': senha},
-      ),
-    );
+  Future<void> enviarCadastro({required String nome, required String email, required String senha}) {
+    return chamarApi(() => _dio.post<void>('/auth/register', data: {'nome': nome, 'email': email, 'senha': senha}));
   }
 
   Future<AuthSession> enviarRefresh(String refreshToken) {
     return chamarApi(() async {
-      final resposta = await _dio.post<Map<String, dynamic>>(
-        '/auth/refresh',
-        data: {'refreshToken': refreshToken},
-      );
+      final resposta = await _dio.post<Map<String, dynamic>>('/auth/refresh', data: {'refreshToken': refreshToken});
       return AuthSession.fromJson(resposta.data!);
     });
   }
 
   Future<void> enviarLogout(String refreshToken) {
-    return chamarApi(
-      () =>
-          _dio.post<void>('/auth/logout', data: {'refreshToken': refreshToken}),
-    );
+    return chamarApi(() => _dio.post<void>('/auth/logout', data: {'refreshToken': refreshToken}));
   }
 }

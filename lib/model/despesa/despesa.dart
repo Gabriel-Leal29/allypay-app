@@ -74,9 +74,7 @@ class Despesa {
       descricao: descricao ?? this.descricao,
       valor: valor ?? this.valor,
       data: data ?? this.data,
-      categoria: identical(categoria, _naoInformada)
-          ? this.categoria
-          : categoria as Categoria?,
+      categoria: identical(categoria, _naoInformada) ? this.categoria : categoria as Categoria?,
       grupoId: grupoId,
       grupoLocal: grupoLocal,
       grupoNome: grupoNome,
