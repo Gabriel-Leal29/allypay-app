@@ -4,6 +4,9 @@ import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/despesa/categoria.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 
+/// Sentinela do [Despesa.copyWith]: separa "não passei" de "passei null".
+const Object _naoInformada = Object();
+
 class Despesa {
   const Despesa({
     this.id,
@@ -46,15 +49,42 @@ class Despesa {
   /// Vai no header `Idempotency-Key` quando esta despesa subir.
   final String? chaveIdempotencia;
 
-
   /// Categoria para exibir — cai em "Outros 📦" quando não há uma.
   Categoria get categoriaExibida => categoria ?? Categoria.outros;
 
   bool get pendente => estadoSync.pendente;
 
   /// Editar e excluir valem offline: o que exige dono é a autoria.
-  bool podeEditar(int? usuarioId) =>
-      idLocal != null && pagoPor.id == usuarioId;
+  bool podeEditar(int? usuarioId) => idLocal != null && pagoPor.id == usuarioId;
+
+  /// Só os campos que uma escrita muda. O resto é identidade da linha e não
+  /// muda depois que ela nasce.
+  Despesa copyWith({
+    int? id,
+    String? descricao,
+    double? valor,
+    DateTime? data,
+    // `Object?` porque a categoria pode virar null de verdade ao editar.
+    Object? categoria = _naoInformada,
+    EstadoSync? estadoSync,
+  }) {
+    return Despesa(
+      id: id ?? this.id,
+      idLocal: idLocal,
+      descricao: descricao ?? this.descricao,
+      valor: valor ?? this.valor,
+      data: data ?? this.data,
+      categoria: identical(categoria, _naoInformada)
+          ? this.categoria
+          : categoria as Categoria?,
+      grupoId: grupoId,
+      grupoLocal: grupoLocal,
+      grupoNome: grupoNome,
+      pagoPor: pagoPor,
+      estadoSync: estadoSync ?? this.estadoSync,
+      chaveIdempotencia: chaveIdempotencia,
+    );
+  }
 
   /// Mesma ordem da API (`data,id` desc). Despesa pendente ainda não tem id e
   /// é, por definição, a mais nova do dia: fica no topo.

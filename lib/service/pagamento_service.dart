@@ -71,7 +71,8 @@ class PagamentoService {
     );
 
     try {
-      await enviarPendente(idLocal);
+      final enviado = await enviarPendente(idLocal);
+      if (enviado != null) return enviado;
     } on ApiException catch (e) {
       // Sem rede o acerto fica pendente; recusa de conteúdo desfaz o rascunho
       // e devolve o erro ao formulário, que ainda está aberto.
@@ -80,6 +81,7 @@ class PagamentoService {
         rethrow;
       }
     }
+    // Só chega aqui quando o acerto continuou na fila: aí o disco é a fonte.
     return (await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal))!;
   }
 
@@ -103,18 +105,16 @@ class PagamentoService {
     }
   }
 
-  /// O estado da linha diz qual verbo usar.
-  Future<void> enviarPendente(int idLocal) async {
+  Future<Pagamento?> enviarPendente(int idLocal) async {
     final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(
       idLocal,
     );
-    if (pagamento == null || !pagamento.pendente) return;
+    if (pagamento == null || !pagamento.pendente) return pagamento;
 
-    final grupoRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(
-      pagamento.grupoLocal!,
-    );
+    // O id do grupo no servidor já veio junto com o acerto.
+    final grupoRemoto = pagamento.grupoId;
     // O grupo dele também está na fila: sobe depois que o grupo tiver id.
-    if (grupoRemoto == null) return;
+    if (grupoRemoto == null) return null;
 
     try {
       switch (pagamento.estadoSync) {
@@ -128,8 +128,8 @@ class PagamentoService {
             data: Datas.paraEnvio(pagamento.data),
             chaveIdempotencia: pagamento.chaveIdempotencia,
           );
-          await _pagamentosRepository.marcarPagamentoSincronizado(
-            idLocal,
+          return _pagamentosRepository.marcarPagamentoSincronizado(
+            pagamento,
             registrado,
           );
 
@@ -139,16 +139,17 @@ class PagamentoService {
             pagamento.id!,
           );
           await _pagamentosRepository.apagarPagamento(idLocal);
+          return null;
 
         case EstadoSync.sincronizado:
-          return;
+          return pagamento;
       }
     } on ApiException catch (e) {
       // 404 estornando é sucesso disfarçado: já não existe do outro lado.
       if (pagamento.estadoSync == EstadoSync.exclusaoPendente &&
           e.tipo == TipoFalha.naoEncontrado) {
         await _pagamentosRepository.apagarPagamento(idLocal);
-        return;
+        return null;
       }
       rethrow;
     }
