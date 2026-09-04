@@ -18,7 +18,6 @@ class Pagamento {
     this.chaveIdempotencia,
   });
 
-  /// Id no servidor. Null enquanto o acerto não subiu.
   final int? id;
 
   final int? idLocal;
@@ -39,13 +38,28 @@ class Pagamento {
 
   final EstadoSync estadoSync;
 
-  /// Vai no header `Idempotency-Key` quando este acerto subir.
   final String? chaveIdempotencia;
 
   bool get pendente => estadoSync.pendente;
 
   /// Só quem registrou pode estornar (403 para os demais).
   bool podeEstornar(int? usuarioId) => idLocal != null && usuarioId != null && pagador.id == usuarioId;
+
+  Pagamento copyWith({int? id, double? valor, DateTime? data, EstadoSync? estadoSync}) {
+    return Pagamento(
+      id: id ?? this.id,
+      idLocal: idLocal,
+      valor: valor ?? this.valor,
+      data: data ?? this.data,
+      grupoId: grupoId,
+      grupoLocal: grupoLocal,
+      grupoNome: grupoNome,
+      pagador: pagador,
+      recebedor: recebedor,
+      estadoSync: estadoSync ?? this.estadoSync,
+      chaveIdempotencia: chaveIdempotencia,
+    );
+  }
 
   static int maisRecentePrimeiro(Pagamento a, Pagamento b) {
     final porData = b.data.compareTo(a.data);
