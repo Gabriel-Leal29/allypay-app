@@ -88,6 +88,11 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido));
   }
 
+  void _irParaRecuperacao({required SavedAccount? conta}) {
+    final usaEmailDaConta = conta != null && !_usarOutraConta;
+    context.pushNamed(AppRoutes.esqueciSenha, extra: usaEmailDaConta ? conta.email : _emailCtrl.text.trim());
+  }
+
   void _entrarComOutraConta() {
     setState(() {
       _usarOutraConta = true;
@@ -175,6 +180,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: auth.entrando
                             ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                             : const Text('Entrar'),
+                      ),
+                      TextButton(
+                        onPressed: auth.entrando ? null : () => _irParaRecuperacao(conta: conta),
+                        child: const Text('Esqueci minha senha'),
                       ),
                       TextButton(
                         onPressed: auth.entrando ? null : () => context.pushNamed(AppRoutes.registro),
