@@ -39,52 +39,56 @@ class GrupoService {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(idLocal);
     if (idRemoto == null) return lerCachePorId(idLocal);
 
-    await _gruposRepository.salvarGrupoDaApi(await _grupoApi.baixarGrupoPorId(idRemoto));
-    return lerCachePorId(idLocal);
+    final salvo = await _gruposRepository.salvarGrupoDaApi(await _grupoApi.baixarGrupoPorId(idRemoto));
+    // Null = a linha local está pendente e não foi tocada; aí o cache manda.
+    return salvo ?? await lerCachePorId(idLocal);
   }
 
   Future<Grupo> criar(String nomeGrupo, {required UsuarioResumo dono}) async {
-    final idLocal = await _gruposRepository.salvarCriacaoDoGrupo(
+    final grupo = await _gruposRepository.salvarCriacaoDoGrupo(
       nomeGrupo: nomeGrupo,
       dono: dono,
       chaveIdempotencia: Identificador.uuidV4(),
     );
 
     try {
-      await enviarPendente(idLocal);
+      return await enviarPendente(grupo);
     } on ApiException catch (e) {
       // Sem rede o grupo fica pendente; recusa de conteúdo desfaz o rascunho
       // e devolve o erro ao formulário, que ainda está aberto.
       if (!e.falhaDeRede) {
-        await _gruposRepository.apagarGrupoComFilhos(idLocal);
+        await _gruposRepository.apagarGrupoComFilhos(grupo.idLocal!);
         rethrow;
       }
+      return grupo;
     }
-    return (await lerCachePorId(idLocal))!;
   }
 
   Future<Grupo> renomear(int idLocal, String nomeGrupo) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(idLocal);
 
-    // Renomear um grupo que ainda não subiu é só trocar o nome do rascunho.
+    // Renomear um grupo que ainda não subiu é só trocar o nome do rascunho —
+    // e só nesse caso vale a pena ler o grupo inteiro do disco.
     if (idRemoto == null) {
-      await _gruposRepository.salvarEdicaoDoGrupo(idLocal, nomeGrupo);
-    } else {
-      await _gruposRepository.salvarGrupoDaApi(await _grupoApi.enviarEdicaoDeGrupo(idRemoto, nomeGrupo));
+      return _gruposRepository.salvarEdicaoDoGrupo(await _exigirCache(idLocal), nomeGrupo);
     }
-    return (await lerCachePorId(idLocal))!;
+
+    final salvo = await _gruposRepository.salvarGrupoDaApi(await _grupoApi.enviarEdicaoDeGrupo(idRemoto, nomeGrupo));
+    return salvo ?? await _exigirCache(idLocal);
   }
 
   Future<Grupo> adicionarParticipante(int idLocal, String email) async {
     final idRemoto = await _exigirIdRemoto(idLocal);
-    await _gruposRepository.salvarGrupoDaApi(await _grupoApi.enviarAdicaoDeParticipante(idRemoto, email));
-    return (await lerCachePorId(idLocal))!;
+    final salvo = await _gruposRepository.salvarGrupoDaApi(await _grupoApi.enviarAdicaoDeParticipante(idRemoto, email));
+    return salvo ?? await _exigirCache(idLocal);
   }
 
   Future<Grupo> removerParticipante(int idLocal, int usuarioId) async {
     final idRemoto = await _exigirIdRemoto(idLocal);
-    await _gruposRepository.salvarGrupoDaApi(await _grupoApi.enviarRemocaoDeParticipante(idRemoto, usuarioId));
-    return (await lerCachePorId(idLocal))!;
+    final salvo = await _gruposRepository.salvarGrupoDaApi(
+      await _grupoApi.enviarRemocaoDeParticipante(idRemoto, usuarioId),
+    );
+    return salvo ?? await _exigirCache(idLocal);
   }
 
   /// Grupo que nunca subiu morre no aparelho, com o que estava dentro dele.
@@ -96,23 +100,41 @@ class GrupoService {
 
   /// As despesas e acertos do grupo esperam por este momento: sem id remoto,
   /// eles não têm para onde ir.
-  Future<void> enviarPendente(int idLocal) async {
-    final grupo = await _gruposRepository.buscarGrupoPorIdLocal(idLocal);
-    if (grupo == null || !grupo.pendente || grupo.id != null) return;
+  ///
+  /// Diferente de despesa e acerto, aqui nunca devolve null: grupo não tem fila
+  /// de exclusão, então a linha não some no meio do envio.
+  Future<Grupo> enviarPendente(Grupo grupo) async {
+    if (!grupo.pendente || grupo.id != null) return grupo;
 
     final criado = await _grupoApi.enviarCriacaoDeGrupo(grupo.nomeGrupo, chaveIdempotencia: grupo.chaveIdempotencia);
-    await _gruposRepository.marcarGrupoSincronizado(idLocal, criado);
+    return _gruposRepository.marcarGrupoSincronizado(grupo, criado);
+  }
+
+  /// Para quem só tem o id em mãos — a tela, que segura um objeto que já pode
+  /// ter envelhecido.
+  Future<Grupo?> enviarPendentePorId(int idLocal) async {
+    final grupo = await _gruposRepository.buscarGrupoPorIdLocal(idLocal);
+    if (grupo == null) return null;
+    return enviarPendente(grupo);
   }
 
   Future<void> enviarPendentes() async {
     for (final pendente in await _gruposRepository.buscarGruposPendentes()) {
       try {
-        await enviarPendente(pendente.idLocal!);
+        await enviarPendente(pendente);
       } on ApiException catch (e) {
         // Um grupo recusado não pode travar a fila inteira.
         debugPrint('Grupo ${pendente.idLocal} não subiu: ${e.message}');
       }
     }
+  }
+
+  Future<Grupo> _exigirCache(int idLocal) async {
+    final grupo = await _gruposRepository.buscarGrupoPorIdLocal(idLocal);
+    if (grupo == null) {
+      throw ApiException.inesperada(StateError('Grupo nao esta no cache do aparelho.'));
+    }
+    return grupo;
   }
 
   Future<int> _exigirIdRemoto(int idLocal) async {
