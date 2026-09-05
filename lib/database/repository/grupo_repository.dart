@@ -36,8 +36,19 @@ class GrupoRepository {
               ..where((g) => g.estadoSync.equalsValue(EstadoSync.criacaoPendente))
               ..orderBy([(g) => OrderingTerm.asc(g.idLocal)]))
             .get();
+    if (linhas.isEmpty) return const [];
 
-    return [for (final linha in linhas) _paraModelo(linha, await _buscarParticipantes(linha.idLocal))];
+    final ids = [for (final linha in linhas) linha.idLocal];
+    final participantes = await (_db.select(_db.participantes)..where((p) => p.grupoLocal.isIn(ids))).get();
+
+    final porGrupo = <int, List<UsuarioResumo>>{};
+    for (final participante in participantes) {
+      porGrupo
+          .putIfAbsent(participante.grupoLocal, () => [])
+          .add(UsuarioResumo(id: participante.usuarioId, nome: participante.nome));
+    }
+
+    return [for (final linha in linhas) _paraModelo(linha, porGrupo[linha.idLocal] ?? const [])];
   }
 
   Future<Grupo?> buscarGrupoPorIdLocal(int idLocal) async {
@@ -51,12 +62,12 @@ class GrupoRepository {
   Future<int?> buscarIdRemotoDoGrupo(int idLocal) async => (await _linha(idLocal))?.idRemoto;
 
   /// Quem cria já entra como participante — é o que a API faz do lado dela.
-  Future<int> salvarCriacaoDoGrupo({
+  Future<Grupo> salvarCriacaoDoGrupo({
     required String nomeGrupo,
     required UsuarioResumo dono,
     required String chaveIdempotencia,
-  }) {
-    return _db.transaction(() async {
+  }) async {
+    final idLocal = await _db.transaction(() async {
       final idLocal = await _db
           .into(_db.grupos)
           .insert(
@@ -73,16 +84,26 @@ class GrupoRepository {
           .insert(ParticipantesCompanion.insert(grupoLocal: idLocal, usuarioId: dono.id, nome: dono.nome));
       return idLocal;
     });
+
+    return Grupo(
+      idLocal: idLocal,
+      nomeGrupo: nomeGrupo,
+      dono: dono,
+      participantes: [dono],
+      estadoSync: EstadoSync.criacaoPendente,
+      chaveIdempotencia: chaveIdempotencia,
+    );
   }
 
-  Future<void> salvarEdicaoDoGrupo(int idLocal, String nomeGrupo) {
-    return (_db.update(
+  Future<Grupo> salvarEdicaoDoGrupo(Grupo atual, String nomeGrupo) async {
+    await (_db.update(
       _db.grupos,
-    )..where((g) => g.idLocal.equals(idLocal))).write(GruposCompanion(nomeGrupo: Value(nomeGrupo)));
+    )..where((g) => g.idLocal.equals(atual.idLocal!))).write(GruposCompanion(nomeGrupo: Value(nomeGrupo)));
+    return atual.copyWith(nomeGrupo: nomeGrupo);
   }
 
-  Future<void> marcarGrupoSincronizado(int idLocal, Grupo daApi) async {
-    await (_db.update(_db.grupos)..where((g) => g.idLocal.equals(idLocal))).write(
+  Future<Grupo> marcarGrupoSincronizado(Grupo local, Grupo daApi) async {
+    await (_db.update(_db.grupos)..where((g) => g.idLocal.equals(local.idLocal!))).write(
       GruposCompanion(
         idRemoto: Value(daApi.id),
         nomeGrupo: Value(daApi.nomeGrupo),
@@ -91,7 +112,15 @@ class GrupoRepository {
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
-    await _salvarParticipantes(idLocal, daApi.participantes);
+    await _salvarParticipantes(local.idLocal!, daApi.participantes);
+
+    return local.copyWith(
+      id: daApi.id,
+      nomeGrupo: daApi.nomeGrupo,
+      dono: daApi.dono,
+      participantes: daApi.participantes,
+      estadoSync: EstadoSync.sincronizado,
+    );
   }
 
   /// O nome do usuário está copiado em `participantes` e no dono do grupo.
@@ -118,30 +147,38 @@ class GrupoRepository {
     });
   }
 
-  Future<void> salvarGrupoDaApi(Grupo grupo) => salvarGruposDaApi([grupo], primeiraPagina: false);
+  /// `null` quando a linha local está pendente: o rascunho do usuário vence e
+  /// nada foi gravado.
+  Future<Grupo?> salvarGrupoDaApi(Grupo grupo) {
+    return _db.transaction(() async {
+      final salvo = await _upsert(grupo);
+      if (salvo != null) await _salvarParticipantes(salvo.idLocal!, grupo.participantes);
+      return salvo;
+    });
+  }
 
   /// Na primeira página, o que o servidor não mandou saiu do ar para este
   /// usuário.
   Future<void> salvarGruposDaApi(List<Grupo> grupos, {required bool primeiraPagina}) async {
     await _db.transaction(() async {
       for (final grupo in grupos) {
-        final idLocal = await _upsert(grupo);
-        if (idLocal != null) {
-          await _salvarParticipantes(idLocal, grupo.participantes);
+        final salvo = await _upsert(grupo);
+        if (salvo != null) {
+          await _salvarParticipantes(salvo.idLocal!, grupo.participantes);
         }
       }
       if (primeiraPagina) await _apagarSumidos(grupos);
     });
   }
 
-  /// Devolve o idLocal gravado, ou null quando a linha local está pendente e
-  /// não deve ser tocada: o que o usuário escreveu offline sobe depois e é ele
-  /// que deve prevalecer.
-  Future<int?> _upsert(Grupo grupo) async {
+  /// Devolve o grupo como ficou gravado, ou null quando a linha local está
+  /// pendente e não deve ser tocada: o que o usuário escreveu offline sobe
+  /// depois e é ele que deve prevalecer.
+  Future<Grupo?> _upsert(Grupo grupo) async {
     final existente = await (_db.select(_db.grupos)..where((g) => g.idRemoto.equals(grupo.id!))).getSingleOrNull();
 
     if (existente == null) {
-      return _db
+      final idLocal = await _db
           .into(_db.grupos)
           .insert(
             GruposCompanion.insert(
@@ -152,6 +189,7 @@ class GrupoRepository {
               estadoSync: EstadoSync.sincronizado,
             ),
           );
+      return _daApiNaLinha(grupo, idLocal, null);
     }
 
     if (existente.estadoSync.pendente) return null;
@@ -164,7 +202,18 @@ class GrupoRepository {
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
-    return existente.idLocal;
+    return _daApiNaLinha(grupo, existente.idLocal, existente.chaveIdempotencia);
+  }
+
+  Grupo _daApiNaLinha(Grupo daApi, int idLocal, String? chaveIdempotencia) {
+    return Grupo(
+      id: daApi.id,
+      idLocal: idLocal,
+      nomeGrupo: daApi.nomeGrupo,
+      dono: daApi.dono,
+      participantes: daApi.participantes,
+      chaveIdempotencia: chaveIdempotencia,
+    );
   }
 
   Future<void> _salvarParticipantes(int grupoLocal, List<UsuarioResumo> participantes) async {

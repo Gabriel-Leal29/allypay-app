@@ -2,6 +2,9 @@ import 'package:allypay_app/core/utils/json_parse.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 
+/// Sentinela do [Grupo.copyWith]: separa "não passei" de "passei null".
+const Object _naoInformado = Object();
+
 class Grupo {
   const Grupo({
     this.id,
@@ -44,6 +47,26 @@ class Grupo {
   /// Convidar alguém exige buscar o usuário pelo e-mail no servidor, então não
   /// dá para fazer num grupo que ainda nem existe lá.
   bool podeConvidar(int? usuarioId) => podeGerenciar(usuarioId) && id != null;
+
+  /// Só os campos que uma escrita muda. O resto é identidade da linha.
+  Grupo copyWith({
+    int? id,
+    String? nomeGrupo,
+    // `Object?` porque grupo antigo da API pode vir sem dono.
+    Object? dono = _naoInformado,
+    List<UsuarioResumo>? participantes,
+    EstadoSync? estadoSync,
+  }) {
+    return Grupo(
+      id: id ?? this.id,
+      idLocal: idLocal,
+      nomeGrupo: nomeGrupo ?? this.nomeGrupo,
+      dono: identical(dono, _naoInformado) ? this.dono : dono as UsuarioResumo?,
+      participantes: participantes ?? this.participantes,
+      estadoSync: estadoSync ?? this.estadoSync,
+      chaveIdempotencia: chaveIdempotencia,
+    );
+  }
 
   factory Grupo.fromJson(Map<String, dynamic> json) {
     final lista = json['participantes'] as List<dynamic>? ?? const [];
