@@ -2,6 +2,7 @@ import 'package:allypay_app/core/utils/formatters.dart';
 
 abstract final class Validators {
   static final RegExp _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final RegExp _codigo = RegExp(r'^\d{6}$');
 
   static String? obrigatorio(String? valor, [String mensagem = 'Preencha este campo.']) {
     return (valor?.trim().isEmpty ?? true) ? mensagem : null;
@@ -45,6 +46,13 @@ abstract final class Validators {
   static String? senhaNova(String? valor) {
     if (valor == null || valor.isEmpty) return 'Crie uma senha.';
     if (valor.length < 6) return 'A senha precisa ter ao menos 6 caracteres.';
+    return null;
+  }
+
+  static String? codigo(String? valor) {
+    final codigo = valor?.trim() ?? '';
+    if (codigo.isEmpty) return 'Informe o código que enviamos por e-mail.';
+    if (!_codigo.hasMatch(codigo)) return 'O código tem 6 dígitos.';
     return null;
   }
 }
