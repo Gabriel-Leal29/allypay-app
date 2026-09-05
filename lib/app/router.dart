@@ -11,7 +11,9 @@ import 'package:allypay_app/providers/grupo_detalhe_provider.dart';
 import 'package:allypay_app/providers/grupos_provider.dart';
 import 'package:allypay_app/providers/pagamentos_provider.dart';
 import 'package:allypay_app/providers/resumo_provider.dart';
+import 'package:allypay_app/screens/auth/esqueci_senha_screen.dart';
 import 'package:allypay_app/screens/auth/login_screen.dart';
+import 'package:allypay_app/screens/auth/redefinir_senha_screen.dart';
 import 'package:allypay_app/screens/auth/register_screen.dart';
 import 'package:allypay_app/screens/auth/splash_screen.dart';
 import 'package:allypay_app/screens/dashboard/dashboard_screen.dart';
@@ -32,6 +34,10 @@ abstract final class AppRoutes {
   static const loginPath = '/login';
   static const registro = 'registro';
   static const registroPath = '/registro';
+  static const esqueciSenha = 'esqueci-senha';
+  static const esqueciSenhaPath = '/esqueci-senha';
+  static const redefinirSenha = 'redefinir-senha';
+  static const redefinirSenhaPath = '/redefinir-senha';
 
   static const inicio = 'inicio';
   static const grupos = 'grupos';
@@ -42,6 +48,15 @@ abstract final class AppRoutes {
   static const grupoDetalhe = 'grupo-detalhe';
   static const grupoIdParam = 'grupoId';
 }
+
+/// Telas que existem sem sessão. Deslogado, tudo fora daqui cai no login;
+/// logado, estar em qualquer uma delas manda para o início.
+const _rotasDeEntrada = {
+  AppRoutes.loginPath,
+  AppRoutes.registroPath,
+  AppRoutes.esqueciSenhaPath,
+  AppRoutes.redefinirSenhaPath,
+};
 
 /// Quem está lançando: offline não há servidor para carimbar o "pago por".
 /// Estas rotas só existem autenticadas, então o fallback nunca é usado.
@@ -59,17 +74,16 @@ GoRouter createRouter(AuthProvider auth) {
       final status = auth.status;
       final local = state.matchedLocation;
       final noSplash = local == AppRoutes.splashPath;
-      final noLogin = local == AppRoutes.loginPath;
-      final noRegistro = local == AppRoutes.registroPath;
+      final naEntrada = _rotasDeEntrada.contains(local);
 
       switch (status) {
         case AuthStatus.unknown:
           return noSplash ? null : AppRoutes.splashPath;
         case AuthStatus.unauthenticated:
-          return (noLogin || noRegistro) ? null : AppRoutes.loginPath;
+          return naEntrada ? null : AppRoutes.loginPath;
         // Logado: tira das telas de entrada.
         case AuthStatus.authenticated:
-          return (noSplash || noLogin || noRegistro) ? '/' : null;
+          return (noSplash || naEntrada) ? '/' : null;
       }
     },
     routes: [
@@ -79,6 +93,20 @@ GoRouter createRouter(AuthProvider auth) {
         path: AppRoutes.registroPath,
         name: AppRoutes.registro,
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.esqueciSenhaPath,
+        name: AppRoutes.esqueciSenha,
+        builder: (context, state) => EsqueciSenhaScreen(emailInicial: state.extra as String?),
+      ),
+      GoRoute(
+        path: AppRoutes.redefinirSenhaPath,
+        name: AppRoutes.redefinirSenha,
+        builder: (context, state) {
+          final email = state.extra;
+          if (email is! String || email.isEmpty) return const EsqueciSenhaScreen();
+          return RedefinirSenhaScreen(email: email);
+        },
       ),
       StatefulShellRoute.indexedStack(
         // Os providers das abas vivem na casca, não em cada rota: assim uma aba

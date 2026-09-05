@@ -133,6 +133,17 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> solicitarCodigoDeRecuperacao(String email) => _api.enviarSolicitacaoDeCodigo(email);
+
+  Future<void> redefinirSenha({required String email, required String codigo, required String senhaNova}) async {
+    await _api.enviarRedefinicaoDeSenha(email: email, codigo: codigo, senhaNova: senhaNova);
+
+    await _storage.limparTokens();
+    _temSessaoSalva = false;
+    _usuario = null;
+    _definirStatus(AuthStatus.unauthenticated);
+  }
+
   /// O service sobe o nome e acerta o cache; aqui fica só o que é estado de
   /// sessão — o usuário em memória e a conta salva do card de login.
   Future<void> editarNome(String nome) async {

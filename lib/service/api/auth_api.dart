@@ -41,4 +41,14 @@ class AuthApi {
   Future<void> enviarLogout(String refreshToken) {
     return chamarApi(() => _dio.post<void>('/auth/logout', data: {'refreshToken': refreshToken}));
   }
+
+  Future<void> enviarSolicitacaoDeCodigo(String email) {
+    return chamarApi(() => _dio.post<void>('/auth/esqueci-senha', data: {'email': email}));
+  }
+
+  Future<void> enviarRedefinicaoDeSenha({required String email, required String codigo, required String senhaNova}) {
+    return chamarApi(
+      () => _dio.post<void>('/auth/redefinir-senha', data: {'email': email, 'codigo': codigo, 'senhaNova': senhaNova}),
+    );
+  }
 }
