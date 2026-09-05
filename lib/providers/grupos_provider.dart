@@ -119,7 +119,7 @@ class GruposProvider extends ChangeNotifier {
     final idLocal = grupo.idLocal;
     if (idLocal == null) return;
     try {
-      await _grupoService.enviarPendente(idLocal);
+      await _grupoService.enviarPendentePorId(idLocal);
     } finally {
       await _lerDoBanco();
       notifyListeners();
