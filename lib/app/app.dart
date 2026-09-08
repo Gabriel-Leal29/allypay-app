@@ -42,6 +42,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
   late final AppDatabase _db;
   late final AuthProvider _auth;
   late final ConexaoProvider _conexao;
+  late final SincronizacaoRepository _sincronizacaoRepository;
   late final GrupoService _grupoService;
   late final DespesaService _despesaService;
   late final PagamentoService _pagamentoService;
@@ -76,7 +77,9 @@ class _AllyPayAppState extends State<AllyPayApp> {
       perfilService: PerfilService(UsuarioApi(dio), gruposRepository, despesasRepository, pagamentosRepository),
       storage: storage,
     );
-    _conexao = ConexaoProvider(SincronizacaoRepository(_db));
+    // Guardado num campo porque o badge de confirmações também precisa dele.
+    _sincronizacaoRepository = SincronizacaoRepository(_db);
+    _conexao = ConexaoProvider(_sincronizacaoRepository);
 
     conexaoInterceptor.aoMudar = (apiRespondeu) => _conexao.registrar(apiRespondeu: apiRespondeu);
 
@@ -103,6 +106,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
         Provider.value(value: _db),
         ChangeNotifierProvider.value(value: _auth),
         ChangeNotifierProvider.value(value: _conexao),
+        Provider.value(value: _sincronizacaoRepository),
         Provider.value(value: _grupoService),
         Provider.value(value: _despesaService),
         Provider.value(value: _pagamentoService),

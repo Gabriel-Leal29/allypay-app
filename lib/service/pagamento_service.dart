@@ -7,6 +7,7 @@ import 'package:allypay_app/database/repository/grupo_repository.dart';
 import 'package:allypay_app/database/repository/pagamento_repository.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/pagamento/pagamento.dart';
+import 'package:allypay_app/model/pagamento/status_pagamento.dart';
 import 'package:allypay_app/model/pagina.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 import 'package:allypay_app/service/api/pagamento_api.dart';
@@ -115,6 +116,14 @@ class PagamentoService {
           await _pagamentosRepository.apagarPagamento(idLocal);
           return null;
 
+        case EstadoSync.confirmacaoPendente:
+          final confirmado = await _pagamentoApi.enviarConfirmacaoDePagamento(grupoRemoto, pagamento.id!);
+          return _pagamentosRepository.marcarPagamentoSincronizado(pagamento, confirmado);
+
+        case EstadoSync.rejeicaoPendente:
+          final rejeitado = await _pagamentoApi.enviarRejeicaoDePagamento(grupoRemoto, pagamento.id!);
+          return _pagamentosRepository.marcarPagamentoSincronizado(pagamento, rejeitado);
+
         case EstadoSync.sincronizado:
           return pagamento;
       }
@@ -124,7 +133,45 @@ class PagamentoService {
         await _pagamentosRepository.apagarPagamento(idLocal);
         return null;
       }
-      rethrow;
+      return _resolverDecisaoRecusada(pagamento, e);
+    }
+  }
+
+  Future<Pagamento?> _resolverDecisaoRecusada(Pagamento pagamento, ApiException erro) async {
+    final decidindo =
+        pagamento.estadoSync == EstadoSync.confirmacaoPendente || pagamento.estadoSync == EstadoSync.rejeicaoPendente;
+    if (!decidindo || erro.falhaDeRede) throw erro;
+
+    if (erro.tipo == TipoFalha.naoEncontrado) {
+      await _pagamentosRepository.apagarPagamento(pagamento.idLocal!);
+      return null;
+    }
+
+    // Volta para o único status de onde se decide; o próximo sync traz a
+    // verdade do servidor por cima.
+    await _pagamentosRepository.salvarStatusDoPagamento(pagamento, StatusPagamento.aguardandoConfirmacao);
+    throw erro;
+  }
+
+  Future<Pagamento> confirmar(int idLocal) => _decidir(idLocal, confirmou: true);
+
+  Future<Pagamento> rejeitar(int idLocal) => _decidir(idLocal, confirmou: false);
+
+  Future<Pagamento> _decidir(int idLocal, {required bool confirmou}) async {
+    final atual = await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal);
+    if (atual == null) {
+      throw ApiException.inesperada(StateError('Acerto nao esta no cache do aparelho.'));
+    }
+
+    final decidido = await _pagamentosRepository.salvarDecisaoDoPagamento(atual, confirmou: confirmou);
+
+    try {
+      return (await enviarPendente(decidido)) ?? decidido;
+    } on ApiException catch (e) {
+      // Sem rede a decisão fica na fila e já vale no saldo; recusa do servidor
+      // já foi desfeita no `_resolverDecisaoRecusada`.
+      if (!e.falhaDeRede) rethrow;
+      return decidido;
     }
   }
 

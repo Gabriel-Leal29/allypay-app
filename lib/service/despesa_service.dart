@@ -160,6 +160,10 @@ class DespesaService {
           await _despesasRepository.apagarDespesa(idLocal);
           return null;
 
+        // Confirmação e rejeição são estados só de pagamento; despesa nunca
+        // entra neles, e se entrasse não haveria o que enviar.
+        case EstadoSync.confirmacaoPendente:
+        case EstadoSync.rejeicaoPendente:
         case EstadoSync.sincronizado:
           return despesa;
       }

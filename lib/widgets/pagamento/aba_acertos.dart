@@ -16,12 +16,18 @@ class AbaAcertos extends StatelessWidget {
     required this.aoRegistrar,
     this.aoTocarPagamento,
     this.aoReenviarPagamento,
+    this.aoConfirmarPagamento,
+    this.aoRejeitarPagamento,
+    this.decidindoIdLocal,
   });
 
   final int? usuarioId;
   final VoidCallback aoRegistrar;
   final ValueChanged<Pagamento>? aoTocarPagamento;
   final ValueChanged<Pagamento>? aoReenviarPagamento;
+  final ValueChanged<Pagamento>? aoConfirmarPagamento;
+  final ValueChanged<Pagamento>? aoRejeitarPagamento;
+  final int? decidindoIdLocal;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +52,9 @@ class AbaAcertos extends StatelessWidget {
                 aoCarregarMais: () => _carregarMais(context),
                 aoTocar: aoTocarPagamento,
                 aoReenviar: aoReenviarPagamento,
+                aoConfirmar: aoConfirmarPagamento,
+                aoRejeitar: aoRejeitarPagamento,
+                decidindoIdLocal: decidindoIdLocal,
               ),
       ),
     };

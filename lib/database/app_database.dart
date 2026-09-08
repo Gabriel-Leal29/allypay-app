@@ -5,6 +5,7 @@ import 'package:allypay_app/database/tables/despesas_table.dart';
 import 'package:allypay_app/database/tables/grupos_table.dart';
 import 'package:allypay_app/database/tables/pagamentos_table.dart';
 import 'package:allypay_app/database/tables/participantes_table.dart';
+import 'package:allypay_app/model/pagamento/status_pagamento.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 
 part 'app_database.g.dart';
@@ -17,18 +18,23 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraTeste(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     // v2: a coluna `ultimo_erro` saiu das três tabelas — o motivo da falha é
     // recomputado ao tocar em "enviar agora". Sem `columnTransformer`, o drift
     // recria a tabela pela definição atual e copia as colunas que sobraram.
+    // v3: `status` entrou em `pagamentos`; o default no SQL preenche as linhas
+    // que já existiam, e o primeiro sync traz o valor do servidor por cima.
     onUpgrade: (m, de, para) async {
       if (de < 2) {
         await m.alterTable(TableMigration(grupos));
         await m.alterTable(TableMigration(despesas));
         await m.alterTable(TableMigration(pagamentos));
+      }
+      if (de < 3) {
+        await m.addColumn(pagamentos, pagamentos.status);
       }
     },
     beforeOpen: (details) async {

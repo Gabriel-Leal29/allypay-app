@@ -14,6 +14,9 @@ class ListaAcertos extends StatelessWidget {
     required this.aoCarregarMais,
     this.aoTocar,
     this.aoReenviar,
+    this.aoConfirmar,
+    this.aoRejeitar,
+    this.decidindoIdLocal,
   });
 
   final List<Pagamento> pagamentos;
@@ -23,6 +26,11 @@ class ListaAcertos extends StatelessWidget {
   final VoidCallback aoCarregarMais;
   final ValueChanged<Pagamento>? aoTocar;
   final ValueChanged<Pagamento>? aoReenviar;
+  final ValueChanged<Pagamento>? aoConfirmar;
+  final ValueChanged<Pagamento>? aoRejeitar;
+
+  /// Qual acerto está com a decisão em voo — só ele mostra o spinner.
+  final int? decidindoIdLocal;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +54,9 @@ class ListaAcertos extends StatelessWidget {
           usuarioId: usuarioId,
           onTap: aoTocar == null ? null : () => aoTocar!(pagamento),
           aoReenviar: aoReenviar == null ? null : () => aoReenviar!(pagamento),
+          aoConfirmar: aoConfirmar == null ? null : () => aoConfirmar!(pagamento),
+          aoRejeitar: aoRejeitar == null ? null : () => aoRejeitar!(pagamento),
+          decidindo: decidindoIdLocal != null && decidindoIdLocal == pagamento.idLocal,
         );
       },
     );

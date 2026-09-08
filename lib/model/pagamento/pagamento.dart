@@ -1,6 +1,7 @@
 import 'package:allypay_app/core/utils/formatters.dart';
 import 'package:allypay_app/core/utils/json_parse.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
+import 'package:allypay_app/model/pagamento/status_pagamento.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 
 class Pagamento {
@@ -14,6 +15,7 @@ class Pagamento {
     required this.grupoNome,
     required this.pagador,
     required this.recebedor,
+    this.status = StatusPagamento.aguardandoConfirmacao,
     this.estadoSync = EstadoSync.sincronizado,
     this.chaveIdempotencia,
   });
@@ -36,16 +38,26 @@ class Pagamento {
   final UsuarioResumo pagador;
   final UsuarioResumo recebedor;
 
+  final StatusPagamento status;
+
   final EstadoSync estadoSync;
 
   final String? chaveIdempotencia;
 
   bool get pendente => estadoSync.pendente;
 
-  /// Só quem registrou pode estornar (403 para os demais).
-  bool podeEstornar(int? usuarioId) => idLocal != null && usuarioId != null && pagador.id == usuarioId;
+  // Só entra no saldo depois que o recebedor confirma.
+  bool get abateDivida => status == StatusPagamento.confirmado;
 
-  Pagamento copyWith({int? id, double? valor, DateTime? data, EstadoSync? estadoSync}) {
+  // Quem decide é o recebedor, e só enquanto ninguém decidiu ainda.
+  // Exige o acerto já no servidor
+  bool podeDecidirRecebimento(int? usuarioId) =>
+      id != null && usuarioId != null && recebedor.id == usuarioId && status == StatusPagamento.aguardandoConfirmacao;
+
+  bool podeEstornar(int? usuarioId) =>
+      idLocal != null && usuarioId != null && pagador.id == usuarioId && status != StatusPagamento.confirmado;
+
+  Pagamento copyWith({int? id, double? valor, DateTime? data, StatusPagamento? status, EstadoSync? estadoSync}) {
     return Pagamento(
       id: id ?? this.id,
       idLocal: idLocal,
@@ -56,6 +68,7 @@ class Pagamento {
       grupoNome: grupoNome,
       pagador: pagador,
       recebedor: recebedor,
+      status: status ?? this.status,
       estadoSync: estadoSync ?? this.estadoSync,
       chaveIdempotencia: chaveIdempotencia,
     );
@@ -77,6 +90,7 @@ class Pagamento {
       grupoNome: json['grupoNome'] as String? ?? '',
       pagador: UsuarioResumo.fromJson(json['pagador'] as Map<String, dynamic>),
       recebedor: UsuarioResumo.fromJson(json['recebedor'] as Map<String, dynamic>),
+      status: StatusPagamento.deJson(json['status']),
     );
   }
 }

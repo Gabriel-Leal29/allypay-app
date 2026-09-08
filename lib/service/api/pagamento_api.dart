@@ -37,8 +37,22 @@ class PagamentoApi {
     });
   }
 
-  /// `DELETE` → 204. Só quem registrou pode estornar (403 para os demais).
   Future<void> enviarExclusaoDePagamento(int grupoId, int pagamentoId) {
     return chamarApi(() => _dio.delete<void>('/grupos/$grupoId/pagamentos/$pagamentoId'));
+  }
+
+  Future<Pagamento> enviarConfirmacaoDePagamento(int grupoId, int pagamentoId) {
+    return _enviarDecisao(grupoId, pagamentoId, 'confirmar');
+  }
+
+  Future<Pagamento> enviarRejeicaoDePagamento(int grupoId, int pagamentoId) {
+    return _enviarDecisao(grupoId, pagamentoId, 'rejeitar');
+  }
+
+  Future<Pagamento> _enviarDecisao(int grupoId, int pagamentoId, String acao) {
+    return chamarApi(() async {
+      final resposta = await _dio.post<Map<String, dynamic>>('/grupos/$grupoId/pagamentos/$pagamentoId/$acao');
+      return Pagamento.fromJson(resposta.data!);
+    });
   }
 }

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:allypay_app/database/app_database.dart';
+import 'package:allypay_app/model/pagamento/status_pagamento.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 
 /// Quanta coisa ainda não subiu, somando grupos, despesas e acertos.
@@ -22,6 +23,21 @@ class SincronizacaoRepository {
           'AS total',
           variables: [Variable<String>(EstadoSync.sincronizado.name)],
           readsFrom: {_db.grupos, _db.despesas, _db.pagamentos},
+        )
+        .watchSingle()
+        .map((linha) => linha.read<int>('total'));
+  }
+
+  /// Quantos acertos esperam a decisão **deste** usuário, somando os grupos.
+  /// Só conta o que já subiu (`id_remoto` não nulo) — não dá para confirmar um
+  /// acerto que o servidor ainda não conhece.
+  Stream<int> observarAguardandoMinhaConfirmacao(int usuarioId) {
+    return _db
+        .customSelect(
+          'SELECT COUNT(*) AS total FROM pagamentos '
+          'WHERE recebedor_id = ?1 AND status = ?2 AND id_remoto IS NOT NULL',
+          variables: [Variable<int>(usuarioId), Variable<String>(StatusPagamento.aguardandoConfirmacao.name)],
+          readsFrom: {_db.pagamentos},
         )
         .watchSingle()
         .map((linha) => linha.read<int>('total'));
