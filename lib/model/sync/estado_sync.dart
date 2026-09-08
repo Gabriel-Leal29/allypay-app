@@ -2,7 +2,9 @@ enum EstadoSync {
   sincronizado,
   criacaoPendente,
   edicaoPendente,
-  exclusaoPendente;
+  exclusaoPendente,
+  confirmacaoPendente,
+  rejeicaoPendente;
 
   bool get pendente => this != EstadoSync.sincronizado;
 }

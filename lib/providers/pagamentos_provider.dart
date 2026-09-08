@@ -30,6 +30,11 @@ class PagamentosProvider extends ChangeNotifier {
   bool get carregandoMais => _carregandoMais;
   bool get temMais => _proximaPagina != null;
 
+  /// Quantos acertos deste grupo esperam a decisão do usuário
+  int aguardandoDecisaoDe(int? usuarioId) => _pagamentos.where((p) => p.podeDecidirRecebimento(usuarioId)).length;
+
+  int get naoContabilizados => _pagamentos.where((p) => p.id != null && !p.abateDivida).length;
+
   /// Cache primeiro, rede depois — a falha só ocupa a tela sem nada em cache.
   Future<void> carregar() async {
     _status = PagamentosStatus.carregando;
@@ -99,6 +104,28 @@ class PagamentosProvider extends ChangeNotifier {
     await _pagamentoService.excluir(pagamento.idLocal!);
     await _lerDoBanco();
     notifyListeners();
+  }
+
+  /// Decisão do recebedor. Vale offline: o saldo já abate e a linha fica na
+  /// fila; se o servidor recusar depois, o service desfaz.
+  Future<void> confirmarPagamento(Pagamento pagamento) => _decidirStatusPagamento(pagamento, confirmou: true);
+
+  Future<void> rejeitarPagamento(Pagamento pagamento) => _decidirStatusPagamento(pagamento, confirmou: false);
+
+  Future<void> _decidirStatusPagamento(Pagamento pagamento, {required bool confirmou}) async {
+    final idLocal = pagamento.idLocal;
+    if (idLocal == null) return;
+    try {
+      if (confirmou) {
+        await _pagamentoService.confirmar(idLocal);
+      } else {
+        await _pagamentoService.rejeitar(idLocal);
+      }
+    } finally {
+      // Roda no sucesso e na recusa: em ambos o cache mudou.
+      await _lerDoBanco();
+      notifyListeners();
+    }
   }
 
   /// Reenvio manual de um acerto que ficou para trás.

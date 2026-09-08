@@ -1533,6 +1533,16 @@ class $PagamentosTable extends Pagamentos
     requiredDuringInsert: true,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<StatusPagamento, String> status =
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('aguardandoConfirmacao'),
+      ).withConverter<StatusPagamento>($PagamentosTable.$converterstatus);
+  @override
   late final GeneratedColumnWithTypeConverter<EstadoSync, String> estadoSync =
       GeneratedColumn<String>(
         'estado_sync',
@@ -1564,6 +1574,7 @@ class $PagamentosTable extends Pagamentos
     pagadorNome,
     recebedorId,
     recebedorNome,
+    status,
     estadoSync,
     chaveIdempotencia,
   ];
@@ -1710,6 +1721,12 @@ class $PagamentosTable extends Pagamentos
         DriftSqlType.string,
         data['${effectivePrefix}recebedor_nome'],
       )!,
+      status: $PagamentosTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
       estadoSync: $PagamentosTable.$converterestadoSync.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -1728,6 +1745,8 @@ class $PagamentosTable extends Pagamentos
     return $PagamentosTable(attachedDatabase, alias);
   }
 
+  static JsonTypeConverter2<StatusPagamento, String, String> $converterstatus =
+      const EnumNameConverter<StatusPagamento>(StatusPagamento.values);
   static JsonTypeConverter2<EstadoSync, String, String> $converterestadoSync =
       const EnumNameConverter<EstadoSync>(EstadoSync.values);
 }
@@ -1742,6 +1761,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
   final String pagadorNome;
   final int recebedorId;
   final String recebedorNome;
+  final StatusPagamento status;
   final EstadoSync estadoSync;
   final String? chaveIdempotencia;
   const PagamentoLinha({
@@ -1754,6 +1774,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     required this.pagadorNome,
     required this.recebedorId,
     required this.recebedorNome,
+    required this.status,
     required this.estadoSync,
     this.chaveIdempotencia,
   });
@@ -1771,6 +1792,11 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     map['pagador_nome'] = Variable<String>(pagadorNome);
     map['recebedor_id'] = Variable<int>(recebedorId);
     map['recebedor_nome'] = Variable<String>(recebedorNome);
+    {
+      map['status'] = Variable<String>(
+        $PagamentosTable.$converterstatus.toSql(status),
+      );
+    }
     {
       map['estado_sync'] = Variable<String>(
         $PagamentosTable.$converterestadoSync.toSql(estadoSync),
@@ -1795,6 +1821,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
       pagadorNome: Value(pagadorNome),
       recebedorId: Value(recebedorId),
       recebedorNome: Value(recebedorNome),
+      status: Value(status),
       estadoSync: Value(estadoSync),
       chaveIdempotencia: chaveIdempotencia == null && nullToAbsent
           ? const Value.absent()
@@ -1817,6 +1844,9 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
       pagadorNome: serializer.fromJson<String>(json['pagadorNome']),
       recebedorId: serializer.fromJson<int>(json['recebedorId']),
       recebedorNome: serializer.fromJson<String>(json['recebedorNome']),
+      status: $PagamentosTable.$converterstatus.fromJson(
+        serializer.fromJson<String>(json['status']),
+      ),
       estadoSync: $PagamentosTable.$converterestadoSync.fromJson(
         serializer.fromJson<String>(json['estadoSync']),
       ),
@@ -1838,6 +1868,9 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
       'pagadorNome': serializer.toJson<String>(pagadorNome),
       'recebedorId': serializer.toJson<int>(recebedorId),
       'recebedorNome': serializer.toJson<String>(recebedorNome),
+      'status': serializer.toJson<String>(
+        $PagamentosTable.$converterstatus.toJson(status),
+      ),
       'estadoSync': serializer.toJson<String>(
         $PagamentosTable.$converterestadoSync.toJson(estadoSync),
       ),
@@ -1855,6 +1888,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     String? pagadorNome,
     int? recebedorId,
     String? recebedorNome,
+    StatusPagamento? status,
     EstadoSync? estadoSync,
     Value<String?> chaveIdempotencia = const Value.absent(),
   }) => PagamentoLinha(
@@ -1867,6 +1901,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     pagadorNome: pagadorNome ?? this.pagadorNome,
     recebedorId: recebedorId ?? this.recebedorId,
     recebedorNome: recebedorNome ?? this.recebedorNome,
+    status: status ?? this.status,
     estadoSync: estadoSync ?? this.estadoSync,
     chaveIdempotencia: chaveIdempotencia.present
         ? chaveIdempotencia.value
@@ -1891,6 +1926,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
       recebedorNome: data.recebedorNome.present
           ? data.recebedorNome.value
           : this.recebedorNome,
+      status: data.status.present ? data.status.value : this.status,
       estadoSync: data.estadoSync.present
           ? data.estadoSync.value
           : this.estadoSync,
@@ -1912,6 +1948,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
           ..write('pagadorNome: $pagadorNome, ')
           ..write('recebedorId: $recebedorId, ')
           ..write('recebedorNome: $recebedorNome, ')
+          ..write('status: $status, ')
           ..write('estadoSync: $estadoSync, ')
           ..write('chaveIdempotencia: $chaveIdempotencia')
           ..write(')'))
@@ -1929,6 +1966,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     pagadorNome,
     recebedorId,
     recebedorNome,
+    status,
     estadoSync,
     chaveIdempotencia,
   );
@@ -1945,6 +1983,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
           other.pagadorNome == this.pagadorNome &&
           other.recebedorId == this.recebedorId &&
           other.recebedorNome == this.recebedorNome &&
+          other.status == this.status &&
           other.estadoSync == this.estadoSync &&
           other.chaveIdempotencia == this.chaveIdempotencia);
 }
@@ -1959,6 +1998,7 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
   final Value<String> pagadorNome;
   final Value<int> recebedorId;
   final Value<String> recebedorNome;
+  final Value<StatusPagamento> status;
   final Value<EstadoSync> estadoSync;
   final Value<String?> chaveIdempotencia;
   const PagamentosCompanion({
@@ -1971,6 +2011,7 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
     this.pagadorNome = const Value.absent(),
     this.recebedorId = const Value.absent(),
     this.recebedorNome = const Value.absent(),
+    this.status = const Value.absent(),
     this.estadoSync = const Value.absent(),
     this.chaveIdempotencia = const Value.absent(),
   });
@@ -1984,6 +2025,7 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
     required String pagadorNome,
     required int recebedorId,
     required String recebedorNome,
+    this.status = const Value.absent(),
     required EstadoSync estadoSync,
     this.chaveIdempotencia = const Value.absent(),
   }) : grupoLocal = Value(grupoLocal),
@@ -2004,6 +2046,7 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
     Expression<String>? pagadorNome,
     Expression<int>? recebedorId,
     Expression<String>? recebedorNome,
+    Expression<String>? status,
     Expression<String>? estadoSync,
     Expression<String>? chaveIdempotencia,
   }) {
@@ -2017,6 +2060,7 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
       if (pagadorNome != null) 'pagador_nome': pagadorNome,
       if (recebedorId != null) 'recebedor_id': recebedorId,
       if (recebedorNome != null) 'recebedor_nome': recebedorNome,
+      if (status != null) 'status': status,
       if (estadoSync != null) 'estado_sync': estadoSync,
       if (chaveIdempotencia != null) 'chave_idempotencia': chaveIdempotencia,
     });
@@ -2032,6 +2076,7 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
     Value<String>? pagadorNome,
     Value<int>? recebedorId,
     Value<String>? recebedorNome,
+    Value<StatusPagamento>? status,
     Value<EstadoSync>? estadoSync,
     Value<String?>? chaveIdempotencia,
   }) {
@@ -2045,6 +2090,7 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
       pagadorNome: pagadorNome ?? this.pagadorNome,
       recebedorId: recebedorId ?? this.recebedorId,
       recebedorNome: recebedorNome ?? this.recebedorNome,
+      status: status ?? this.status,
       estadoSync: estadoSync ?? this.estadoSync,
       chaveIdempotencia: chaveIdempotencia ?? this.chaveIdempotencia,
     );
@@ -2080,6 +2126,11 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
     if (recebedorNome.present) {
       map['recebedor_nome'] = Variable<String>(recebedorNome.value);
     }
+    if (status.present) {
+      map['status'] = Variable<String>(
+        $PagamentosTable.$converterstatus.toSql(status.value),
+      );
+    }
     if (estadoSync.present) {
       map['estado_sync'] = Variable<String>(
         $PagamentosTable.$converterestadoSync.toSql(estadoSync.value),
@@ -2103,6 +2154,7 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
           ..write('pagadorNome: $pagadorNome, ')
           ..write('recebedorId: $recebedorId, ')
           ..write('recebedorNome: $recebedorNome, ')
+          ..write('status: $status, ')
           ..write('estadoSync: $estadoSync, ')
           ..write('chaveIdempotencia: $chaveIdempotencia')
           ..write(')'))
@@ -3092,6 +3144,7 @@ typedef $$PagamentosTableCreateCompanionBuilder =
       required String pagadorNome,
       required int recebedorId,
       required String recebedorNome,
+      Value<StatusPagamento> status,
       required EstadoSync estadoSync,
       Value<String?> chaveIdempotencia,
     });
@@ -3106,6 +3159,7 @@ typedef $$PagamentosTableUpdateCompanionBuilder =
       Value<String> pagadorNome,
       Value<int> recebedorId,
       Value<String> recebedorNome,
+      Value<StatusPagamento> status,
       Value<EstadoSync> estadoSync,
       Value<String?> chaveIdempotencia,
     });
@@ -3162,6 +3216,12 @@ class $$PagamentosTableFilterComposer
   ColumnFilters<String> get recebedorNome => $composableBuilder(
     column: $table.recebedorNome,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<StatusPagamento, StatusPagamento, String>
+  get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   ColumnWithTypeConverterFilters<EstadoSync, EstadoSync, String>
@@ -3230,6 +3290,11 @@ class $$PagamentosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get estadoSync => $composableBuilder(
     column: $table.estadoSync,
     builder: (column) => ColumnOrderings(column),
@@ -3285,6 +3350,9 @@ class $$PagamentosTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumnWithTypeConverter<StatusPagamento, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<EstadoSync, String> get estadoSync =>
       $composableBuilder(
         column: $table.estadoSync,
@@ -3337,6 +3405,7 @@ class $$PagamentosTableTableManager
                 Value<String> pagadorNome = const Value.absent(),
                 Value<int> recebedorId = const Value.absent(),
                 Value<String> recebedorNome = const Value.absent(),
+                Value<StatusPagamento> status = const Value.absent(),
                 Value<EstadoSync> estadoSync = const Value.absent(),
                 Value<String?> chaveIdempotencia = const Value.absent(),
               }) => PagamentosCompanion(
@@ -3349,6 +3418,7 @@ class $$PagamentosTableTableManager
                 pagadorNome: pagadorNome,
                 recebedorId: recebedorId,
                 recebedorNome: recebedorNome,
+                status: status,
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
               ),
@@ -3363,6 +3433,7 @@ class $$PagamentosTableTableManager
                 required String pagadorNome,
                 required int recebedorId,
                 required String recebedorNome,
+                Value<StatusPagamento> status = const Value.absent(),
                 required EstadoSync estadoSync,
                 Value<String?> chaveIdempotencia = const Value.absent(),
               }) => PagamentosCompanion.insert(
@@ -3375,6 +3446,7 @@ class $$PagamentosTableTableManager
                 pagadorNome: pagadorNome,
                 recebedorId: recebedorId,
                 recebedorNome: recebedorNome,
+                status: status,
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
               ),

@@ -10,6 +10,7 @@ import 'package:allypay_app/model/despesa/despesa.dart';
 import 'package:allypay_app/model/grupo/divida.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
 import 'package:allypay_app/model/pagamento/pagamento.dart';
+import 'package:allypay_app/model/pagamento/status_pagamento.dart';
 import 'package:allypay_app/providers/auth_provider.dart';
 import 'package:allypay_app/providers/dashboard_provider.dart';
 import 'package:allypay_app/providers/despesas_provider.dart';
@@ -45,6 +46,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
 
   int _abaAtual = _abaDespesas;
 
+  /// Qual acerto está com a decisão em voo, para o card certo mostrar o spinner.
+  int? _decidindoIdLocal;
+
   @override
   void dispose() {
     _abas.dispose();
@@ -76,7 +80,12 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
               aoEscolher: (acao) => _executarAcaoDoMenu(acao, grupo),
             ),
         ],
-        bottom: pronto ? _Abas(controller: _abas) : null,
+        bottom: pronto
+            ? _Abas(
+                controller: _abas,
+                acertosAguardando: context.watch<PagamentosProvider>().aguardandoDecisaoDe(usuarioId),
+              )
+            : null,
       ),
       floatingActionButton: pronto ? _fabDaAba() : null,
       body: switch (detalhe.status) {
@@ -105,6 +114,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
               aoRegistrar: _registrarAcerto,
               aoTocarPagamento: _estornarAcerto,
               aoReenviarPagamento: _reenviarAcerto,
+              aoConfirmarPagamento: (pagamento) => _decidirAcerto(pagamento, confirmou: true),
+              aoRejeitarPagamento: (pagamento) => _decidirAcerto(pagamento, confirmou: false),
+              decidindoIdLocal: _decidindoIdLocal,
             ),
             RefreshIndicator(
               onRefresh: _atualizarGrupo,
@@ -291,10 +303,55 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     }
   }
 
+  Future<void> _decidirAcerto(Pagamento pagamento, {required bool confirmou}) async {
+    if (!confirmou) {
+      final certeza = await confirmarAcao(
+        context,
+        titulo: 'Não recebeu esse valor?',
+        mensagem:
+            '${pagamento.pagador.nome} registrou ter pago ${Formatters.dinheiro(pagamento.valor)} para você. '
+            'Rejeitar mantém a dívida em aberto para os dois.',
+        textoConfirmar: 'Não recebi',
+        perigoso: true,
+      );
+      if (!certeza || !mounted) return;
+    }
+
+    final pagamentos = context.read<PagamentosProvider>();
+    final resumo = context.read<ResumoProvider>();
+    final dashboard = context.read<DashboardProvider>();
+
+    setState(() => _decidindoIdLocal = pagamento.idLocal);
+
+    try {
+      if (confirmou) {
+        await pagamentos.confirmarPagamento(pagamento);
+      } else {
+        await pagamentos.rejeitarPagamento(pagamento);
+      }
+      // A decisão mexe no saldo: só confirmado abate.
+      resumo.atualizarEmSegundoPlano();
+      dashboard.atualizarEmSegundoPlano();
+      _avisar(confirmou ? 'Acerto confirmado.' : 'Acerto rejeitado.');
+    } on ApiException catch (e) {
+      _avisar(e.message);
+    } on Exception catch (e) {
+      debugPrint('Erro inesperado ao decidir o acerto: $e');
+      _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
+    } finally {
+      if (mounted) setState(() => _decidindoIdLocal = null);
+    }
+  }
+
   Future<void> _estornarAcerto(Pagamento pagamento) async {
     final usuarioId = context.read<AuthProvider>().usuario?.id;
     if (!pagamento.podeEstornar(usuarioId)) {
-      _avisar('Só quem registrou o acerto pode estorná-lo.');
+      // Dois motivos possíveis, e a mensagem certa muda o que o usuário faz.
+      _avisar(
+        pagamento.status == StatusPagamento.confirmado
+            ? 'Este acerto já foi confirmado por ${pagamento.recebedor.nome} e não pode mais ser estornado.'
+            : 'Só quem registrou o acerto pode estorná-lo.',
+      );
       return;
     }
 
@@ -521,9 +578,12 @@ class _MenuAcoes extends StatelessWidget {
 }
 
 class _Abas extends StatelessWidget implements PreferredSizeWidget {
-  const _Abas({required this.controller});
+  const _Abas({required this.controller, this.acertosAguardando = 0});
 
   final TabController controller;
+
+  /// Quantos acertos deste grupo esperam a decisão do usuário.
+  final int acertosAguardando;
 
   @override
   Size get preferredSize => const Size.fromHeight(56);
@@ -554,11 +614,19 @@ class _Abas extends StatelessWidget implements PreferredSizeWidget {
           labelStyle: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
           unselectedLabelStyle: theme.textTheme.labelLarge,
           labelPadding: EdgeInsets.zero,
-          tabs: const [
-            Tab(height: 36, text: 'Despesas'),
-            Tab(height: 36, text: 'Resumo'),
-            Tab(height: 36, text: 'Acertos'),
-            Tab(height: 36, text: 'Pessoas'),
+          tabs: [
+            const Tab(height: 36, text: 'Despesas'),
+            const Tab(height: 36, text: 'Resumo'),
+            Tab(
+              height: 36,
+              child: Badge.count(
+                count: acertosAguardando,
+                isLabelVisible: acertosAguardando > 0,
+                offset: const Offset(6, -4),
+                child: const Text('Acertos'),
+              ),
+            ),
+            const Tab(height: 36, text: 'Pessoas'),
           ],
         ),
       ),

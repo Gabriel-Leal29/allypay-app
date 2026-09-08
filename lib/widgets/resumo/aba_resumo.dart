@@ -5,6 +5,7 @@ import 'package:allypay_app/core/network/api_exception.dart';
 import 'package:allypay_app/core/utils/formatters.dart';
 import 'package:allypay_app/model/grupo/divida.dart';
 import 'package:allypay_app/model/grupo/resumo_grupo.dart';
+import 'package:allypay_app/providers/pagamentos_provider.dart';
 import 'package:allypay_app/providers/resumo_provider.dart';
 import 'package:allypay_app/widgets/card_numero.dart';
 import 'package:allypay_app/widgets/card_saldo.dart';
@@ -88,11 +89,17 @@ class _Conteudo extends StatelessWidget {
 
     final theme = Theme.of(context);
     final meuSaldo = resumo.de(usuarioId);
+    final naoContabilizados = context.watch<PagamentosProvider>().naoContabilizados;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         if (meuSaldo != null) ...[CardSaldo(saldo: meuSaldo.saldo), const SizedBox(height: 12)],
+        // Sem isso, "paguei e a dívida não abateu" vira um mistério na tela.
+        if (naoContabilizados > 0) ...[
+          _AvisoNaoContabilizados(quantidade: naoContabilizados),
+          const SizedBox(height: 12),
+        ],
         Row(
           children: [
             Expanded(
@@ -192,6 +199,42 @@ class _SemRateio extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Explica por que os saldos podem não bater com o que já foi pago: acerto só
+/// entra na conta depois que o recebedor confirma.
+class _AvisoNaoContabilizados extends StatelessWidget {
+  const _AvisoNaoContabilizados({required this.quantidade});
+
+  final int quantidade;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cor = theme.colorScheme.primary;
+    final plural = quantidade == 1 ? 'acerto ainda não entrou' : 'acertos ainda não entraram';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cor.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cor.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.hourglass_empty_rounded, size: 18, color: cor),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '$quantidade $plural nos saldos — falta o recebedor confirmar.',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

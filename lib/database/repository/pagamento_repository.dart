@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:allypay_app/database/app_database.dart';
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 import 'package:allypay_app/model/pagamento/pagamento.dart';
+import 'package:allypay_app/model/pagamento/status_pagamento.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 
 class PagamentoRepository {
@@ -98,11 +99,35 @@ class PagamentoRepository {
         idRemoto: Value(daApi.id),
         valor: Value(daApi.valor),
         data: Value(daApi.data),
+        status: Value(daApi.status),
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
 
-    return local.copyWith(id: daApi.id, valor: daApi.valor, data: daApi.data, estadoSync: EstadoSync.sincronizado);
+    return local.copyWith(
+      id: daApi.id,
+      valor: daApi.valor,
+      data: daApi.data,
+      status: daApi.status,
+      estadoSync: EstadoSync.sincronizado,
+    );
+  }
+
+  Future<Pagamento> salvarDecisaoDoPagamento(Pagamento pagamento, {required bool confirmou}) async {
+    final status = confirmou ? StatusPagamento.confirmado : StatusPagamento.rejeitado;
+    final estado = confirmou ? EstadoSync.confirmacaoPendente : EstadoSync.rejeicaoPendente;
+
+    await (_db.update(_db.pagamentos)..where((p) => p.idLocal.equals(pagamento.idLocal!))).write(
+      PagamentosCompanion(status: Value(status), estadoSync: Value(estado)),
+    );
+    return pagamento.copyWith(status: status, estadoSync: estado);
+  }
+
+  Future<Pagamento> salvarStatusDoPagamento(Pagamento pagamento, StatusPagamento status) async {
+    await (_db.update(_db.pagamentos)..where((p) => p.idLocal.equals(pagamento.idLocal!))).write(
+      PagamentosCompanion(status: Value(status), estadoSync: const Value(EstadoSync.sincronizado)),
+    );
+    return pagamento.copyWith(status: status, estadoSync: EstadoSync.sincronizado);
   }
 
   /// O usuário aparece nos dois lados do acerto: quem pagou e quem recebeu.
@@ -153,6 +178,7 @@ class PagamentoRepository {
               pagadorNome: pagamento.pagador.nome,
               recebedorId: pagamento.recebedor.id,
               recebedorNome: pagamento.recebedor.nome,
+              status: Value(pagamento.status),
               estadoSync: EstadoSync.sincronizado,
             ),
           );
@@ -167,6 +193,7 @@ class PagamentoRepository {
         pagadorNome: Value(pagamento.pagador.nome),
         recebedorId: Value(pagamento.recebedor.id),
         recebedorNome: Value(pagamento.recebedor.nome),
+        status: Value(pagamento.status),
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
@@ -206,6 +233,7 @@ class PagamentoRepository {
       grupoNome: grupoNome,
       pagador: UsuarioResumo(id: linha.pagadorId, nome: linha.pagadorNome),
       recebedor: UsuarioResumo(id: linha.recebedorId, nome: linha.recebedorNome),
+      status: linha.status,
       estadoSync: linha.estadoSync,
       chaveIdempotencia: linha.chaveIdempotencia,
     );

@@ -78,14 +78,15 @@ abstract final class CalculadoraResumo {
     List<Despesa> despesas,
     List<Pagamento> pagamentos,
   ) {
-    final pagou = Dinheiro.somar(despesas.where((d) => d.pagoPor.id == pessoa.id).map((d) => d.valor));
-    final quitou = Dinheiro.somar(pagamentos.where((p) => p.pagador.id == pessoa.id).map((p) => p.valor));
-    final recebeu = Dinheiro.somar(pagamentos.where((p) => p.recebedor.id == pessoa.id).map((p) => p.valor));
+    final despesasPagas = Dinheiro.somar(despesas.where((d) => d.pagoPor.id == pessoa.id).map((d) => d.valor));
+    final pagamentosConfirmados = pagamentos.where((p) => p.abateDivida);
+    final pagamentosFeitos = Dinheiro.somar(pagamentosConfirmados.where((p) => p.pagador.id == pessoa.id).map((p) => p.valor)); // pagamentos q ela despesasPagas
+    final pagamentosRecebidos = Dinheiro.somar(pagamentosConfirmados.where((p) => p.recebedor.id == pessoa.id).map((p) => p.valor)); // pagamentos q ela pagamentosRecebidos
 
     return ParticipanteResumo(
       usuario: pessoa,
-      pagou: Dinheiro.reais(pagou),
-      saldo: Dinheiro.reais(pagou - porPessoa + quitou - recebeu),
+      pagou: Dinheiro.reais(despesasPagas),
+      saldo: Dinheiro.reais(despesasPagas - porPessoa + pagamentosFeitos - pagamentosRecebidos),
     );
   }
 

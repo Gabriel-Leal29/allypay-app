@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:allypay_app/model/pagamento/status_pagamento.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 
 @DataClassName('PagamentoLinha')
@@ -15,6 +16,8 @@ class Pagamentos extends Table {
   TextColumn get pagadorNome => text()();
   IntColumn get recebedorId => integer()();
   TextColumn get recebedorNome => text()();
+
+  TextColumn get status => textEnum<StatusPagamento>().withDefault(const Constant('aguardandoConfirmacao'))();
 
   TextColumn get estadoSync => textEnum<EstadoSync>()();
   TextColumn get chaveIdempotencia => text().nullable()();

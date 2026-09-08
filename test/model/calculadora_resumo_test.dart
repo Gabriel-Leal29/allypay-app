@@ -5,6 +5,8 @@ import 'package:allypay_app/model/despesa/despesa.dart';
 import 'package:allypay_app/model/grupo/calculadora_resumo.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
 import 'package:allypay_app/model/pagamento/pagamento.dart';
+import 'package:allypay_app/model/grupo/resumo_grupo.dart';
+import 'package:allypay_app/model/pagamento/status_pagamento.dart';
 
 const gabriel = UsuarioResumo(id: 7, nome: 'Gabriel');
 const bruna = UsuarioResumo(id: 8, nome: 'Bruna');
@@ -27,7 +29,14 @@ Despesa _despesa(double valor, UsuarioResumo quemPagou) {
   );
 }
 
-Pagamento _pagamento(double valor, UsuarioResumo de, UsuarioResumo para) {
+/// Confirmado por padrão: é o único status que entra na conta, então é o que
+/// os casos de saldo querem na maioria das vezes.
+Pagamento _pagamento(
+  double valor,
+  UsuarioResumo de,
+  UsuarioResumo para, {
+  StatusPagamento status = StatusPagamento.confirmado,
+}) {
   return Pagamento(
     id: 1,
     valor: valor,
@@ -36,6 +45,7 @@ Pagamento _pagamento(double valor, UsuarioResumo de, UsuarioResumo para) {
     grupoNome: 'teste',
     pagador: de,
     recebedor: para,
+    status: status,
   );
 }
 
@@ -142,6 +152,42 @@ void main() {
       expect(dividas, hasLength(1));
       expect(dividas.single.devedor.id, bruna.id);
       expect(dividas.single.valor, 30);
+    });
+  });
+
+  // A mesma regra do `SaldoCalculator` da API: se o app contar acerto não
+  // confirmado, os números daqui divergem dos de lá.
+  group('só acerto confirmado abate', () {
+    ResumoGrupo resumoCom(StatusPagamento status) {
+      return CalculadoraResumo.resumo(
+        grupo: _grupo([gabriel, bruna]),
+        despesas: [_despesa(100, gabriel)],
+        pagamentos: [_pagamento(50, bruna, gabriel, status: status)],
+      );
+    }
+
+    test('aguardando confirmação não entra no saldo', () {
+      final resumo = resumoCom(StatusPagamento.aguardandoConfirmacao);
+
+      // Sem abater, a Bruna continua devendo os 50 da metade da despesa.
+      expect(resumo.de(bruna.id)!.saldo, -50);
+      expect(resumo.de(gabriel.id)!.saldo, 50);
+      expect(CalculadoraResumo.dividas(resumo), hasLength(1));
+    });
+
+    test('rejeitado também não entra', () {
+      final resumo = resumoCom(StatusPagamento.rejeitado);
+
+      expect(resumo.de(bruna.id)!.saldo, -50);
+      expect(CalculadoraResumo.dividas(resumo), hasLength(1));
+    });
+
+    test('confirmado zera a dívida', () {
+      final resumo = resumoCom(StatusPagamento.confirmado);
+
+      expect(resumo.de(bruna.id)!.saldo, 0);
+      expect(resumo.de(gabriel.id)!.saldo, 0);
+      expect(CalculadoraResumo.dividas(resumo), isEmpty);
     });
   });
 }

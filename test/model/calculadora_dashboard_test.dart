@@ -5,6 +5,7 @@ import 'package:allypay_app/model/dashboard/calculadora_dashboard.dart';
 import 'package:allypay_app/model/despesa/despesa.dart';
 import 'package:allypay_app/model/grupo/grupo.dart';
 import 'package:allypay_app/model/pagamento/pagamento.dart';
+import 'package:allypay_app/model/pagamento/status_pagamento.dart';
 
 const gabriel = UsuarioResumo(id: 7, nome: 'Gabriel');
 const bruna = UsuarioResumo(id: 8, nome: 'Bruna');
@@ -88,6 +89,8 @@ void main() {
               grupoNome: 'Viagem',
               pagador: bruna,
               recebedor: gabriel,
+              // Só confirmado abate: o caso testa exatamente o saldo abatido.
+              status: StatusPagamento.confirmado,
             ),
           ],
         ),

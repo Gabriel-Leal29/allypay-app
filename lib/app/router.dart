@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
 
+import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
 import 'package:allypay_app/providers/auth_provider.dart';
+import 'package:allypay_app/providers/confirmacoes_provider.dart';
 import 'package:allypay_app/providers/dashboard_provider.dart';
 import 'package:allypay_app/providers/despesas_provider.dart';
 import 'package:allypay_app/providers/grupo_detalhe_provider.dart';
@@ -123,6 +125,14 @@ GoRouter createRouter(AuthProvider auth) {
               create: (context) =>
                   GruposProvider(context.read<GrupoService>(), context.read<ResumoService>(), _autorLogado(context))
                     ..carregar(),
+            ),
+            // Badge de "acertos esperando você": stream do drift, se corrige
+            // sozinho quando o usuário confirma ou o sync traz novidade.
+            ChangeNotifierProvider(
+              create: (context) => ConfirmacoesProvider(
+                context.read<SincronizacaoRepository>(),
+                context.read<AuthProvider>().usuario?.id ?? 0,
+              ),
             ),
           ],
           child: ScaffoldWithNavBar(navigationShell: navigationShell),
