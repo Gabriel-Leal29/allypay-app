@@ -24,7 +24,7 @@ class GrupoRepository {
     for (final participante in participantes) {
       porGrupo
           .putIfAbsent(participante.grupoLocal, () => [])
-          .add(UsuarioResumo(id: participante.usuarioId, nome: participante.nome));
+          .add(_participanteNaLinha(participante));
     }
 
     return [for (final linha in linhas) _paraModelo(linha, porGrupo[linha.idLocal] ?? const [])];
@@ -45,7 +45,7 @@ class GrupoRepository {
     for (final participante in participantes) {
       porGrupo
           .putIfAbsent(participante.grupoLocal, () => [])
-          .add(UsuarioResumo(id: participante.usuarioId, nome: participante.nome));
+          .add(_participanteNaLinha(participante));
     }
 
     return [for (final linha in linhas) _paraModelo(linha, porGrupo[linha.idLocal] ?? const [])];
@@ -81,7 +81,14 @@ class GrupoRepository {
           );
       await _db
           .into(_db.participantes)
-          .insert(ParticipantesCompanion.insert(grupoLocal: idLocal, usuarioId: dono.id, nome: dono.nome));
+          .insert(
+            ParticipantesCompanion.insert(
+              grupoLocal: idLocal,
+              usuarioId: dono.id,
+              nome: dono.nome,
+              fotoUrl: Value(dono.fotoUrl),
+            ),
+          );
       return idLocal;
     });
 
@@ -134,6 +141,12 @@ class GrupoRepository {
     await (_db.update(
       _db.grupos,
     )..where((g) => g.donoId.equals(usuarioId))).write(GruposCompanion(donoNome: Value(nome)));
+  }
+
+  Future<void> salvarFotoDoUsuarioNosGrupos(int usuarioId, String? fotoUrl) {
+    return (_db.update(
+      _db.participantes,
+    )..where((p) => p.usuarioId.equals(usuarioId))).write(ParticipantesCompanion(fotoUrl: Value(fotoUrl)));
   }
 
   /// Apaga o grupo e tudo que pendurava nele. Despesas e acertos não têm chave
@@ -222,7 +235,12 @@ class GrupoRepository {
     await _db.batch((batch) {
       batch.insertAll(_db.participantes, [
         for (final participante in participantes)
-          ParticipantesCompanion.insert(grupoLocal: grupoLocal, usuarioId: participante.id, nome: participante.nome),
+          ParticipantesCompanion.insert(
+            grupoLocal: grupoLocal,
+            usuarioId: participante.id,
+            nome: participante.nome,
+            fotoUrl: Value(participante.fotoUrl),
+          ),
       ]);
     });
   }
@@ -250,7 +268,11 @@ class GrupoRepository {
 
   Future<List<UsuarioResumo>> _buscarParticipantes(int grupoLocal) async {
     final linhas = await (_db.select(_db.participantes)..where((p) => p.grupoLocal.equals(grupoLocal))).get();
-    return [for (final linha in linhas) UsuarioResumo(id: linha.usuarioId, nome: linha.nome)];
+    return [for (final linha in linhas) _participanteNaLinha(linha)];
+  }
+
+  UsuarioResumo _participanteNaLinha(ParticipanteLinha linha) {
+    return UsuarioResumo(id: linha.usuarioId, nome: linha.nome, fotoUrl: linha.fotoUrl);
   }
 
   Grupo _paraModelo(GrupoLinha linha, List<UsuarioResumo> participantes) {

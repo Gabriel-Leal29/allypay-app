@@ -18,7 +18,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraTeste(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -27,6 +27,8 @@ class AppDatabase extends _$AppDatabase {
     // recria a tabela pela definição atual e copia as colunas que sobraram.
     // v3: `status` entrou em `pagamentos`; o default no SQL preenche as linhas
     // que já existiam, e o primeiro sync traz o valor do servidor por cima.
+    // v4: `foto_url` entrou em `participantes`; nasce nula (= avatar de
+    // inicial) e o primeiro sync do grupo preenche.
     onUpgrade: (m, de, para) async {
       if (de < 2) {
         await m.alterTable(TableMigration(grupos));
@@ -35,6 +37,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (de < 3) {
         await m.addColumn(pagamentos, pagamentos.status);
+      }
+      if (de < 4) {
+        await m.addColumn(participantes, participantes.fotoUrl);
       }
     },
     beforeOpen: (details) async {

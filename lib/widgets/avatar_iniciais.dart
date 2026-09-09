@@ -24,10 +24,15 @@ class AvatarIniciais extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cor = _paleta[usuario.id.abs() % _paleta.length];
+    final url = usuario.fotoUrl;
 
     final avatar = CircleAvatar(
       radius: raio,
       backgroundColor: cor,
+      // `foregroundImage` (e não `backgroundImage`) porque ele cai no `child`
+      // sozinho quando a imagem falha — é o fallback que queremos.
+      foregroundImage: url == null ? null : NetworkImage(url),
+      onForegroundImageError: url == null ? null : (_, _) {},
       child: Text(
         _iniciais(usuario.nome),
         style: TextStyle(color: Colors.white, fontSize: raio * 0.72, fontWeight: FontWeight.w700, height: 1),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:allypay_app/app/theme/app_colors.dart';
 import 'package:allypay_app/core/utils/formatters.dart';
 import 'package:allypay_app/model/grupo/resumo_grupo.dart';
+import 'package:allypay_app/widgets/avatar_iniciais.dart';
 
 /// Como está a conta de uma pessoa: quanto pagou e quanto sobra a receber ou
 /// a pagar.
@@ -28,12 +29,7 @@ class ItemSaldo extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              child: Text(participante.usuario.inicial, style: const TextStyle(fontWeight: FontWeight.w700)),
-            ),
+            AvatarIniciais(usuario: participante.usuario, raio: 18),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
