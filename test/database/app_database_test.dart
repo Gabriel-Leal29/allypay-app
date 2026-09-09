@@ -18,7 +18,7 @@ void main() {
   }
 
   test('abre no schema v3 com as quatro tabelas vazias', () async {
-    expect(db.schemaVersion, 3);
+    expect(db.schemaVersion, 4);
 
     expect(await db.select(db.grupos).get(), isEmpty);
     expect(await db.select(db.participantes).get(), isEmpty);

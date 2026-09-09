@@ -160,11 +160,11 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> removerFoto() async {
-    await _perfilService.removerFoto();
     final atual = _usuario;
-    if (atual != null) {
-      _usuario = Usuario(id: atual.id, nome: atual.nome, email: atual.email);
-    }
+    if (atual == null) return;
+
+    await _perfilService.removerFoto(atual.id);
+    _usuario = Usuario(id: atual.id, nome: atual.nome, email: atual.email);
     notifyListeners();
   }
 
