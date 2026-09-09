@@ -1,13 +1,18 @@
 import 'package:allypay_app/core/utils/json_parse.dart';
 
 class UsuarioResumo {
-  const UsuarioResumo({required this.id, required this.nome});
+  const UsuarioResumo({required this.id, required this.nome, this.fotoUrl});
 
   final int id;
   final String nome;
+  final String? fotoUrl;
 
   factory UsuarioResumo.fromJson(Map<String, dynamic> json) {
-    return UsuarioResumo(id: JsonParse.inteiro(json['id']), nome: json['nome'] as String? ?? '');
+    return UsuarioResumo(
+      id: JsonParse.inteiro(json['id']),
+      nome: json['nome'] as String? ?? '',
+      fotoUrl: json['fotoUrl'] as String?,
+    );
   }
 
   /// Primeira letra do nome, para o avatar circular das listas.
