@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:allypay_app/model/auth/usuario_resumo.dart';
+import 'package:allypay_app/widgets/avatar_iniciais.dart';
 
 class ItemParticipante extends StatelessWidget {
   const ItemParticipante({
@@ -27,12 +28,7 @@ class ItemParticipante extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              child: Text(participante.inicial, style: const TextStyle(fontWeight: FontWeight.w700)),
-            ),
+            AvatarIniciais(usuario: participante, raio: 18),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

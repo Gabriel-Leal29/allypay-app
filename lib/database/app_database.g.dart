@@ -521,8 +521,19 @@ class $ParticipantesTable extends Participantes
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _fotoUrlMeta = const VerificationMeta(
+    'fotoUrl',
+  );
   @override
-  List<GeneratedColumn> get $columns => [grupoLocal, usuarioId, nome];
+  late final GeneratedColumn<String> fotoUrl = GeneratedColumn<String>(
+    'foto_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [grupoLocal, usuarioId, nome, fotoUrl];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -559,6 +570,12 @@ class $ParticipantesTable extends Participantes
     } else if (isInserting) {
       context.missing(_nomeMeta);
     }
+    if (data.containsKey('foto_url')) {
+      context.handle(
+        _fotoUrlMeta,
+        fotoUrl.isAcceptableOrUnknown(data['foto_url']!, _fotoUrlMeta),
+      );
+    }
     return context;
   }
 
@@ -580,6 +597,10 @@ class $ParticipantesTable extends Participantes
         DriftSqlType.string,
         data['${effectivePrefix}nome'],
       )!,
+      fotoUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}foto_url'],
+      ),
     );
   }
 
@@ -594,10 +615,12 @@ class ParticipanteLinha extends DataClass
   final int grupoLocal;
   final int usuarioId;
   final String nome;
+  final String? fotoUrl;
   const ParticipanteLinha({
     required this.grupoLocal,
     required this.usuarioId,
     required this.nome,
+    this.fotoUrl,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -605,6 +628,9 @@ class ParticipanteLinha extends DataClass
     map['grupo_local'] = Variable<int>(grupoLocal);
     map['usuario_id'] = Variable<int>(usuarioId);
     map['nome'] = Variable<String>(nome);
+    if (!nullToAbsent || fotoUrl != null) {
+      map['foto_url'] = Variable<String>(fotoUrl);
+    }
     return map;
   }
 
@@ -613,6 +639,9 @@ class ParticipanteLinha extends DataClass
       grupoLocal: Value(grupoLocal),
       usuarioId: Value(usuarioId),
       nome: Value(nome),
+      fotoUrl: fotoUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fotoUrl),
     );
   }
 
@@ -625,6 +654,7 @@ class ParticipanteLinha extends DataClass
       grupoLocal: serializer.fromJson<int>(json['grupoLocal']),
       usuarioId: serializer.fromJson<int>(json['usuarioId']),
       nome: serializer.fromJson<String>(json['nome']),
+      fotoUrl: serializer.fromJson<String?>(json['fotoUrl']),
     );
   }
   @override
@@ -634,15 +664,21 @@ class ParticipanteLinha extends DataClass
       'grupoLocal': serializer.toJson<int>(grupoLocal),
       'usuarioId': serializer.toJson<int>(usuarioId),
       'nome': serializer.toJson<String>(nome),
+      'fotoUrl': serializer.toJson<String?>(fotoUrl),
     };
   }
 
-  ParticipanteLinha copyWith({int? grupoLocal, int? usuarioId, String? nome}) =>
-      ParticipanteLinha(
-        grupoLocal: grupoLocal ?? this.grupoLocal,
-        usuarioId: usuarioId ?? this.usuarioId,
-        nome: nome ?? this.nome,
-      );
+  ParticipanteLinha copyWith({
+    int? grupoLocal,
+    int? usuarioId,
+    String? nome,
+    Value<String?> fotoUrl = const Value.absent(),
+  }) => ParticipanteLinha(
+    grupoLocal: grupoLocal ?? this.grupoLocal,
+    usuarioId: usuarioId ?? this.usuarioId,
+    nome: nome ?? this.nome,
+    fotoUrl: fotoUrl.present ? fotoUrl.value : this.fotoUrl,
+  );
   ParticipanteLinha copyWithCompanion(ParticipantesCompanion data) {
     return ParticipanteLinha(
       grupoLocal: data.grupoLocal.present
@@ -650,6 +686,7 @@ class ParticipanteLinha extends DataClass
           : this.grupoLocal,
       usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
       nome: data.nome.present ? data.nome.value : this.nome,
+      fotoUrl: data.fotoUrl.present ? data.fotoUrl.value : this.fotoUrl,
     );
   }
 
@@ -658,37 +695,42 @@ class ParticipanteLinha extends DataClass
     return (StringBuffer('ParticipanteLinha(')
           ..write('grupoLocal: $grupoLocal, ')
           ..write('usuarioId: $usuarioId, ')
-          ..write('nome: $nome')
+          ..write('nome: $nome, ')
+          ..write('fotoUrl: $fotoUrl')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(grupoLocal, usuarioId, nome);
+  int get hashCode => Object.hash(grupoLocal, usuarioId, nome, fotoUrl);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ParticipanteLinha &&
           other.grupoLocal == this.grupoLocal &&
           other.usuarioId == this.usuarioId &&
-          other.nome == this.nome);
+          other.nome == this.nome &&
+          other.fotoUrl == this.fotoUrl);
 }
 
 class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
   final Value<int> grupoLocal;
   final Value<int> usuarioId;
   final Value<String> nome;
+  final Value<String?> fotoUrl;
   final Value<int> rowid;
   const ParticipantesCompanion({
     this.grupoLocal = const Value.absent(),
     this.usuarioId = const Value.absent(),
     this.nome = const Value.absent(),
+    this.fotoUrl = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ParticipantesCompanion.insert({
     required int grupoLocal,
     required int usuarioId,
     required String nome,
+    this.fotoUrl = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : grupoLocal = Value(grupoLocal),
        usuarioId = Value(usuarioId),
@@ -697,12 +739,14 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
     Expression<int>? grupoLocal,
     Expression<int>? usuarioId,
     Expression<String>? nome,
+    Expression<String>? fotoUrl,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (grupoLocal != null) 'grupo_local': grupoLocal,
       if (usuarioId != null) 'usuario_id': usuarioId,
       if (nome != null) 'nome': nome,
+      if (fotoUrl != null) 'foto_url': fotoUrl,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -711,12 +755,14 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
     Value<int>? grupoLocal,
     Value<int>? usuarioId,
     Value<String>? nome,
+    Value<String?>? fotoUrl,
     Value<int>? rowid,
   }) {
     return ParticipantesCompanion(
       grupoLocal: grupoLocal ?? this.grupoLocal,
       usuarioId: usuarioId ?? this.usuarioId,
       nome: nome ?? this.nome,
+      fotoUrl: fotoUrl ?? this.fotoUrl,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -733,6 +779,9 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
     if (nome.present) {
       map['nome'] = Variable<String>(nome.value);
     }
+    if (fotoUrl.present) {
+      map['foto_url'] = Variable<String>(fotoUrl.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -745,6 +794,7 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
           ..write('grupoLocal: $grupoLocal, ')
           ..write('usuarioId: $usuarioId, ')
           ..write('nome: $nome, ')
+          ..write('fotoUrl: $fotoUrl, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2536,6 +2586,7 @@ typedef $$ParticipantesTableCreateCompanionBuilder =
       required int grupoLocal,
       required int usuarioId,
       required String nome,
+      Value<String?> fotoUrl,
       Value<int> rowid,
     });
 typedef $$ParticipantesTableUpdateCompanionBuilder =
@@ -2543,6 +2594,7 @@ typedef $$ParticipantesTableUpdateCompanionBuilder =
       Value<int> grupoLocal,
       Value<int> usuarioId,
       Value<String> nome,
+      Value<String?> fotoUrl,
       Value<int> rowid,
     });
 
@@ -2592,6 +2644,11 @@ class $$ParticipantesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get fotoUrl => $composableBuilder(
+    column: $table.fotoUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$GruposTableFilterComposer get grupoLocal {
     final $$GruposTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -2635,6 +2692,11 @@ class $$ParticipantesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get fotoUrl => $composableBuilder(
+    column: $table.fotoUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$GruposTableOrderingComposer get grupoLocal {
     final $$GruposTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2673,6 +2735,9 @@ class $$ParticipantesTableAnnotationComposer
 
   GeneratedColumn<String> get nome =>
       $composableBuilder(column: $table.nome, builder: (column) => column);
+
+  GeneratedColumn<String> get fotoUrl =>
+      $composableBuilder(column: $table.fotoUrl, builder: (column) => column);
 
   $$GruposTableAnnotationComposer get grupoLocal {
     final $$GruposTableAnnotationComposer composer = $composerBuilder(
@@ -2729,11 +2794,13 @@ class $$ParticipantesTableTableManager
                 Value<int> grupoLocal = const Value.absent(),
                 Value<int> usuarioId = const Value.absent(),
                 Value<String> nome = const Value.absent(),
+                Value<String?> fotoUrl = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ParticipantesCompanion(
                 grupoLocal: grupoLocal,
                 usuarioId: usuarioId,
                 nome: nome,
+                fotoUrl: fotoUrl,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2741,11 +2808,13 @@ class $$ParticipantesTableTableManager
                 required int grupoLocal,
                 required int usuarioId,
                 required String nome,
+                Value<String?> fotoUrl = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ParticipantesCompanion.insert(
                 grupoLocal: grupoLocal,
                 usuarioId: usuarioId,
                 nome: nome,
+                fotoUrl: fotoUrl,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

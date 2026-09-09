@@ -33,9 +33,16 @@ class PerfilService {
     return atualizado;
   }
 
-  Future<Usuario> enviarFoto(String caminho) => _usuarioApi.enviarFoto(caminho);
+  Future<Usuario> enviarFoto(String caminho) async {
+    final atualizado = await _usuarioApi.enviarFoto(caminho);
+    await _gruposRepository.salvarFotoDoUsuarioNosGrupos(atualizado.id, atualizado.fotoUrl);
+    return atualizado;
+  }
 
-  Future<void> removerFoto() => _usuarioApi.enviarExclusaoDaFoto();
+  Future<void> removerFoto(int usuarioId) async {
+    await _usuarioApi.enviarExclusaoDaFoto();
+    await _gruposRepository.salvarFotoDoUsuarioNosGrupos(usuarioId, null);
+  }
 
   /// A API revoga todas as sessões ao trocar a senha. Nada muda no cache local,
   /// então aqui é só o repasse — quem avisa e desloga é a tela.
