@@ -1,0 +1,140 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:allypay_app/app/router.dart';
+import 'package:allypay_app/core/push/mensageria_push.dart';
+import 'package:allypay_app/model/notificacao/mensagem_push.dart';
+import 'package:allypay_app/providers/auth_provider.dart';
+import 'package:allypay_app/service/notificacao_service.dart';
+
+/// Liga os eventos do FCM à tela: aviso com o app aberto, navegação pelo toque
+/// e reenvio do token renovado. Fica em `app/` porque precisa do router e do
+/// messenger, que só existem na raiz.
+class NotificacoesPush {
+  NotificacoesPush({
+    required MensageriaPush mensageria,
+    required NotificacaoService notificacaoService,
+    required AuthProvider auth,
+    required GoRouter router,
+    required GlobalKey<ScaffoldMessengerState> messenger,
+  }) : _mensageria = mensageria,
+       _notificacaoService = notificacaoService,
+       _auth = auth,
+       _router = router,
+       _messenger = messenger;
+
+  final MensageriaPush _mensageria;
+  final NotificacaoService _notificacaoService;
+  final AuthProvider _auth;
+  final GoRouter _router;
+  final GlobalKey<ScaffoldMessengerState> _messenger;
+
+  final _gruposAtualizados = StreamController<int>.broadcast();
+  final _inscricoes = <StreamSubscription<Object?>>[];
+
+  /// O toque pode chegar com o app ainda no login: o grupo espera a entrada.
+  MensagemPush? _toquePendente;
+
+  /// `idLocal` do grupo cuja despesa nova já está no cache.
+  Stream<int> get gruposAtualizados => _gruposAtualizados.stream;
+
+  bool get _logado => _auth.status == AuthStatus.authenticated;
+
+  Future<void> iniciar() async {
+    _inscricoes
+      ..add(_mensageria.tokenRenovado.listen(_aoRenovarToken))
+      ..add(_mensageria.mensagensComAppAberto.listen(_aoReceberComAppAberto))
+      ..add(_mensageria.toquesComAppEmSegundoPlano.listen(_aoTocar));
+    _auth.addListener(_abrirToquePendente);
+
+    final inicial = await _mensageria.obterMensagemQueAbriuOApp();
+    if (inicial != null) _aoTocar(inicial);
+  }
+
+  void dispose() {
+    _auth.removeListener(_abrirToquePendente);
+    for (final inscricao in _inscricoes) {
+      inscricao.cancel();
+    }
+    _gruposAtualizados.close();
+  }
+
+  Future<void> _aoRenovarToken(String token) async {
+    // Deslogado não há Bearer; a próxima entrada registra o token novo.
+    if (!_logado) return;
+    try {
+      await _notificacaoService.registrarTokenRenovado(token);
+    } on Exception catch (e) {
+      debugPrint('Push: não registrou o token renovado: $e');
+    }
+  }
+
+  Future<void> _aoReceberComAppAberto(MensagemPush mensagem) async {
+    if (!_logado) return;
+    _mostrarAviso(mensagem);
+
+    // Traz a despesa para o cache antes de avisar: quem ouve só relê.
+    try {
+      final idLocal = await _notificacaoService.sincronizarDespesasDaMensagem(mensagem);
+      if (idLocal != null && !_gruposAtualizados.isClosed) _gruposAtualizados.add(idLocal);
+    } on Exception catch (e) {
+      debugPrint('Push: não sincronizou o grupo da notificação: $e');
+    }
+  }
+
+  void _mostrarAviso(MensagemPush mensagem) {
+    final corpo = mensagem.corpo;
+
+    _messenger.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          // Com ação, o padrão é ficar na tela até alguém tocar.
+          persist: false,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(mensagem.titulo ?? 'Novidade em um grupo', style: const TextStyle(fontWeight: FontWeight.w600)),
+              if (corpo != null) Text(corpo),
+            ],
+          ),
+          action: mensagem.grupoRemoto == null
+              ? null
+              : SnackBarAction(label: 'Ver', onPressed: () => unawaited(_abrir(mensagem))),
+        ),
+      );
+  }
+
+  void _aoTocar(MensagemPush mensagem) {
+    if (mensagem.grupoRemoto == null) return;
+    _toquePendente = mensagem;
+    _abrirToquePendente();
+  }
+
+  /// Também ouve o [AuthProvider], para rodar de novo quando o usuário entra.
+  void _abrirToquePendente() {
+    final mensagem = _toquePendente;
+    if (mensagem == null || !_logado) return;
+    _toquePendente = null;
+    unawaited(_abrir(mensagem));
+  }
+
+  Future<void> _abrir(MensagemPush mensagem) async {
+    int? idLocal;
+    try {
+      idLocal = await _notificacaoService.sincronizarGrupoDaMensagem(mensagem);
+    } on Exception catch (e) {
+      debugPrint('Push: o grupo ${mensagem.grupoRemoto} não abriu: $e');
+    }
+
+    // Sem o grupo (sem rede, ou a pessoa saiu dele), a lista é o melhor destino.
+    if (idLocal == null) {
+      _router.goNamed(AppRoutes.grupos);
+    } else {
+      _router.goNamed(AppRoutes.grupoDetalhe, pathParameters: {AppRoutes.grupoIdParam: '$idLocal'});
+    }
+  }
+}

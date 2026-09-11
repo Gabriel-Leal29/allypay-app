@@ -142,6 +142,16 @@ class DespesasProvider extends ChangeNotifier {
     }
   }
 
+  /// Despesa nova chegou por push e já está no cache. Não vai à rede.
+  void atualizarEmSegundoPlano() {
+    _recarregarDoBanco().catchError((Object erro) => debugPrint('Despesas não recarregaram: $erro'));
+  }
+
+  Future<void> _recarregarDoBanco() async {
+    await _lerDoBanco();
+    notifyListeners();
+  }
+
   Future<void> _sincronizar() async {
     // Sobe o que ficou pendente antes de baixar: senão a lista nova chegaria
     // sem a despesa que o usuário lançou offline e ela pareceria perdida.
