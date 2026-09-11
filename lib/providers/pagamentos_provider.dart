@@ -140,6 +140,16 @@ class PagamentosProvider extends ChangeNotifier {
     }
   }
 
+  /// Novidade chegou por push e já está no cache. Não vai à rede.
+  void atualizarEmSegundoPlano() {
+    _recarregarDoBanco().catchError((Object erro) => debugPrint('Acertos não recarregaram: $erro'));
+  }
+
+  Future<void> _recarregarDoBanco() async {
+    await _lerDoBanco();
+    notifyListeners();
+  }
+
   Future<void> _sincronizar() async {
     // Sobe o pendente antes de baixar, senão a lista nova chegaria sem o acerto
     // que o usuário registrou offline.

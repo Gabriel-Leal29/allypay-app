@@ -2,19 +2,28 @@ import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/push/mensageria_push.dart';
 import 'package:allypay_app/model/notificacao/mensagem_push.dart';
+import 'package:allypay_app/model/notificacao/tipo_mensagem_push.dart';
 import 'package:allypay_app/service/api/dispositivo_api.dart';
 import 'package:allypay_app/service/despesa_service.dart';
 import 'package:allypay_app/service/grupo_service.dart';
+import 'package:allypay_app/service/pagamento_service.dart';
 
 /// Quando o aparelho entra e sai da lista de envio do backend, e como uma
 /// notificação vira um grupo do cache.
 class NotificacaoService {
-  const NotificacaoService(this._mensageria, this._dispositivoApi, this._grupoService, this._despesaService);
+  const NotificacaoService(
+    this._mensageria,
+    this._dispositivoApi,
+    this._grupoService,
+    this._despesaService,
+    this._pagamentoService,
+  );
 
   final MensageriaPush _mensageria;
   final DispositivoApi _dispositivoApi;
   final GrupoService _grupoService;
   final DespesaService _despesaService;
+  final PagamentoService _pagamentoService;
 
   /// Roda a cada entrada
   Future<void> registrarAparelho() async {
@@ -40,9 +49,19 @@ class NotificacaoService {
     return remoto == null ? null : _grupoService.sincronizarIdLocal(remoto);
   }
 
-  Future<int?> sincronizarDespesasDaMensagem(MensagemPush mensagem) async {
+  Future<int?> sincronizarNovidadeDaMensagem(MensagemPush mensagem) async {
     final idLocal = await sincronizarGrupoDaMensagem(mensagem);
-    if (idLocal != null) await _despesaService.sincronizarTudo(idLocal);
+    if (idLocal == null) return null;
+
+    switch (mensagem.tipo) {
+      case TipoMensagemPush.despesa:
+        await _despesaService.sincronizarTudo(idLocal);
+      case TipoMensagemPush.pagamento:
+        await _pagamentoService.sincronizarTudo(idLocal);
+      case TipoMensagemPush.desconhecido:
+        await _despesaService.sincronizarTudo(idLocal);
+        await _pagamentoService.sincronizarTudo(idLocal);
+    }
     return idLocal;
   }
 }
