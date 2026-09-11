@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:allypay_app/app/router.dart';
 import 'package:allypay_app/core/push/mensageria_push.dart';
 import 'package:allypay_app/model/notificacao/mensagem_push.dart';
+import 'package:allypay_app/model/notificacao/tipo_mensagem_push.dart';
 import 'package:allypay_app/providers/auth_provider.dart';
 import 'package:allypay_app/service/notificacao_service.dart';
 
@@ -37,7 +38,7 @@ class NotificacoesPush {
   /// O toque pode chegar com o app ainda no login: o grupo espera a entrada.
   MensagemPush? _toquePendente;
 
-  /// `idLocal` do grupo cuja despesa nova já está no cache.
+  /// `idLocal` do grupo cuja novidade já está no cache.
   Stream<int> get gruposAtualizados => _gruposAtualizados.stream;
 
   bool get _logado => _auth.status == AuthStatus.authenticated;
@@ -75,9 +76,9 @@ class NotificacoesPush {
     if (!_logado) return;
     _mostrarAviso(mensagem);
 
-    // Traz a despesa para o cache antes de avisar: quem ouve só relê.
+    // Traz a novidade para o cache antes de avisar: quem ouve só relê.
     try {
-      final idLocal = await _notificacaoService.sincronizarDespesasDaMensagem(mensagem);
+      final idLocal = await _notificacaoService.sincronizarNovidadeDaMensagem(mensagem);
       if (idLocal != null && !_gruposAtualizados.isClosed) _gruposAtualizados.add(idLocal);
     } on Exception catch (e) {
       debugPrint('Push: não sincronizou o grupo da notificação: $e');
@@ -134,7 +135,19 @@ class NotificacoesPush {
     if (idLocal == null) {
       _router.goNamed(AppRoutes.grupos);
     } else {
-      _router.goNamed(AppRoutes.grupoDetalhe, pathParameters: {AppRoutes.grupoIdParam: '$idLocal'});
+      final aba = _abaDo(mensagem.tipo);
+      _router.goNamed(
+        AppRoutes.grupoDetalhe,
+        pathParameters: {AppRoutes.grupoIdParam: '$idLocal'},
+        queryParameters: {AppRoutes.abaParam: ?aba},
+      );
     }
   }
+
+  /// Tipo que o app ainda não conhece abre o grupo na aba de sempre.
+  String? _abaDo(TipoMensagemPush tipo) => switch (tipo) {
+    TipoMensagemPush.despesa => AppRoutes.abaDespesas,
+    TipoMensagemPush.pagamento => AppRoutes.abaAcertos,
+    TipoMensagemPush.desconhecido => null,
+  };
 }

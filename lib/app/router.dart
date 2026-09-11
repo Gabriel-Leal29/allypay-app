@@ -49,6 +49,11 @@ abstract final class AppRoutes {
   /// grupo criado offline precisa abrir antes de existir no servidor.
   static const grupoDetalhe = 'grupo-detalhe';
   static const grupoIdParam = 'grupoId';
+
+  /// `?aba=` do detalhe, para o push abrir direto no que avisou.
+  static const abaParam = 'aba';
+  static const abaDespesas = 'despesas';
+  static const abaAcertos = 'acertos';
 }
 
 /// Telas que existem sem sessão. Deslogado, tudo fora daqui cai no login;
@@ -174,7 +179,7 @@ GoRouter createRouter(AuthProvider auth) {
                                   ..carregar(),
                           ),
                         ],
-                        child: const GrupoDetalheScreen(),
+                        child: GrupoDetalheScreen(aba: state.uri.queryParameters[AppRoutes.abaParam]),
                       );
                     },
                   ),

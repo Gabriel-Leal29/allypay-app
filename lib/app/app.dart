@@ -84,7 +84,13 @@ class _AllyPayAppState extends State<AllyPayApp> {
     _dashboardService = DashboardService(_grupoService, _despesaService, _pagamentoService);
 
     final mensageria = widget.mensageria ?? const MensageriaDesligada();
-    final notificacaoService = NotificacaoService(mensageria, DispositivoApi(dio), _grupoService, _despesaService);
+    final notificacaoService = NotificacaoService(
+      mensageria,
+      DispositivoApi(dio),
+      _grupoService,
+      _despesaService,
+      _pagamentoService,
+    );
 
     _auth = AuthProvider(
       api: AuthApi(dio),

@@ -23,14 +23,14 @@ class ScaffoldWithNavBar extends StatefulWidget {
 }
 
 class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
-  StreamSubscription<int>? _despesasNovas;
+  StreamSubscription<int>? _novidades;
 
   @override
   void initState() {
     super.initState();
     // A casca vive enquanto há sessão: refaz as contas das abas quando uma
-    // despesa chega por push com o app aberto.
-    _despesasNovas = context.read<NotificacoesPush>().gruposAtualizados.listen((_) {
+    // novidade chega por push com o app aberto.
+    _novidades = context.read<NotificacoesPush>().gruposAtualizados.listen((_) {
       if (!mounted) return;
       context.read<DashboardProvider>().atualizarEmSegundoPlano();
       context.read<GruposProvider>().atualizarEmSegundoPlano();
@@ -39,7 +39,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
 
   @override
   void dispose() {
-    _despesasNovas?.cancel();
+    _novidades?.cancel();
     super.dispose();
   }
 

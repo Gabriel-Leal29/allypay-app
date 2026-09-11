@@ -142,7 +142,7 @@ class DespesasProvider extends ChangeNotifier {
     }
   }
 
-  /// Despesa nova chegou por push e já está no cache. Não vai à rede.
+  /// Novidade chegou por push e já está no cache. Não vai à rede.
   void atualizarEmSegundoPlano() {
     _recarregarDoBanco().catchError((Object erro) => debugPrint('Despesas não recarregaram: $erro'));
   }
