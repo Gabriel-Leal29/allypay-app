@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "423889256379",
+    "project_id": "allypayapp",
+    "storage_bucket": "allypayapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:423889256379:android:4681795d63bd090c2a8e9e",
+        "android_client_info": {
+          "package_name": "br.com.allypay.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEMGsKRUAJILs2sZiPNtESi7qdncIbYRc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

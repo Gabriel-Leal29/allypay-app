@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'package:allypay_app/core/network/api_exception.dart';
@@ -5,20 +7,30 @@ import 'package:allypay_app/core/storage/auth_storage.dart';
 import 'package:allypay_app/model/auth/saved_account.dart';
 import 'package:allypay_app/model/auth/usuario.dart';
 import 'package:allypay_app/service/api/auth_api.dart';
+import 'package:allypay_app/service/notificacao_service.dart';
 import 'package:allypay_app/service/perfil_service.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
 /// Estado global de autenticação (via `provider`).
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({required AuthApi api, required PerfilService perfilService, required AuthStorage storage})
-    : _api = api,
-      _perfilService = perfilService,
-      _storage = storage;
+  AuthProvider({
+    required AuthApi api,
+    required PerfilService perfilService,
+    required NotificacaoService notificacaoService,
+    required AuthStorage storage,
+  }) : _api = api,
+       _perfilService = perfilService,
+       _notificacaoService = notificacaoService,
+       _storage = storage;
 
   final AuthApi _api;
   final PerfilService _perfilService;
+  final NotificacaoService _notificacaoService;
   final AuthStorage _storage;
+
+  /// Sair não pode ficar preso esperando o FCM responder.
+  static const _limiteDoPush = Duration(seconds: 5);
 
   AuthStatus _status = AuthStatus.unknown;
   Usuario? _usuario;
@@ -62,6 +74,7 @@ class AuthProvider extends ChangeNotifier {
       _usuario = sessao.usuario;
       _contaSalva = SavedAccount.fromUsuario(sessao.usuario);
       _definirStatus(AuthStatus.authenticated);
+      unawaited(_semBloquear('registrar o aparelho', _notificacaoService.registrarAparelho));
     } on ApiException catch (e) {
       // O servidor recusou: a sessão acabou mesmo, precisa da senha.
       if (e.naoAutenticado || e.semPermissao) {
@@ -98,6 +111,7 @@ class AuthProvider extends ChangeNotifier {
       _contaSalva = SavedAccount.fromUsuario(sessao.usuario);
       _temSessaoSalva = manterLogin;
       _definirStatus(AuthStatus.authenticated);
+      unawaited(_semBloquear('registrar o aparelho', _notificacaoService.registrarAparelho));
     } finally {
       // Roda no sucesso e no erro: a exceção sobe, mas o botão sempre volta.
       _entrando = false;
@@ -179,6 +193,10 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    // Primeiro o aparelho: o DELETE precisa do Bearer que o logout revoga.
+    await _semBloquear('remover o aparelho', _notificacaoService.removerAparelho, limite: _limiteDoPush);
+    await _semBloquear('esquecer o aparelho', _notificacaoService.esquecerAparelho, limite: _limiteDoPush);
+
     final refreshToken = _storage.refreshToken;
     if (refreshToken != null) {
       try {
@@ -194,6 +212,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> esquecerConta() async {
+    unawaited(_semBloquear('esquecer o aparelho', _notificacaoService.esquecerAparelho));
     await _storage.esquecerConta();
     _usuario = null;
     _contaSalva = null;
@@ -205,9 +224,22 @@ class AuthProvider extends ChangeNotifier {
   /// foi limpo lá; aqui só refletimos no estado.
   void handleSessionExpired() {
     if (_status == AuthStatus.unauthenticated) return;
+    // Sem sessão não há como avisar a API; invalidar o token já corta o envio.
+    unawaited(_semBloquear('esquecer o aparelho', _notificacaoService.esquecerAparelho));
     _usuario = null;
     _temSessaoSalva = false;
     _definirStatus(AuthStatus.unauthenticated);
+  }
+
+  Future<void> _semBloquear(String acao, Future<void> Function() executar, {Duration? limite}) async {
+    try {
+      final execucao = executar();
+      await (limite == null ? execucao : execucao.timeout(limite));
+    } on ApiException catch (e) {
+      debugPrint('Push: não foi possível $acao: ${e.message}');
+    } on Exception catch (e) {
+      debugPrint('Push: não foi possível $acao: $e');
+    }
   }
 
   Usuario? _usuarioDaContaSalva() {
