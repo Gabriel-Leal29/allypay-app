@@ -22,9 +22,7 @@ class GrupoRepository {
     final participantes = await _db.select(_db.participantes).get();
     final porGrupo = <int, List<UsuarioResumo>>{};
     for (final participante in participantes) {
-      porGrupo
-          .putIfAbsent(participante.grupoLocal, () => [])
-          .add(_participanteNaLinha(participante));
+      porGrupo.putIfAbsent(participante.grupoLocal, () => []).add(_participanteNaLinha(participante));
     }
 
     return [for (final linha in linhas) _paraModelo(linha, porGrupo[linha.idLocal] ?? const [])];
@@ -43,9 +41,7 @@ class GrupoRepository {
 
     final porGrupo = <int, List<UsuarioResumo>>{};
     for (final participante in participantes) {
-      porGrupo
-          .putIfAbsent(participante.grupoLocal, () => [])
-          .add(_participanteNaLinha(participante));
+      porGrupo.putIfAbsent(participante.grupoLocal, () => []).add(_participanteNaLinha(participante));
     }
 
     return [for (final linha in linhas) _paraModelo(linha, porGrupo[linha.idLocal] ?? const [])];
@@ -60,6 +56,12 @@ class GrupoRepository {
   /// Id do grupo no servidor, ou `null` se ele ainda não subiu. É o que os
   /// outros services consultam para saber se já existe URL para onde mandar.
   Future<int?> buscarIdRemotoDoGrupo(int idLocal) async => (await _linha(idLocal))?.idRemoto;
+
+  /// O caminho inverso: o push chega com o id do servidor.
+  Future<int?> buscarIdLocalDoGrupo(int idRemoto) async {
+    final linha = await (_db.select(_db.grupos)..where((g) => g.idRemoto.equals(idRemoto))).getSingleOrNull();
+    return linha?.idLocal;
+  }
 
   /// Quem cria já entra como participante — é o que a API faz do lado dela.
   Future<Grupo> salvarCriacaoDoGrupo({
