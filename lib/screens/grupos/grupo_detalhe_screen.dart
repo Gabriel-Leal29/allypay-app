@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:allypay_app/app/notificacoes_push.dart';
+import 'package:allypay_app/app/router.dart';
 import 'package:allypay_app/core/network/api_exception.dart';
 import 'package:allypay_app/core/utils/formatters.dart';
 import 'package:allypay_app/core/utils/validators.dart';
@@ -35,7 +36,10 @@ import 'package:allypay_app/widgets/resumo/aba_resumo.dart';
 enum _AcaoGrupo { renomear, excluir, sair }
 
 class GrupoDetalheScreen extends StatefulWidget {
-  const GrupoDetalheScreen({super.key});
+  const GrupoDetalheScreen({super.key, this.aba});
+
+  /// `?aba=` da URL: o push abre direto na aba do que avisou. Null é a de sempre.
+  final String? aba;
 
   @override
   State<GrupoDetalheScreen> createState() => _GrupoDetalheScreenState();
@@ -45,34 +49,54 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
   static const _abaDespesas = 0;
   static const _abaAcertos = 2;
 
-  late final TabController _abas = TabController(length: 4, vsync: this)..addListener(_aoTrocarAba);
+  late final TabController _abas = TabController(
+    length: 4,
+    vsync: this,
+    initialIndex: _indiceDa(widget.aba) ?? _abaDespesas,
+  )..addListener(_aoTrocarAba);
 
-  int _abaAtual = _abaDespesas;
+  late int _abaAtual = _abas.index;
 
   /// Qual acerto está com a decisão em voo, para o card certo mostrar o spinner.
   int? _decidindoIdLocal;
 
-  StreamSubscription<int>? _despesasNovas;
+  StreamSubscription<int>? _novidades;
 
   @override
   void initState() {
     super.initState();
-    // Push de despesa deste grupo com a tela aberta: ela já está no cache.
-    _despesasNovas = context.read<NotificacoesPush>().gruposAtualizados.listen((idLocal) {
+    // Push deste grupo com a tela aberta: a novidade já está no cache. Relê as
+    // duas listas, porque ler do banco custa pouco.
+    _novidades = context.read<NotificacoesPush>().gruposAtualizados.listen((idLocal) {
       if (!mounted) return;
       final despesas = context.read<DespesasProvider>();
       if (idLocal != despesas.grupoId) return;
       despesas.atualizarEmSegundoPlano();
+      context.read<PagamentosProvider>().atualizarEmSegundoPlano();
       context.read<ResumoProvider>().atualizarEmSegundoPlano();
     });
   }
 
   @override
+  void didUpdateWidget(GrupoDetalheScreen antigo) {
+    super.didUpdateWidget(antigo);
+    // "Ver" com este grupo já aberto: a rota é a mesma, então a tela não nasce de novo.
+    final indice = _indiceDa(widget.aba);
+    if (widget.aba != antigo.aba && indice != null) _abas.animateTo(indice);
+  }
+
+  @override
   void dispose() {
-    _despesasNovas?.cancel();
+    _novidades?.cancel();
     _abas.dispose();
     super.dispose();
   }
+
+  static int? _indiceDa(String? aba) => switch (aba) {
+    AppRoutes.abaDespesas => _abaDespesas,
+    AppRoutes.abaAcertos => _abaAcertos,
+    _ => null,
+  };
 
   // Cada aba tem (ou não) o seu FAB, então a troca precisa redesenhar a tela.
   void _aoTrocarAba() {
