@@ -3,9 +3,11 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:allypay_app/app/notificacoes_push.dart';
 import 'package:allypay_app/core/network/auth_interceptor.dart';
 import 'package:allypay_app/core/network/conexao_interceptor.dart';
 import 'package:allypay_app/core/network/dio_client.dart';
+import 'package:allypay_app/core/push/mensageria_push.dart';
 import 'package:allypay_app/core/storage/auth_storage.dart';
 import 'package:allypay_app/database/app_database.dart';
 import 'package:allypay_app/database/repository/despesa_repository.dart';
@@ -16,12 +18,14 @@ import 'package:allypay_app/providers/auth_provider.dart';
 import 'package:allypay_app/providers/conexao_provider.dart';
 import 'package:allypay_app/service/api/auth_api.dart';
 import 'package:allypay_app/service/api/despesa_api.dart';
+import 'package:allypay_app/service/api/dispositivo_api.dart';
 import 'package:allypay_app/service/api/grupo_api.dart';
 import 'package:allypay_app/service/api/pagamento_api.dart';
 import 'package:allypay_app/service/api/usuario_api.dart';
 import 'package:allypay_app/service/dashboard_service.dart';
 import 'package:allypay_app/service/despesa_service.dart';
 import 'package:allypay_app/service/grupo_service.dart';
+import 'package:allypay_app/service/notificacao_service.dart';
 import 'package:allypay_app/service/pagamento_service.dart';
 import 'package:allypay_app/service/perfil_service.dart';
 import 'package:allypay_app/service/resumo_service.dart';
@@ -29,7 +33,10 @@ import 'package:allypay_app/app/router.dart';
 import 'package:allypay_app/app/theme/app_theme.dart';
 
 class AllyPayApp extends StatefulWidget {
-  const AllyPayApp({super.key});
+  const AllyPayApp({super.key, this.mensageria});
+
+  /// Null desliga o push: teste, ou Firebase que não subiu.
+  final MensageriaPush? mensageria;
 
   @override
   State<AllyPayApp> createState() => _AllyPayAppState();
@@ -49,6 +56,10 @@ class _AllyPayAppState extends State<AllyPayApp> {
   late final ResumoService _resumoService;
   late final DashboardService _dashboardService;
   late final GoRouter _router;
+  late final NotificacoesPush _push;
+
+  /// O push avisa com o app aberto em qualquer tela, então o SnackBar sai da raiz.
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   @override
   void initState() {
@@ -72,9 +83,13 @@ class _AllyPayAppState extends State<AllyPayApp> {
     _resumoService = ResumoService(_grupoService, _despesaService, _pagamentoService);
     _dashboardService = DashboardService(_grupoService, _despesaService, _pagamentoService);
 
+    final mensageria = widget.mensageria ?? const MensageriaDesligada();
+    final notificacaoService = NotificacaoService(mensageria, DispositivoApi(dio), _grupoService, _despesaService);
+
     _auth = AuthProvider(
       api: AuthApi(dio),
       perfilService: PerfilService(UsuarioApi(dio), gruposRepository, despesasRepository, pagamentosRepository),
+      notificacaoService: notificacaoService,
       storage: storage,
     );
     // Guardado num campo porque o badge de confirmações também precisa dele.
@@ -87,12 +102,21 @@ class _AllyPayAppState extends State<AllyPayApp> {
     interceptor.onSessionRenewed = _auth.aoRenovarSessao;
 
     _router = createRouter(_auth);
+    _push = NotificacoesPush(
+      mensageria: mensageria,
+      notificacaoService: notificacaoService,
+      auth: _auth,
+      router: _router,
+      messenger: _messenger,
+    );
 
     _auth.bootstrap();
+    _push.iniciar();
   }
 
   @override
   void dispose() {
+    _push.dispose();
     _auth.dispose();
     _conexao.dispose();
     _db.close();
@@ -112,9 +136,11 @@ class _AllyPayAppState extends State<AllyPayApp> {
         Provider.value(value: _pagamentoService),
         Provider.value(value: _resumoService),
         Provider.value(value: _dashboardService),
+        Provider.value(value: _push),
       ],
       child: MaterialApp.router(
         title: 'AllyPay',
+        scaffoldMessengerKey: _messenger,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,

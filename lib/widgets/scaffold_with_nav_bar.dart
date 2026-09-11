@@ -1,20 +1,52 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:allypay_app/app/notificacoes_push.dart';
 import 'package:allypay_app/providers/confirmacoes_provider.dart';
+import 'package:allypay_app/providers/dashboard_provider.dart';
+import 'package:allypay_app/providers/grupos_provider.dart';
 import 'package:allypay_app/widgets/faixa_conexao.dart';
 
 /// Casca com as bottom tabs (Início · Grupos · Perfil) usada pelo
 /// `StatefulShellRoute` do go_router. Cada aba mantém sua própria pilha de
 /// navegação.
-class ScaffoldWithNavBar extends StatelessWidget {
+class ScaffoldWithNavBar extends StatefulWidget {
   const ScaffoldWithNavBar({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
+  State<ScaffoldWithNavBar> createState() => _ScaffoldWithNavBarState();
+}
+
+class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
+  StreamSubscription<int>? _despesasNovas;
+
+  @override
+  void initState() {
+    super.initState();
+    // A casca vive enquanto há sessão: refaz as contas das abas quando uma
+    // despesa chega por push com o app aberto.
+    _despesasNovas = context.read<NotificacoesPush>().gruposAtualizados.listen((_) {
+      if (!mounted) return;
+      context.read<DashboardProvider>().atualizarEmSegundoPlano();
+      context.read<GruposProvider>().atualizarEmSegundoPlano();
+    });
+  }
+
+  @override
+  void dispose() {
+    _despesasNovas?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final navigationShell = widget.navigationShell;
+
     // Acertos esperando decisão vivem dentro de um grupo, então o aviso mora na
     // aba Grupos — é o caminho até eles.
     final aguardando = context.watch<ConfirmacoesProvider>().aguardando;

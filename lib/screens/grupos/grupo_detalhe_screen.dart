@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:allypay_app/app/notificacoes_push.dart';
 import 'package:allypay_app/core/network/api_exception.dart';
 import 'package:allypay_app/core/utils/formatters.dart';
 import 'package:allypay_app/core/utils/validators.dart';
@@ -49,8 +52,24 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
   /// Qual acerto está com a decisão em voo, para o card certo mostrar o spinner.
   int? _decidindoIdLocal;
 
+  StreamSubscription<int>? _despesasNovas;
+
+  @override
+  void initState() {
+    super.initState();
+    // Push de despesa deste grupo com a tela aberta: ela já está no cache.
+    _despesasNovas = context.read<NotificacoesPush>().gruposAtualizados.listen((idLocal) {
+      if (!mounted) return;
+      final despesas = context.read<DespesasProvider>();
+      if (idLocal != despesas.grupoId) return;
+      despesas.atualizarEmSegundoPlano();
+      context.read<ResumoProvider>().atualizarEmSegundoPlano();
+    });
+  }
+
   @override
   void dispose() {
+    _despesasNovas?.cancel();
     _abas.dispose();
     super.dispose();
   }

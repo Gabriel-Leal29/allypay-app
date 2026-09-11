@@ -44,6 +44,16 @@ class GrupoService {
     return salvo ?? await lerCachePorId(idLocal);
   }
 
+  /// Grupo que ainda não está no aparelho (quem acabou de ser adicionado) é
+  /// baixado na hora, para o push ter para onde levar.
+  Future<int?> sincronizarIdLocal(int idRemoto) async {
+    final local = await _gruposRepository.buscarIdLocalDoGrupo(idRemoto);
+    if (local != null) return local;
+
+    final salvo = await _gruposRepository.salvarGrupoDaApi(await _grupoApi.baixarGrupoPorId(idRemoto));
+    return salvo?.idLocal;
+  }
+
   Future<Grupo> criar(String nomeGrupo, {required UsuarioResumo dono}) async {
     final grupo = await _gruposRepository.salvarCriacaoDoGrupo(
       nomeGrupo: nomeGrupo,

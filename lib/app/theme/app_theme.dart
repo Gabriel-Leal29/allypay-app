@@ -23,7 +23,7 @@ abstract final class AppTheme {
   }
 
   static ThemeData _base(ColorScheme scheme, SemanticColors semanticColors) {
-    return ThemeData(
+    final tema = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
@@ -78,6 +78,30 @@ abstract final class AppTheme {
           borderSide: BorderSide(color: scheme.primary, width: 2),
         ),
       ),
+    );
+
+    return tema.copyWith(snackBarTheme: _snackBar(tema));
+  }
+
+  /// Escuro: superfície elevada, em vez do bloco claro do padrão invertido do
+  /// Material 3. Claro: o invertido já contrasta com o fundo off-white.
+  static SnackBarThemeData _snackBar(ThemeData tema) {
+    final scheme = tema.colorScheme;
+    final escuro = scheme.brightness == Brightness.dark;
+
+    // O tema substitui o estilo padrão inteiro, e o tamanho da fonte só entra no
+    // `Theme.of`. Localizar aqui reproduz o mesmo bodyMedium da tela.
+    final corpo = ThemeData.localize(tema, tema.typography.englishLike).textTheme.bodyMedium;
+
+    return SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: escuro ? BorderSide(color: scheme.outlineVariant) : BorderSide.none,
+      ),
+      backgroundColor: escuro ? scheme.surfaceContainerHighest : scheme.inverseSurface,
+      contentTextStyle: corpo?.copyWith(color: escuro ? scheme.onSurface : scheme.onInverseSurface),
+      actionTextColor: escuro ? scheme.primary : scheme.inversePrimary,
     );
   }
 }

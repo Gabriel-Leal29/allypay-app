@@ -126,6 +126,17 @@ class GruposProvider extends ChangeNotifier {
     }
   }
 
+  /// Despesa nova chegou por push e já está no cache: o chip de saldo muda, e o
+  /// grupo pode ser novo no aparelho. Não vai à rede.
+  void atualizarEmSegundoPlano() {
+    _recarregarDoBanco().catchError((Object erro) => debugPrint('Grupos não recarregaram: $erro'));
+  }
+
+  Future<void> _recarregarDoBanco() async {
+    await _lerDoBanco();
+    notifyListeners();
+  }
+
   Future<void> _sincronizar() async {
     // Sobe os grupos criados offline antes de baixar: senão a listagem nova
     // chegaria sem eles.
