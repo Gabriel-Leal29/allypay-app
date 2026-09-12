@@ -76,10 +76,24 @@ class NotificacoesPush {
     if (!_logado) return;
     _mostrarAviso(mensagem);
 
-    // Traz a novidade para o cache antes de avisar: quem ouve só relê.
+    final idLocal = await _grupoDaMensagem(mensagem); // sync grupo
+    if (idLocal != null) await _sincronizarEAvisar(idLocal, mensagem.tipo); // sync despesa/pagamento
+  }
+
+  Future<int?> _grupoDaMensagem(MensagemPush mensagem) async {
     try {
-      final idLocal = await _notificacaoService.sincronizarNovidadeDaMensagem(mensagem);
-      if (idLocal != null && !_gruposAtualizados.isClosed) _gruposAtualizados.add(idLocal);
+      return await _notificacaoService.sincronizarGrupoDaMensagem(mensagem);
+    } on Exception catch (e) {
+      debugPrint('Push: o grupo ${mensagem.grupoRemoto} não foi encontrado: $e');
+      return null;
+    }
+  }
+
+  /// Traz a novidade para o cache e avisa: quem mostra dados deste grupo só relê.
+  Future<void> _sincronizarEAvisar(int idLocal, TipoMensagemPush tipo) async {
+    try {
+      await _notificacaoService.sincronizarNovidadeDoGrupo(idLocal, tipo);
+      if (!_gruposAtualizados.isClosed) _gruposAtualizados.add(idLocal);
     } on Exception catch (e) {
       debugPrint('Push: não sincronizou o grupo da notificação: $e');
     }
@@ -124,24 +138,24 @@ class NotificacoesPush {
   }
 
   Future<void> _abrir(MensagemPush mensagem) async {
-    int? idLocal;
-    try {
-      idLocal = await _notificacaoService.sincronizarGrupoDaMensagem(mensagem);
-    } on Exception catch (e) {
-      debugPrint('Push: o grupo ${mensagem.grupoRemoto} não abriu: $e');
-    }
+    final idLocal = await _grupoDaMensagem(mensagem);
 
     // Sem o grupo (sem rede, ou a pessoa saiu dele), a lista é o melhor destino.
     if (idLocal == null) {
       _router.goNamed(AppRoutes.grupos);
-    } else {
-      final aba = _abaDo(mensagem.tipo);
-      _router.goNamed(
-        AppRoutes.grupoDetalhe,
-        pathParameters: {AppRoutes.grupoIdParam: '$idLocal'},
-        queryParameters: {AppRoutes.abaParam: ?aba},
-      );
+      return;
     }
+
+    final aba = _abaDo(mensagem.tipo);
+    _router.goNamed(
+      AppRoutes.grupoDetalhe,
+      pathParameters: {AppRoutes.grupoIdParam: '$idLocal'},
+      queryParameters: {AppRoutes.abaParam: ?aba},
+    );
+
+    // Navega primeiro, sincroniza depois: a tela pode já estar aberta — o app
+    // estava minimizado nela — e aí ela não nasce de novo nem busca sozinha.
+    await _sincronizarEAvisar(idLocal, mensagem.tipo);
   }
 
   /// Tipo que o app ainda não conhece abre o grupo na aba de sempre.

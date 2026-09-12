@@ -49,11 +49,8 @@ class NotificacaoService {
     return remoto == null ? null : _grupoService.sincronizarIdLocal(remoto);
   }
 
-  Future<int?> sincronizarNovidadeDaMensagem(MensagemPush mensagem) async {
-    final idLocal = await sincronizarGrupoDaMensagem(mensagem);
-    if (idLocal == null) return null;
-
-    switch (mensagem.tipo) {
+  Future<void> sincronizarNovidadeDoGrupo(int idLocal, TipoMensagemPush tipo) async {
+    switch (tipo) {
       case TipoMensagemPush.despesa:
         await _despesaService.sincronizarTudo(idLocal);
       case TipoMensagemPush.pagamento:
@@ -62,6 +59,5 @@ class NotificacaoService {
         await _despesaService.sincronizarTudo(idLocal);
         await _pagamentoService.sincronizarTudo(idLocal);
     }
-    return idLocal;
   }
 }
