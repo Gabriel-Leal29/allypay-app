@@ -47,6 +47,7 @@ Despesa _despesa(int id, String descricao, {DateTime? data}) {
     grupoId: _grupoRemoto,
     grupoNome: 'Viagem',
     pagoPor: const UsuarioResumo(id: 7, nome: 'Gabriel'),
+    participantesIds: const [7, 8],
   );
 }
 
@@ -96,6 +97,8 @@ void main() {
     expect(cache.map((d) => d.descricao), containsAll(['Gasolina', 'Mercado']));
     expect(cache.first.categoria, Categoria.mercado);
     expect(cache.first.pagoPor.nome, 'Gabriel');
+    // Quem divide vem junto: é o que o saldo offline usa para ratear.
+    expect(cache.first.participantesIds, [7, 8]);
   });
 
   test('o nome do grupo vem do cache de grupos, não da despesa', () async {

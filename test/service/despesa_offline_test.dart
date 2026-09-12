@@ -72,6 +72,7 @@ class _DespesaApiFake extends DespesaApi {
       grupoId: grupoId,
       grupoNome: 'Viagem',
       pagoPor: _autor,
+      participantesIds: const [7],
     );
   }
 
@@ -101,6 +102,7 @@ class _DespesaApiFake extends DespesaApi {
       grupoId: grupoId,
       grupoNome: 'Viagem',
       pagoPor: _autor,
+      participantesIds: const [7],
     );
   }
 }
@@ -330,6 +332,7 @@ void main() {
         grupoId: _grupoRemoto,
         grupoNome: 'Viagem',
         pagoPor: _autor,
+        participantesIds: const [7],
       ),
     ];
     await service.sincronizar(grupoLocal);
