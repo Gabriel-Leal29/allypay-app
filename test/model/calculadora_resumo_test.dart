@@ -26,6 +26,7 @@ Despesa _despesa(double valor, UsuarioResumo quemPagou) {
     grupoId: 10,
     grupoNome: 'teste',
     pagoPor: quemPagou,
+    participantesIds: const [],
   );
 }
 
