@@ -24,7 +24,7 @@ Despesa _despesa(int id, double valor, UsuarioResumo quemPagou, {DateTime? data,
     grupoId: grupoId,
     grupoNome: 'Grupo $grupoId',
     pagoPor: quemPagou,
-    participantesIds: const [],
+    participantesIds: [gabriel.id, bruna.id],
   );
 }
 
