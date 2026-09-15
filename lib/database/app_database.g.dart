@@ -1476,6 +1476,242 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
   }
 }
 
+class $DespesaParticipantesTable extends DespesaParticipantes
+    with TableInfo<$DespesaParticipantesTable, DespesaParticipanteLinha> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DespesaParticipantesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idDespesaLocalMeta = const VerificationMeta(
+    'idDespesaLocal',
+  );
+  @override
+  late final GeneratedColumn<int> idDespesaLocal = GeneratedColumn<int>(
+    'id_despesa_local',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES despesas (id_local) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
+    'usuarioId',
+  );
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [idDespesaLocal, usuarioId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'despesa_participantes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DespesaParticipanteLinha> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id_despesa_local')) {
+      context.handle(
+        _idDespesaLocalMeta,
+        idDespesaLocal.isAcceptableOrUnknown(
+          data['id_despesa_local']!,
+          _idDespesaLocalMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_idDespesaLocalMeta);
+    }
+    if (data.containsKey('usuario_id')) {
+      context.handle(
+        _usuarioIdMeta,
+        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usuarioIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {idDespesaLocal, usuarioId};
+  @override
+  DespesaParticipanteLinha map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DespesaParticipanteLinha(
+      idDespesaLocal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id_despesa_local'],
+      )!,
+      usuarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usuario_id'],
+      )!,
+    );
+  }
+
+  @override
+  $DespesaParticipantesTable createAlias(String alias) {
+    return $DespesaParticipantesTable(attachedDatabase, alias);
+  }
+}
+
+class DespesaParticipanteLinha extends DataClass
+    implements Insertable<DespesaParticipanteLinha> {
+  final int idDespesaLocal;
+  final int usuarioId;
+  const DespesaParticipanteLinha({
+    required this.idDespesaLocal,
+    required this.usuarioId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id_despesa_local'] = Variable<int>(idDespesaLocal);
+    map['usuario_id'] = Variable<int>(usuarioId);
+    return map;
+  }
+
+  DespesaParticipantesCompanion toCompanion(bool nullToAbsent) {
+    return DespesaParticipantesCompanion(
+      idDespesaLocal: Value(idDespesaLocal),
+      usuarioId: Value(usuarioId),
+    );
+  }
+
+  factory DespesaParticipanteLinha.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DespesaParticipanteLinha(
+      idDespesaLocal: serializer.fromJson<int>(json['idDespesaLocal']),
+      usuarioId: serializer.fromJson<int>(json['usuarioId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'idDespesaLocal': serializer.toJson<int>(idDespesaLocal),
+      'usuarioId': serializer.toJson<int>(usuarioId),
+    };
+  }
+
+  DespesaParticipanteLinha copyWith({int? idDespesaLocal, int? usuarioId}) =>
+      DespesaParticipanteLinha(
+        idDespesaLocal: idDespesaLocal ?? this.idDespesaLocal,
+        usuarioId: usuarioId ?? this.usuarioId,
+      );
+  DespesaParticipanteLinha copyWithCompanion(
+    DespesaParticipantesCompanion data,
+  ) {
+    return DespesaParticipanteLinha(
+      idDespesaLocal: data.idDespesaLocal.present
+          ? data.idDespesaLocal.value
+          : this.idDespesaLocal,
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DespesaParticipanteLinha(')
+          ..write('idDespesaLocal: $idDespesaLocal, ')
+          ..write('usuarioId: $usuarioId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(idDespesaLocal, usuarioId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DespesaParticipanteLinha &&
+          other.idDespesaLocal == this.idDespesaLocal &&
+          other.usuarioId == this.usuarioId);
+}
+
+class DespesaParticipantesCompanion
+    extends UpdateCompanion<DespesaParticipanteLinha> {
+  final Value<int> idDespesaLocal;
+  final Value<int> usuarioId;
+  final Value<int> rowid;
+  const DespesaParticipantesCompanion({
+    this.idDespesaLocal = const Value.absent(),
+    this.usuarioId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DespesaParticipantesCompanion.insert({
+    required int idDespesaLocal,
+    required int usuarioId,
+    this.rowid = const Value.absent(),
+  }) : idDespesaLocal = Value(idDespesaLocal),
+       usuarioId = Value(usuarioId);
+  static Insertable<DespesaParticipanteLinha> custom({
+    Expression<int>? idDespesaLocal,
+    Expression<int>? usuarioId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (idDespesaLocal != null) 'id_despesa_local': idDespesaLocal,
+      if (usuarioId != null) 'usuario_id': usuarioId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DespesaParticipantesCompanion copyWith({
+    Value<int>? idDespesaLocal,
+    Value<int>? usuarioId,
+    Value<int>? rowid,
+  }) {
+    return DespesaParticipantesCompanion(
+      idDespesaLocal: idDespesaLocal ?? this.idDespesaLocal,
+      usuarioId: usuarioId ?? this.usuarioId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (idDespesaLocal.present) {
+      map['id_despesa_local'] = Variable<int>(idDespesaLocal.value);
+    }
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DespesaParticipantesCompanion(')
+          ..write('idDespesaLocal: $idDespesaLocal, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PagamentosTable extends Pagamentos
     with TableInfo<$PagamentosTable, PagamentoLinha> {
   @override
@@ -2218,6 +2454,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GruposTable grupos = $GruposTable(this);
   late final $ParticipantesTable participantes = $ParticipantesTable(this);
   late final $DespesasTable despesas = $DespesasTable(this);
+  late final $DespesaParticipantesTable despesaParticipantes =
+      $DespesaParticipantesTable(this);
   late final $PagamentosTable pagamentos = $PagamentosTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2227,6 +2465,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     grupos,
     participantes,
     despesas,
+    despesaParticipantes,
     pagamentos,
   ];
   @override
@@ -2237,6 +2476,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('participantes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'despesas',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('despesa_participantes', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2913,6 +3159,42 @@ typedef $$DespesasTableUpdateCompanionBuilder =
       Value<String?> chaveIdempotencia,
     });
 
+final class $$DespesasTableReferences
+    extends BaseReferences<_$AppDatabase, $DespesasTable, DespesaLinha> {
+  $$DespesasTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<
+    $DespesaParticipantesTable,
+    List<DespesaParticipanteLinha>
+  >
+  _despesaParticipantesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.despesaParticipantes,
+        aliasName:
+            'despesas__id_local__despesa_participantes__id_despesa_local',
+      );
+
+  $$DespesaParticipantesTableProcessedTableManager
+  get despesaParticipantesRefs {
+    final manager =
+        $$DespesaParticipantesTableTableManager(
+          $_db,
+          $_db.despesaParticipantes,
+        ).filter(
+          (f) => f.idDespesaLocal.idLocal.sqlEquals(
+            $_itemColumn<int>('id_local')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _despesaParticipantesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
 class $$DespesasTableFilterComposer
     extends Composer<_$AppDatabase, $DespesasTable> {
   $$DespesasTableFilterComposer({
@@ -2977,6 +3259,31 @@ class $$DespesasTableFilterComposer
     column: $table.chaveIdempotencia,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> despesaParticipantesRefs(
+    Expression<bool> Function($$DespesaParticipantesTableFilterComposer f) f,
+  ) {
+    final $$DespesaParticipantesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idLocal,
+      referencedTable: $db.despesaParticipantes,
+      getReferencedColumn: (t) => t.idDespesaLocal,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DespesaParticipantesTableFilterComposer(
+            $db: $db,
+            $table: $db.despesaParticipantes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DespesasTableOrderingComposer
@@ -3094,6 +3401,32 @@ class $$DespesasTableAnnotationComposer
     column: $table.chaveIdempotencia,
     builder: (column) => column,
   );
+
+  Expression<T> despesaParticipantesRefs<T extends Object>(
+    Expression<T> Function($$DespesaParticipantesTableAnnotationComposer a) f,
+  ) {
+    final $$DespesaParticipantesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.idLocal,
+          referencedTable: $db.despesaParticipantes,
+          getReferencedColumn: (t) => t.idDespesaLocal,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DespesaParticipantesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.despesaParticipantes,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$DespesasTableTableManager
@@ -3107,12 +3440,9 @@ class $$DespesasTableTableManager
           $$DespesasTableAnnotationComposer,
           $$DespesasTableCreateCompanionBuilder,
           $$DespesasTableUpdateCompanionBuilder,
-          (
-            DespesaLinha,
-            BaseReferences<_$AppDatabase, $DespesasTable, DespesaLinha>,
-          ),
+          (DespesaLinha, $$DespesasTableReferences),
           DespesaLinha,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool despesaParticipantesRefs})
         > {
   $$DespesasTableTableManager(_$AppDatabase db, $DespesasTable table)
     : super(
@@ -3178,9 +3508,46 @@ class $$DespesasTableTableManager
                 chaveIdempotencia: chaveIdempotencia,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$DespesasTableReferences(db, table, e),
+                ),
+              )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({despesaParticipantesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (despesaParticipantesRefs) db.despesaParticipantes,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (despesaParticipantesRefs)
+                    await $_getPrefetchedData<
+                      DespesaLinha,
+                      $DespesasTable,
+                      DespesaParticipanteLinha
+                    >(
+                      currentTable: table,
+                      referencedTable: $$DespesasTableReferences
+                          ._despesaParticipantesRefsTable(db),
+                      managerFromTypedResult: (p0) => $$DespesasTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).despesaParticipantesRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where(
+                            (e) => e.idDespesaLocal == item.idLocal,
+                          ),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
         ),
       );
 }
@@ -3195,12 +3562,290 @@ typedef $$DespesasTableProcessedTableManager =
       $$DespesasTableAnnotationComposer,
       $$DespesasTableCreateCompanionBuilder,
       $$DespesasTableUpdateCompanionBuilder,
-      (
-        DespesaLinha,
-        BaseReferences<_$AppDatabase, $DespesasTable, DespesaLinha>,
-      ),
+      (DespesaLinha, $$DespesasTableReferences),
       DespesaLinha,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool despesaParticipantesRefs})
+    >;
+typedef $$DespesaParticipantesTableCreateCompanionBuilder =
+    DespesaParticipantesCompanion Function({
+      required int idDespesaLocal,
+      required int usuarioId,
+      Value<int> rowid,
+    });
+typedef $$DespesaParticipantesTableUpdateCompanionBuilder =
+    DespesaParticipantesCompanion Function({
+      Value<int> idDespesaLocal,
+      Value<int> usuarioId,
+      Value<int> rowid,
+    });
+
+final class $$DespesaParticipantesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $DespesaParticipantesTable,
+          DespesaParticipanteLinha
+        > {
+  $$DespesaParticipantesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DespesasTable _idDespesaLocalTable(_$AppDatabase db) =>
+      db.despesas.createAlias(
+        'despesa_participantes__id_despesa_local__despesas__id_local',
+      );
+
+  $$DespesasTableProcessedTableManager get idDespesaLocal {
+    final $_column = $_itemColumn<int>('id_despesa_local')!;
+
+    final manager = $$DespesasTableTableManager(
+      $_db,
+      $_db.despesas,
+    ).filter((f) => f.idLocal.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_idDespesaLocalTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DespesaParticipantesTableFilterComposer
+    extends Composer<_$AppDatabase, $DespesaParticipantesTable> {
+  $$DespesaParticipantesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get usuarioId => $composableBuilder(
+    column: $table.usuarioId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DespesasTableFilterComposer get idDespesaLocal {
+    final $$DespesasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idDespesaLocal,
+      referencedTable: $db.despesas,
+      getReferencedColumn: (t) => t.idLocal,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DespesasTableFilterComposer(
+            $db: $db,
+            $table: $db.despesas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DespesaParticipantesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DespesaParticipantesTable> {
+  $$DespesaParticipantesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get usuarioId => $composableBuilder(
+    column: $table.usuarioId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DespesasTableOrderingComposer get idDespesaLocal {
+    final $$DespesasTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idDespesaLocal,
+      referencedTable: $db.despesas,
+      getReferencedColumn: (t) => t.idLocal,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DespesasTableOrderingComposer(
+            $db: $db,
+            $table: $db.despesas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DespesaParticipantesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DespesaParticipantesTable> {
+  $$DespesaParticipantesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get usuarioId =>
+      $composableBuilder(column: $table.usuarioId, builder: (column) => column);
+
+  $$DespesasTableAnnotationComposer get idDespesaLocal {
+    final $$DespesasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idDespesaLocal,
+      referencedTable: $db.despesas,
+      getReferencedColumn: (t) => t.idLocal,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DespesasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.despesas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DespesaParticipantesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DespesaParticipantesTable,
+          DespesaParticipanteLinha,
+          $$DespesaParticipantesTableFilterComposer,
+          $$DespesaParticipantesTableOrderingComposer,
+          $$DespesaParticipantesTableAnnotationComposer,
+          $$DespesaParticipantesTableCreateCompanionBuilder,
+          $$DespesaParticipantesTableUpdateCompanionBuilder,
+          (DespesaParticipanteLinha, $$DespesaParticipantesTableReferences),
+          DespesaParticipanteLinha,
+          PrefetchHooks Function({bool idDespesaLocal})
+        > {
+  $$DespesaParticipantesTableTableManager(
+    _$AppDatabase db,
+    $DespesaParticipantesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DespesaParticipantesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DespesaParticipantesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$DespesaParticipantesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> idDespesaLocal = const Value.absent(),
+                Value<int> usuarioId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DespesaParticipantesCompanion(
+                idDespesaLocal: idDespesaLocal,
+                usuarioId: usuarioId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int idDespesaLocal,
+                required int usuarioId,
+                Value<int> rowid = const Value.absent(),
+              }) => DespesaParticipantesCompanion.insert(
+                idDespesaLocal: idDespesaLocal,
+                usuarioId: usuarioId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$DespesaParticipantesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({idDespesaLocal = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (idDespesaLocal) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.idDespesaLocal,
+                                referencedTable:
+                                    $$DespesaParticipantesTableReferences
+                                        ._idDespesaLocalTable(db),
+                                referencedColumn:
+                                    $$DespesaParticipantesTableReferences
+                                        ._idDespesaLocalTable(db)
+                                        .idLocal,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DespesaParticipantesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DespesaParticipantesTable,
+      DespesaParticipanteLinha,
+      $$DespesaParticipantesTableFilterComposer,
+      $$DespesaParticipantesTableOrderingComposer,
+      $$DespesaParticipantesTableAnnotationComposer,
+      $$DespesaParticipantesTableCreateCompanionBuilder,
+      $$DespesaParticipantesTableUpdateCompanionBuilder,
+      (DespesaParticipanteLinha, $$DespesaParticipantesTableReferences),
+      DespesaParticipanteLinha,
+      PrefetchHooks Function({bool idDespesaLocal})
     >;
 typedef $$PagamentosTableCreateCompanionBuilder =
     PagamentosCompanion Function({
@@ -3554,6 +4199,8 @@ class $AppDatabaseManager {
       $$ParticipantesTableTableManager(_db, _db.participantes);
   $$DespesasTableTableManager get despesas =>
       $$DespesasTableTableManager(_db, _db.despesas);
+  $$DespesaParticipantesTableTableManager get despesaParticipantes =>
+      $$DespesaParticipantesTableTableManager(_db, _db.despesaParticipantes);
   $$PagamentosTableTableManager get pagamentos =>
       $$PagamentosTableTableManager(_db, _db.pagamentos);
 }

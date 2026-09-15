@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'package:allypay_app/database/tables/despesa_participantes_table.dart';
 import 'package:allypay_app/database/tables/despesas_table.dart';
 import 'package:allypay_app/database/tables/grupos_table.dart';
 import 'package:allypay_app/database/tables/pagamentos_table.dart';
@@ -10,7 +11,7 @@ import 'package:allypay_app/model/sync/estado_sync.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Grupos, Participantes, Despesas, Pagamentos])
+@DriftDatabase(tables: [Grupos, Participantes, Despesas, DespesaParticipantes, Pagamentos])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'allypay'));
 
@@ -18,7 +19,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraTeste(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -29,6 +30,8 @@ class AppDatabase extends _$AppDatabase {
     // que já existiam, e o primeiro sync traz o valor do servidor por cima.
     // v4: `foto_url` entrou em `participantes`; nasce nula (= avatar de
     // inicial) e o primeiro sync do grupo preenche.
+    // v5: `despesa_participantes` guarda quem divide cada despesa; nasce vazia
+    // e o primeiro sync do grupo preenche.
     onUpgrade: (m, de, para) async {
       if (de < 2) {
         await m.alterTable(TableMigration(grupos));
@@ -40,6 +43,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (de < 4) {
         await m.addColumn(participantes, participantes.fotoUrl);
+      }
+      if (de < 5) {
+        await m.createTable(despesaParticipantes);
       }
     },
     beforeOpen: (details) async {

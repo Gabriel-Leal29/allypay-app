@@ -24,7 +24,12 @@ class DespesaRepository {
               ..orderBy([(d) => OrderingTerm.desc(d.data), (d) => OrderingTerm.desc(d.idRemoto)]))
             .get();
 
-    return [for (final linha in linhas) _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo)];
+    final divididaPor = await _buscarParticipantesDe(linhas);
+
+    return [
+      for (final linha in linhas)
+        _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo, divididaPor[linha.idLocal] ?? const []),
+    ];
   }
 
   Future<List<Despesa>> buscarDespesasPendentesDoGrupo(int grupoLocal) async {
@@ -37,14 +42,19 @@ class DespesaRepository {
               ..orderBy([(d) => OrderingTerm.asc(d.idLocal)]))
             .get();
 
-    return [for (final linha in linhas) _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo)];
+    final divididaPor = await _buscarParticipantesDe(linhas);
+
+    return [
+      for (final linha in linhas)
+        _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo, divididaPor[linha.idLocal] ?? const []),
+    ];
   }
 
   Future<Despesa?> buscarDespesaPorIdLocal(int idLocal) async {
     final linha = await _linha(idLocal);
     if (linha == null) return null;
     final grupo = await _grupo(linha.grupoLocal);
-    return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '');
+    return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '', await _buscarParticipantes(idLocal));
   }
 
   Future<Despesa> salvarCriacaoDaDespesa({
@@ -54,23 +64,28 @@ class DespesaRepository {
     required double valor,
     required DateTime data,
     required String chaveIdempotencia,
+    required List<int> participantesIds,
     Categoria? categoria,
   }) async {
-    final idLocal = await _db
-        .into(_db.despesas)
-        .insert(
-          DespesasCompanion.insert(
-            grupoLocal: grupoLocal,
-            descricao: descricao,
-            valor: valor,
-            data: data,
-            categoria: Value(categoria?.valorApi),
-            pagoPorId: autor.id,
-            pagoPorNome: autor.nome,
-            estadoSync: EstadoSync.criacaoPendente,
-            chaveIdempotencia: Value(chaveIdempotencia),
-          ),
-        );
+    final idLocal = await _db.transaction(() async {
+      final idLocal = await _db
+          .into(_db.despesas)
+          .insert(
+            DespesasCompanion.insert(
+              grupoLocal: grupoLocal,
+              descricao: descricao,
+              valor: valor,
+              data: data,
+              categoria: Value(categoria?.valorApi),
+              pagoPorId: autor.id,
+              pagoPorNome: autor.nome,
+              estadoSync: EstadoSync.criacaoPendente,
+              chaveIdempotencia: Value(chaveIdempotencia),
+            ),
+          );
+      await _salvarParticipantesDespesa(idLocal, participantesIds);
+      return idLocal;
+    });
 
     final grupo = await _grupo(grupoLocal);
     return Despesa(
@@ -83,6 +98,7 @@ class DespesaRepository {
       grupoLocal: grupoLocal,
       grupoNome: grupo?.nomeGrupo ?? '',
       pagoPor: autor,
+      participantesIds: participantesIds,
       estadoSync: EstadoSync.criacaoPendente,
       chaveIdempotencia: chaveIdempotencia,
     );
@@ -127,6 +143,11 @@ class DespesaRepository {
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
+    // Quem divide é decisão do servidor, mas quase sempre a foto dele é igual ao
+    // palpite local (e na edição é sempre igual). Só reescreve quando mudou.
+    if (!_mesmosParticipantes(local.participantesIds, daApi.participantesIds)) {
+      await _salvarParticipantesDespesa(local.idLocal!, daApi.participantesIds);
+    }
 
     return local.copyWith(
       id: daApi.id,
@@ -134,6 +155,7 @@ class DespesaRepository {
       valor: daApi.valor,
       data: daApi.data,
       categoria: daApi.categoria,
+      participantesIds: daApi.participantesIds,
       estadoSync: EstadoSync.sincronizado,
     );
   }
@@ -145,6 +167,7 @@ class DespesaRepository {
     )..where((d) => d.pagoPorId.equals(usuarioId))).write(DespesasCompanion(pagoPorNome: Value(nome)));
   }
 
+  /// Quem divide a despesa some junto, pela cascade da chave estrangeira.
   Future<void> apagarDespesa(int idLocal) {
     return (_db.delete(_db.despesas)..where((d) => d.idLocal.equals(idLocal))).go();
   }
@@ -171,7 +194,7 @@ class DespesaRepository {
     if (existente != null && existente.estadoSync.pendente) return;
 
     if (existente == null) {
-      await _db
+      final idLocal = await _db
           .into(_db.despesas)
           .insert(
             DespesasCompanion.insert(
@@ -186,6 +209,7 @@ class DespesaRepository {
               estadoSync: EstadoSync.sincronizado,
             ),
           );
+      await _salvarParticipantesDespesa(idLocal, despesa.participantesIds);
       return;
     }
 
@@ -200,6 +224,14 @@ class DespesaRepository {
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
+
+    // A foto é congelada na criação: depois da primeira gravação o servidor
+    // manda sempre a mesma. Ler para comparar sai mais barato que apagar e
+    // gravar tudo de novo a cada sincronização.
+    final atuais = await _buscarParticipantes(existente.idLocal);
+    if (!_mesmosParticipantes(atuais, despesa.participantesIds)) {
+      await _salvarParticipantesDespesa(existente.idLocal, despesa.participantesIds);
+    }
   }
 
   Future<void> _apagarSumidos(int grupoLocal, List<Despesa> recebidas) {
@@ -225,7 +257,45 @@ class DespesaRepository {
     return (_db.select(_db.grupos)..where((g) => g.idLocal.equals(idLocal))).getSingleOrNull();
   }
 
-  Despesa _paraModelo(DespesaLinha linha, int? grupoRemoto, String grupoNome) {
+  Future<Map<int, List<int>>> _buscarParticipantesDe(List<DespesaLinha> linhas) async {
+    if (linhas.isEmpty) return const {};
+
+    final ids = [for (final linha in linhas) linha.idLocal];
+    final participantes = await (_db.select(_db.despesaParticipantes)..where((p) => p.idDespesaLocal.isIn(ids))).get();
+
+    final porDespesa = <int, List<int>>{}; // idDespesa, idsParticipante
+    for (final participante in participantes) {
+      porDespesa.putIfAbsent(participante.idDespesaLocal, () => []).add(participante.usuarioId);
+    }
+    return porDespesa;
+  }
+
+  Future<List<int>> _buscarParticipantes(int despesaLocal) async {
+    final linhas = await (_db.select(
+      _db.despesaParticipantes,
+    )..where((p) => p.idDespesaLocal.equals(despesaLocal))).get();
+    return [for (final linha in linhas) linha.usuarioId];
+  }
+
+  Future<void> _salvarParticipantesDespesa(int despesaLocal, List<int> usuariosIds) async {
+    await (_db.delete(_db.despesaParticipantes)..where((p) => p.idDespesaLocal.equals(despesaLocal))).go();
+
+    await _db.batch((batch) {
+      batch.insertAll(_db.despesaParticipantes, [
+        for (final usuarioId in usuariosIds)
+          DespesaParticipantesCompanion.insert(idDespesaLocal: despesaLocal, usuarioId: usuarioId),
+      ]);
+    });
+  }
+
+  /// Compara como conjunto: a ordem dos ids não importa para quem divide.
+  bool _mesmosParticipantes(List<int> a, List<int> b) {
+    final conjuntoA = a.toSet();
+    final conjuntoB = b.toSet();
+    return conjuntoA.length == conjuntoB.length && conjuntoA.containsAll(conjuntoB);
+  }
+
+  Despesa _paraModelo(DespesaLinha linha, int? grupoRemoto, String grupoNome, List<int> participantesIds) {
     return Despesa(
       id: linha.idRemoto,
       idLocal: linha.idLocal,
@@ -237,6 +307,7 @@ class DespesaRepository {
       grupoLocal: linha.grupoLocal,
       grupoNome: grupoNome,
       pagoPor: UsuarioResumo(id: linha.pagoPorId, nome: linha.pagoPorNome),
+      participantesIds: participantesIds,
       estadoSync: linha.estadoSync,
       chaveIdempotencia: linha.chaveIdempotencia,
     );

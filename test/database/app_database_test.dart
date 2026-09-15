@@ -17,12 +17,13 @@ void main() {
         .insert(GruposCompanion.insert(idRemoto: Value(idRemoto), nomeGrupo: 'Viagem', estadoSync: estado));
   }
 
-  test('abre no schema v3 com as quatro tabelas vazias', () async {
-    expect(db.schemaVersion, 4);
+  test('abre no schema v5 com as cinco tabelas vazias', () async {
+    expect(db.schemaVersion, 5);
 
     expect(await db.select(db.grupos).get(), isEmpty);
     expect(await db.select(db.participantes).get(), isEmpty);
     expect(await db.select(db.despesas).get(), isEmpty);
+    expect(await db.select(db.despesaParticipantes).get(), isEmpty);
     expect(await db.select(db.pagamentos).get(), isEmpty);
   });
 
@@ -35,6 +36,33 @@ void main() {
     await (db.delete(db.grupos)..where((g) => g.idLocal.equals(grupoLocal))).go();
 
     expect(await db.select(db.participantes).get(), isEmpty);
+  });
+
+  test('quem divide some junto com a despesa (cascade ligado)', () async {
+    final grupoLocal = await inserirGrupo(idRemoto: 10);
+    final despesaLocal = await db
+        .into(db.despesas)
+        .insert(
+          DespesasCompanion.insert(
+            grupoLocal: grupoLocal,
+            descricao: 'Mercado',
+            valor: 90,
+            data: DateTime(2026, 9, 12),
+            pagoPorId: 7,
+            pagoPorNome: 'Gabriel',
+            estadoSync: EstadoSync.sincronizado,
+          ),
+        );
+    await db.batch((batch) {
+      batch.insertAll(db.despesaParticipantes, [
+        DespesaParticipantesCompanion.insert(idDespesaLocal: despesaLocal, usuarioId: 7),
+        DespesaParticipantesCompanion.insert(idDespesaLocal: despesaLocal, usuarioId: 8),
+      ]);
+    });
+
+    await (db.delete(db.despesas)..where((d) => d.idLocal.equals(despesaLocal))).go();
+
+    expect(await db.select(db.despesaParticipantes).get(), isEmpty);
   });
 
   test('dois grupos pendentes convivem sem idRemoto', () async {

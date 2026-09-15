@@ -19,6 +19,7 @@ class Despesa {
     this.grupoLocal,
     required this.grupoNome,
     required this.pagoPor,
+    required this.participantesIds,
     this.estadoSync = EstadoSync.sincronizado,
     this.chaveIdempotencia,
   });
@@ -44,6 +45,9 @@ class Despesa {
   final String grupoNome;
   final UsuarioResumo pagoPor;
 
+  /// Quem divide **esta** despesa
+  final List<int> participantesIds;
+
   final EstadoSync estadoSync;
 
   /// Vai no header `Idempotency-Key` quando esta despesa subir.
@@ -53,6 +57,9 @@ class Despesa {
   Categoria get categoriaExibida => categoria ?? Categoria.outros;
 
   bool get pendente => estadoSync.pendente;
+
+  /// Quem ficou de fora não deve nada desta despesa.
+  bool divide(int usuarioId) => participantesIds.contains(usuarioId);
 
   /// Editar e excluir valem offline: o que exige dono é a autoria.
   bool podeEditar(int? usuarioId) => idLocal != null && pagoPor.id == usuarioId;
@@ -66,6 +73,8 @@ class Despesa {
     DateTime? data,
     // `Object?` porque a categoria pode virar null de verdade ao editar.
     Object? categoria = _naoInformada,
+    // Só a sincronização mexe: é o snapshot do servidor vindo por cima.
+    List<int>? participantesIds,
     EstadoSync? estadoSync,
   }) {
     return Despesa(
@@ -79,6 +88,7 @@ class Despesa {
       grupoLocal: grupoLocal,
       grupoNome: grupoNome,
       pagoPor: pagoPor,
+      participantesIds: participantesIds ?? this.participantesIds,
       estadoSync: estadoSync ?? this.estadoSync,
       chaveIdempotencia: chaveIdempotencia,
     );
@@ -94,6 +104,8 @@ class Despesa {
   }
 
   factory Despesa.fromJson(Map<String, dynamic> json) {
+    final divididaPor = json['participantesIds'] as List<dynamic>? ?? const [];
+
     return Despesa(
       id: JsonParse.inteiro(json['id']),
       descricao: json['descricao'] as String? ?? '',
@@ -103,6 +115,7 @@ class Despesa {
       grupoId: JsonParse.inteiro(json['grupoId']),
       grupoNome: json['grupoNome'] as String? ?? '',
       pagoPor: UsuarioResumo.fromJson(json['pagoPor'] as Map<String, dynamic>),
+      participantesIds: divididaPor.map(JsonParse.inteiro).whereType<int>().toList(),
     );
   }
 }

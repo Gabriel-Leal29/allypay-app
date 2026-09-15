@@ -69,6 +69,7 @@ class _DespesaApiFake extends DespesaApi {
       grupoId: grupoId,
       grupoNome: 'Viagem',
       pagoPor: _dono,
+      participantesIds: [_dono.id],
     );
   }
 }

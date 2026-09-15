@@ -112,7 +112,7 @@ class _Conteudo extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: CardNumero(
-                rotulo: 'Por pessoa',
+                rotulo: 'Média por pessoa',
                 texto: Formatters.dinheiro(resumo.valorPorPessoa),
                 icone: Icons.groups_outlined,
               ),
