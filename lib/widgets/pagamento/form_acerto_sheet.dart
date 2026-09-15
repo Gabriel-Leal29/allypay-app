@@ -78,9 +78,13 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
 
   UsuarioResumo? _candidatoInicial() {
     final inicial = widget.recebedorInicial;
-    if (inicial == null) return null;
+    if (inicial == null) {
+      return null;
+    }
     for (final candidato in widget.candidatos) {
-      if (candidato.id == inicial.id) return candidato;
+      if (candidato.id == inicial.id) {
+        return candidato;
+      }
     }
     return null;
   }
@@ -99,7 +103,9 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
       firstDate: DateTime(2000),
       lastDate: hoje,
     );
-    if (escolhida == null) return;
+    if (escolhida == null) {
+      return;
+    }
     setState(() {
       _data = escolhida;
       _dataEscolhida = true;
@@ -107,7 +113,9 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
   }
 
   Future<void> _confirmar() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() {
       _salvando = true;
@@ -121,17 +129,23 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
         valor: Formatters.valorDeTexto(_valorCtrl.text)!,
         data: _dataEscolhida ? _data : null,
       ));
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _erro = e.message;
         _salvando = false;
       });
     } on Exception catch (e) {
       debugPrint('Erro inesperado no formulário de acerto: $e');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido);
         _salvando = false;

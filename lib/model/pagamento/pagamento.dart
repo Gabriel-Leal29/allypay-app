@@ -76,8 +76,12 @@ class Pagamento {
 
   static int maisRecentePrimeiro(Pagamento a, Pagamento b) {
     final porData = b.data.compareTo(a.data);
-    if (porData != 0) return porData;
-    if ((a.id == null) != (b.id == null)) return a.id == null ? -1 : 1;
+    if (porData != 0) {
+      return porData;
+    }
+    if ((a.id == null) != (b.id == null)) {
+      return a.id == null ? -1 : 1;
+    }
     return (b.id ?? 0).compareTo(a.id ?? 0);
   }
 

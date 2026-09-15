@@ -31,7 +31,9 @@ class _EsqueciSenhaScreenState extends State<EsqueciSenhaScreen> {
   }
 
   Future<void> _enviar() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
     FocusScope.of(context).unfocus();
 
     setState(() {
@@ -44,10 +46,14 @@ class _EsqueciSenhaScreenState extends State<EsqueciSenhaScreen> {
 
     try {
       await context.read<AuthProvider>().solicitarCodigoDeRecuperacao(email);
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       router.pushNamed(AppRoutes.redefinirSenha, extra: email);
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       // Falha de conexão não é culpa do que o usuário digitou.
       if (e.falhaDeRede) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
@@ -56,10 +62,14 @@ class _EsqueciSenhaScreenState extends State<EsqueciSenhaScreen> {
       }
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao solicitar o código: $e');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() => _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido));
     } finally {
-      if (mounted) setState(() => _enviando = false);
+      if (mounted) {
+        setState(() => _enviando = false);
+      }
     }
   }
 

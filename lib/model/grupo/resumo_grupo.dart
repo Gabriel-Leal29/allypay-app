@@ -47,7 +47,9 @@ class ResumoGrupo {
 
   ParticipanteResumo? de(int? usuarioId) {
     for (final participante in participantes) {
-      if (participante.usuario.id == usuarioId) return participante;
+      if (participante.usuario.id == usuarioId) {
+        return participante;
+      }
     }
     return null;
   }

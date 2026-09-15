@@ -50,7 +50,9 @@ class AuthStorage {
   /// No start do app: tenta recarregar uma sessão persistida.
   Future<String?> restaurarSessaoPersistida() async {
     final refresh = await _secure.read(key: _kRefresh);
-    if (refresh == null) return null;
+    if (refresh == null) {
+      return null;
+    }
 
     _refreshToken = refresh;
     _accessToken = await _secure.read(key: _kAccess);
@@ -75,7 +77,9 @@ class AuthStorage {
   Future<SavedAccount?> lerConta() async {
     final email = await _secure.read(key: _kContaEmail);
     final nome = await _secure.read(key: _kContaNome);
-    if (email == null || nome == null) return null;
+    if (email == null || nome == null) {
+      return null;
+    }
 
     final idStr = await _secure.read(key: _kContaId);
     return SavedAccount(id: int.tryParse(idStr ?? ''), nome: nome, email: email);

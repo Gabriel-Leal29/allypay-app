@@ -64,11 +64,15 @@ class AbaAcertos extends StatelessWidget {
     try {
       await context.read<PagamentosProvider>().atualizar();
     } on ApiException catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao atualizar os acertos: $e');
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -77,11 +81,15 @@ class AbaAcertos extends StatelessWidget {
     try {
       await context.read<PagamentosProvider>().carregarMais();
     } on ApiException catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao carregar mais acertos: $e');
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }

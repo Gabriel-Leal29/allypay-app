@@ -14,7 +14,9 @@ class FaixaConexao extends StatelessWidget {
     final offline = conexao.offline;
     final pendentes = conexao.pendentes;
 
-    if (!offline && pendentes == 0) return const SizedBox.shrink();
+    if (!offline && pendentes == 0) {
+      return const SizedBox.shrink();
+    }
 
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -46,8 +48,12 @@ class FaixaConexao extends StatelessWidget {
   String _mensagem(bool offline, int pendentes) {
     final itens = pendentes == 1 ? '1 lançamento aguardando envio' : '$pendentes lançamentos aguardando envio';
 
-    if (!offline) return itens;
-    if (pendentes == 0) return 'Sem conexão — mostrando dados salvos.';
+    if (!offline) {
+      return itens;
+    }
+    if (pendentes == 0) {
+      return 'Sem conexão — mostrando dados salvos.';
+    }
     return 'Sem conexão — $itens.';
   }
 }

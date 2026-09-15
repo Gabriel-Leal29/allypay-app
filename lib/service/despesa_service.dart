@@ -23,7 +23,9 @@ class DespesaService {
 
   Future<Pagina<Despesa>> sincronizar(int grupoLocal, {int page = 0}) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
-    if (idRemoto == null) return Pagina.vazia();
+    if (idRemoto == null) {
+      return Pagina.vazia();
+    }
 
     final pagina = await _despesaApi.baixarPaginaDeDespesas(idRemoto, page: page);
     await _despesasRepository.salvarDespesasDaApi(grupoLocal, pagina.content, primeiraPagina: page == 0);
@@ -35,7 +37,9 @@ class DespesaService {
     var pagina = 0;
     while (pagina < 50) {
       final proxima = (await sincronizar(grupoLocal, page: pagina)).proximaPagina;
-      if (proxima == null) return;
+      if (proxima == null) {
+        return;
+      }
       pagina = proxima;
     }
   }
@@ -101,14 +105,18 @@ class DespesaService {
     } on ApiException catch (e) {
       // Aqui a recusa não desfaz nada: a despesa já existia, e o valor novo
       // fica pendente para o usuário corrigir.
-      if (!e.falhaDeRede) rethrow;
+      if (!e.falhaDeRede) {
+        rethrow;
+      }
       return atualizada;
     }
   }
 
   Future<void> excluir(int idLocal) async {
     final despesa = await _despesasRepository.buscarDespesaPorIdLocal(idLocal);
-    if (despesa == null) return;
+    if (despesa == null) {
+      return;
+    }
 
     if (despesa.id == null) {
       await _despesasRepository.apagarDespesa(idLocal);
@@ -120,17 +128,23 @@ class DespesaService {
     try {
       await enviarPendente(marcada);
     } on ApiException catch (e) {
-      if (!e.falhaDeRede) rethrow;
+      if (!e.falhaDeRede) {
+        rethrow;
+      }
     }
   }
 
   Future<Despesa?> enviarPendente(Despesa despesa) async {
-    if (!despesa.pendente) return despesa;
+    if (!despesa.pendente) {
+      return despesa;
+    }
 
     // O id do grupo no servidor já veio junto com a despesa.
     final grupoRemoto = despesa.grupoId;
     // O grupo dela também está na fila: sobe depois que o grupo tiver id.
-    if (grupoRemoto == null) return null;
+    if (grupoRemoto == null) {
+      return null;
+    }
 
     final idLocal = despesa.idLocal!;
 
@@ -182,7 +196,9 @@ class DespesaService {
 
   Future<Despesa?> enviarPendentePorId(int idLocal) async {
     final despesa = await _despesasRepository.buscarDespesaPorIdLocal(idLocal);
-    if (despesa == null) return null;
+    if (despesa == null) {
+      return null;
+    }
     return enviarPendente(despesa);
   }
 

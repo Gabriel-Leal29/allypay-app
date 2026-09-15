@@ -98,7 +98,9 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
       // A API recusa data futura (`@PastOrPresent`): melhor não deixar escolher.
       lastDate: hoje,
     );
-    if (escolhida == null) return;
+    if (escolhida == null) {
+      return;
+    }
     setState(() {
       _data = escolhida;
       _dataEscolhida = true;
@@ -106,7 +108,9 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
   }
 
   Future<void> _confirmar() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() {
       _salvando = true;
@@ -121,17 +125,23 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
         data: _dataEscolhida ? _data : null,
         categoria: _categoria,
       ));
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _erro = e.message;
         _salvando = false;
       });
     } on Exception catch (e) {
       debugPrint('Erro inesperado no formulário de despesa: $e');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido);
         _salvando = false;

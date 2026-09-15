@@ -23,7 +23,9 @@ Future<void> main() async {
 /// Push é aviso, não requisito: sem Firebase o app sobe normalmente
 Future<MensageriaPush?> _iniciarPush() async {
   // Só o Android está configurado; o iOS depende da chave APNs.
-  if (defaultTargetPlatform != TargetPlatform.android) return null;
+  if (defaultTargetPlatform != TargetPlatform.android) {
+    return null;
+  }
 
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);

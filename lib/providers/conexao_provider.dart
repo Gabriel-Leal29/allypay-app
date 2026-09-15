@@ -9,7 +9,9 @@ import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
 class ConexaoProvider extends ChangeNotifier {
   ConexaoProvider(this._sincronizacaoRepository) {
     _inscricao = _sincronizacaoRepository.observarPendentes().listen((quantidade) {
-      if (quantidade == _pendentes) return;
+      if (quantidade == _pendentes) {
+        return;
+      }
       _pendentes = quantidade;
       notifyListeners();
     });
@@ -28,7 +30,9 @@ class ConexaoProvider extends ChangeNotifier {
 
   /// Chamado pelo interceptor a cada requisição que termina.
   void registrar({required bool apiRespondeu}) {
-    if (apiRespondeu == _apiRespondeu) return;
+    if (apiRespondeu == _apiRespondeu) {
+      return;
+    }
     _apiRespondeu = apiRespondeu;
     notifyListeners();
   }

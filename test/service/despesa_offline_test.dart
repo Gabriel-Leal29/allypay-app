@@ -65,7 +65,9 @@ class _DespesaApiFake extends DespesaApi {
     Categoria? categoria,
   }) async {
     editados.add(despesaId);
-    if (falhaAoEditar != null) throw falhaAoEditar!;
+    if (falhaAoEditar != null) {
+      throw falhaAoEditar!;
+    }
     return Despesa(
       id: despesaId,
       descricao: descricao,
@@ -82,7 +84,9 @@ class _DespesaApiFake extends DespesaApi {
   @override
   Future<void> enviarExclusaoDeDespesa(int grupoId, int despesaId) async {
     excluidos.add(despesaId);
-    if (falhaAoExcluir != null) throw falhaAoExcluir!;
+    if (falhaAoExcluir != null) {
+      throw falhaAoExcluir!;
+    }
   }
 
   @override
@@ -95,7 +99,9 @@ class _DespesaApiFake extends DespesaApi {
     String? chaveIdempotencia,
   }) async {
     chavesRecebidas.add(chaveIdempotencia);
-    if (falhaAoCriar != null) throw falhaAoCriar!;
+    if (falhaAoCriar != null) {
+      throw falhaAoCriar!;
+    }
     return Despesa(
       id: proximoId++,
       descricao: descricao,

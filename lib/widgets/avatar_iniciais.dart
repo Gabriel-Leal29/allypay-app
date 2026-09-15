@@ -39,7 +39,9 @@ class AvatarIniciais extends StatelessWidget {
       ),
     );
 
-    if (!comBorda) return avatar;
+    if (!comBorda) {
+      return avatar;
+    }
 
     return Container(
       decoration: BoxDecoration(
@@ -52,8 +54,12 @@ class AvatarIniciais extends StatelessWidget {
 
   static String _iniciais(String nome) {
     final partes = nome.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
-    if (partes.isEmpty) return '?';
-    if (partes.length == 1) return partes.first[0].toUpperCase();
+    if (partes.isEmpty) {
+      return '?';
+    }
+    if (partes.length == 1) {
+      return partes.first[0].toUpperCase();
+    }
     return (partes.first[0] + partes.last[0]).toUpperCase();
   }
 }
@@ -67,7 +73,9 @@ class PilhaAvatares extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (usuarios.isEmpty) return const SizedBox.shrink();
+    if (usuarios.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     final theme = Theme.of(context);
     final cabem = usuarios.length <= maximo ? usuarios.length : maximo - 1;

@@ -42,7 +42,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _cadastrar() async {
     setState(() => _erro = null);
 
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
     FocusScope.of(context).unfocus();
 
     try {
@@ -53,7 +55,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         senha: _senhaCtrl.text,
       );
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       // Falha de conexão não é culpa do que o usuário digitou: vira aviso
       // passageiro, e não uma caixa vermelha no formulário.
       if (e.falhaDeRede) {
@@ -65,7 +69,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // Não veio da API (um plugin, o secure storage): mensagem genérica na
       // tela e o rastro no log.
       debugPrint('Erro inesperado no cadastro: $e');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() => _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }

@@ -57,11 +57,15 @@ class AbaDespesas extends StatelessWidget {
     try {
       await context.read<DespesasProvider>().atualizar();
     } on ApiException catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao atualizar as despesas: $e');
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -70,11 +74,15 @@ class AbaDespesas extends StatelessWidget {
     try {
       await context.read<DespesasProvider>().carregarMais();
     } on ApiException catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao carregar mais despesas: $e');
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }

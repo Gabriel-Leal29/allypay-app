@@ -89,7 +89,9 @@ class AuthProvider extends ChangeNotifier {
       // Não deu para confirmar (sem rede, API fora, 5xx): confiamos na sessão
       // salva e entramos offline. Sem conta salva não há o que mostrar.
       final usuarioSalvo = _usuarioDaContaSalva();
-      if (usuarioSalvo == null) rethrow;
+      if (usuarioSalvo == null) {
+        rethrow;
+      }
 
       _usuario = usuarioSalvo;
       _definirStatus(AuthStatus.authenticated);
@@ -175,7 +177,9 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> removerFoto() async {
     final atual = _usuario;
-    if (atual == null) return;
+    if (atual == null) {
+      return;
+    }
 
     await _perfilService.removerFoto(atual.id);
     _usuario = Usuario(id: atual.id, nome: atual.nome, email: atual.email);
@@ -223,7 +227,9 @@ class AuthProvider extends ChangeNotifier {
   /// Chamado pelo interceptor quando o servidor recusa o refresh. O storage já
   /// foi limpo lá; aqui só refletimos no estado.
   void handleSessionExpired() {
-    if (_status == AuthStatus.unauthenticated) return;
+    if (_status == AuthStatus.unauthenticated) {
+      return;
+    }
     // Sem sessão não há como avisar a API; invalidar o token já corta o envio.
     unawaited(_semBloquear('esquecer o aparelho', _notificacaoService.esquecerAparelho));
     _usuario = null;
@@ -245,7 +251,9 @@ class AuthProvider extends ChangeNotifier {
   Usuario? _usuarioDaContaSalva() {
     final conta = _contaSalva;
     final id = conta?.id;
-    if (conta == null || id == null) return null;
+    if (conta == null || id == null) {
+      return null;
+    }
     return Usuario(id: id, nome: conta.nome, email: conta.email);
   }
 

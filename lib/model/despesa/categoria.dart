@@ -15,9 +15,13 @@ enum Categoria {
   final String emoji;
 
   static Categoria? deJson(Object? valor) {
-    if (valor is! String) return null;
+    if (valor is! String) {
+      return null;
+    }
     for (final categoria in values) {
-      if (categoria.valorApi == valor) return categoria;
+      if (categoria.valorApi == valor) {
+        return categoria;
+      }
     }
     return outros;
   }

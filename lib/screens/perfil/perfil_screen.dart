@@ -26,13 +26,17 @@ class _PerfilScreenState extends State<PerfilScreen> {
   /// entra na fila de sincronização. O aviso vem antes de abrir o formulário
   /// para o usuário não digitar à toa.
   bool _bloqueadoOffline() {
-    if (!context.read<ConexaoProvider>().offline) return false;
+    if (!context.read<ConexaoProvider>().offline) {
+      return false;
+    }
     _avisar('Você precisa de internet para alterar seus dados.');
     return true;
   }
 
   Future<void> _editarNome(Usuario usuario) async {
-    if (_bloqueadoOffline()) return;
+    if (_bloqueadoOffline()) {
+      return;
+    }
 
     final auth = context.read<AuthProvider>();
     final salvou = await FormTextoSheet.mostrar(
@@ -47,14 +51,18 @@ class _PerfilScreenState extends State<PerfilScreen> {
       aoConfirmar: auth.editarNome,
     );
 
-    if (salvou == true && mounted) _avisar('Nome atualizado.');
+    if (salvou == true && mounted) {
+      _avisar('Nome atualizado.');
+    }
   }
 
   /// A API revoga todas as sessões ao trocar a senha. O access token ainda
   /// valeria por até 1h, então sem deslogar aqui o usuário seria expulso de
   /// surpresa no meio do uso. Avisamos primeiro, deslogamos depois.
   Future<void> _trocarSenha() async {
-    if (_bloqueadoOffline()) return;
+    if (_bloqueadoOffline()) {
+      return;
+    }
 
     final auth = context.read<AuthProvider>();
     final trocou = await FormSenhaSheet.mostrar(
@@ -62,7 +70,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
       aoConfirmar: (senhaAtual, senhaNova) => auth.alterarSenha(senhaAtual: senhaAtual, senhaNova: senhaNova),
     );
 
-    if (trocou != true || !mounted) return;
+    if (trocou != true || !mounted) {
+      return;
+    }
 
     await showDialog<void>(
       context: context,
@@ -78,14 +88,20 @@ class _PerfilScreenState extends State<PerfilScreen> {
     );
 
     // A conta salva sobrevive ao logout: o card do login continua lá.
-    if (mounted) await auth.logout();
+    if (mounted) {
+      await auth.logout();
+    }
   }
 
   Future<void> _alterarFoto(Usuario usuario) async {
-    if (_enviandoFoto || _bloqueadoOffline()) return;
+    if (_enviandoFoto || _bloqueadoOffline()) {
+      return;
+    }
 
     final acao = await AcoesFotoSheet.mostrar(context, temFoto: usuario.fotoUrl != null);
-    if (acao == null || !mounted) return;
+    if (acao == null || !mounted) {
+      return;
+    }
 
     final auth = context.read<AuthProvider>();
     setState(() => _enviandoFoto = true);
@@ -93,7 +109,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
     try {
       if (acao == AcaoFoto.remover) {
         await auth.removerFoto();
-        if (mounted) _avisar('Foto removida.');
+        if (mounted) {
+          _avisar('Foto removida.');
+        }
         return;
       }
 
@@ -105,19 +123,27 @@ class _PerfilScreenState extends State<PerfilScreen> {
         maxHeight: 1024,
         imageQuality: 85,
       );
-      if (imagem == null) return; // o usuário desistiu
+      if (imagem == null) {
+        return;
+      } // o usuário desistiu
 
       await auth.enviarFoto(imagem.path);
-      if (mounted) _avisar('Foto atualizada.');
+      if (mounted) {
+        _avisar('Foto atualizada.');
+      }
     } on ApiException catch (e) {
-      if (mounted) _avisar(e.message);
+      if (mounted) {
+        _avisar(e.message);
+      }
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao alterar a foto: $e');
       if (mounted) {
         _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
       }
     } finally {
-      if (mounted) setState(() => _enviandoFoto = false);
+      if (mounted) {
+        setState(() => _enviandoFoto = false);
+      }
     }
   }
 
@@ -134,7 +160,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
       ),
     );
 
-    if (confirmar != true || !mounted) return;
+    if (confirmar != true || !mounted) {
+      return;
+    }
     // O redirect do router leva de volta ao login ao mudar o status.
     await context.read<AuthProvider>().logout();
   }

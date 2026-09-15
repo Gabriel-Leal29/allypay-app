@@ -29,7 +29,9 @@ class GrupoService {
     var pagina = 0;
     while (pagina < 50) {
       final proxima = (await sincronizar(page: pagina)).proximaPagina;
-      if (proxima == null) return;
+      if (proxima == null) {
+        return;
+      }
       pagina = proxima;
     }
   }
@@ -37,7 +39,9 @@ class GrupoService {
   /// Grupo que ainda não subiu não tem o que buscar: devolve o que está local.
   Future<Grupo?> sincronizarUm(int idLocal) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(idLocal);
-    if (idRemoto == null) return lerCachePorId(idLocal);
+    if (idRemoto == null) {
+      return lerCachePorId(idLocal);
+    }
 
     final salvo = await _gruposRepository.salvarGrupoDaApi(await _grupoApi.baixarGrupoPorId(idRemoto));
     // Null = a linha local está pendente e não foi tocada; aí o cache manda.
@@ -48,7 +52,9 @@ class GrupoService {
   /// baixado na hora, para o push ter para onde levar.
   Future<int?> sincronizarIdLocal(int idRemoto) async {
     final local = await _gruposRepository.buscarIdLocalDoGrupo(idRemoto);
-    if (local != null) return local;
+    if (local != null) {
+      return local;
+    }
 
     final salvo = await _gruposRepository.salvarGrupoDaApi(await _grupoApi.baixarGrupoPorId(idRemoto));
     return salvo?.idLocal;
@@ -104,7 +110,9 @@ class GrupoService {
   /// Grupo que nunca subiu morre no aparelho, com o que estava dentro dele.
   Future<void> excluir(int idLocal) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(idLocal);
-    if (idRemoto != null) await _grupoApi.enviarExclusaoDeGrupo(idRemoto);
+    if (idRemoto != null) {
+      await _grupoApi.enviarExclusaoDeGrupo(idRemoto);
+    }
     await _gruposRepository.apagarGrupoComFilhos(idLocal);
   }
 
@@ -114,7 +122,9 @@ class GrupoService {
   /// Diferente de despesa e acerto, aqui nunca devolve null: grupo não tem fila
   /// de exclusão, então a linha não some no meio do envio.
   Future<Grupo> enviarPendente(Grupo grupo) async {
-    if (!grupo.pendente || grupo.id != null) return grupo;
+    if (!grupo.pendente || grupo.id != null) {
+      return grupo;
+    }
 
     final criado = await _grupoApi.enviarCriacaoDeGrupo(grupo.nomeGrupo, chaveIdempotencia: grupo.chaveIdempotencia);
     return _gruposRepository.marcarGrupoSincronizado(grupo, criado);
@@ -124,7 +134,9 @@ class GrupoService {
   /// ter envelhecido.
   Future<Grupo?> enviarPendentePorId(int idLocal) async {
     final grupo = await _gruposRepository.buscarGrupoPorIdLocal(idLocal);
-    if (grupo == null) return null;
+    if (grupo == null) {
+      return null;
+    }
     return enviarPendente(grupo);
   }
 

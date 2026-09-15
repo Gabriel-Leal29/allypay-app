@@ -17,7 +17,9 @@ class GrupoRepository {
               ..where((g) => g.estadoSync.equalsValue(EstadoSync.exclusaoPendente).not())
               ..orderBy([(g) => OrderingTerm(expression: g.nomeGrupo.lower())]))
             .get();
-    if (linhas.isEmpty) return const [];
+    if (linhas.isEmpty) {
+      return const [];
+    }
 
     final participantes = await _db.select(_db.participantes).get();
     final porGrupo = <int, List<UsuarioResumo>>{};
@@ -34,7 +36,9 @@ class GrupoRepository {
               ..where((g) => g.estadoSync.equalsValue(EstadoSync.criacaoPendente))
               ..orderBy([(g) => OrderingTerm.asc(g.idLocal)]))
             .get();
-    if (linhas.isEmpty) return const [];
+    if (linhas.isEmpty) {
+      return const [];
+    }
 
     final ids = [for (final linha in linhas) linha.idLocal];
     final participantes = await (_db.select(_db.participantes)..where((p) => p.grupoLocal.isIn(ids))).get();
@@ -49,7 +53,9 @@ class GrupoRepository {
 
   Future<Grupo?> buscarGrupoPorIdLocal(int idLocal) async {
     final linha = await _linha(idLocal);
-    if (linha == null) return null;
+    if (linha == null) {
+      return null;
+    }
     return _paraModelo(linha, await _buscarParticipantes(idLocal));
   }
 
@@ -172,7 +178,9 @@ class GrupoRepository {
   Future<Grupo?> salvarGrupoDaApi(Grupo grupo) {
     return _db.transaction(() async {
       final salvo = await _upsert(grupo);
-      if (salvo != null) await _salvarParticipantes(salvo.idLocal!, grupo.participantes);
+      if (salvo != null) {
+        await _salvarParticipantes(salvo.idLocal!, grupo.participantes);
+      }
       return salvo;
     });
   }
@@ -187,7 +195,9 @@ class GrupoRepository {
           await _salvarParticipantes(salvo.idLocal!, grupo.participantes);
         }
       }
-      if (primeiraPagina) await _apagarSumidos(grupos);
+      if (primeiraPagina) {
+        await _apagarSumidos(grupos);
+      }
     });
   }
 
@@ -212,7 +222,9 @@ class GrupoRepository {
       return _daApiNaLinha(grupo, idLocal, null);
     }
 
-    if (existente.estadoSync.pendente) return null;
+    if (existente.estadoSync.pendente) {
+      return null;
+    }
 
     await (_db.update(_db.grupos)..where((g) => g.idLocal.equals(existente.idLocal))).write(
       GruposCompanion(

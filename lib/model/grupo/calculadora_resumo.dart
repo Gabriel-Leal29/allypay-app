@@ -51,8 +51,12 @@ abstract final class CalculadoraResumo {
 
     for (final linha in resumo.participantes) {
       final saldo = Dinheiro.centavos(linha.saldo);
-      if (saldo > 0) credores.add(_Conta(linha.usuario, saldo));
-      if (saldo < 0) devedores.add(_Conta(linha.usuario, -saldo));
+      if (saldo > 0) {
+        credores.add(_Conta(linha.usuario, saldo));
+      }
+      if (saldo < 0) {
+        devedores.add(_Conta(linha.usuario, -saldo));
+      }
     }
 
     credores.sort(_porId);
@@ -68,8 +72,12 @@ abstract final class CalculadoraResumo {
 
       devedores[i].valor -= valor;
       credores[j].valor -= valor;
-      if (devedores[i].valor == 0) i++;
-      if (credores[j].valor == 0) j++;
+      if (devedores[i].valor == 0) {
+        i++;
+      }
+      if (credores[j].valor == 0) {
+        j++;
+      }
     }
     return dividas;
   }
@@ -80,7 +88,9 @@ abstract final class CalculadoraResumo {
     var minhaParte = 0;
     for (final despesa in despesas) {
       // verifica se o usuario pertence a aquela despesa
-      if (!despesa.divide(pessoa.id)) continue;
+      if (!despesa.divide(pessoa.id)) {
+        continue;
+      }
 
       // divide smp pq cada despesa tem um num de participantes diferentes (pode ter)
       minhaParte += Dinheiro.dividirMeioAcima(Dinheiro.centavos(despesa.valor), despesa.participantesIds.length);
