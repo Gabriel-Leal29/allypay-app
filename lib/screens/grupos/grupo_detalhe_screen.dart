@@ -68,9 +68,13 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     // Push deste grupo com a tela aberta: a novidade já está no cache. Relê as
     // duas listas, porque ler do banco custa pouco.
     _novidades = context.read<NotificacoesPush>().gruposAtualizados.listen((idLocal) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       final despesas = context.read<DespesasProvider>();
-      if (idLocal != despesas.grupoId) return;
+      if (idLocal != despesas.grupoId) {
+        return;
+      }
       despesas.atualizarEmSegundoPlano();
       context.read<PagamentosProvider>().atualizarEmSegundoPlano();
       context.read<ResumoProvider>().atualizarEmSegundoPlano();
@@ -82,7 +86,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     super.didUpdateWidget(antigo);
     // "Ver" com este grupo já aberto: a rota é a mesma, então a tela não nasce de novo.
     final indice = _indiceDa(widget.aba);
-    if (widget.aba != antigo.aba && indice != null) _abas.animateTo(indice);
+    if (widget.aba != antigo.aba && indice != null) {
+      _abas.animateTo(indice);
+    }
   }
 
   @override
@@ -100,7 +106,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
 
   // Cada aba tem (ou não) o seu FAB, então a troca precisa redesenhar a tela.
   void _aoTrocarAba() {
-    if (_abas.index == _abaAtual) return;
+    if (_abas.index == _abaAtual) {
+      return;
+    }
     setState(() => _abaAtual = _abas.index);
   }
 
@@ -232,7 +240,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     final usuarioId = context.read<AuthProvider>().usuario?.id;
 
     final acao = await AcoesDespesaSheet.mostrar(context, despesa: despesa, podeEditar: despesa.podeEditar(usuarioId));
-    if (acao == null || !mounted) return;
+    if (acao == null || !mounted) {
+      return;
+    }
 
     switch (acao) {
       case AcaoDespesa.editar:
@@ -278,7 +288,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       textoConfirmar: 'Excluir',
       perigoso: true,
     );
-    if (!confirmou || !mounted) return;
+    if (!confirmou || !mounted) {
+      return;
+    }
 
     final despesas = context.read<DespesasProvider>();
     final resumo = context.read<ResumoProvider>();
@@ -300,7 +312,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
   Future<void> _registrarAcerto({Divida? divida}) async {
     final usuarioId = context.read<AuthProvider>().usuario?.id;
     final grupo = context.read<GrupoDetalheProvider>().grupo;
-    if (grupo == null) return;
+    if (grupo == null) {
+      return;
+    }
 
     // Pagar a si mesmo é 400 na API: o usuário logado fica fora da lista.
     final candidatos = grupo.participantes.where((p) => p.id != usuarioId).toList();
@@ -357,7 +371,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
         textoConfirmar: 'Não recebi',
         perigoso: true,
       );
-      if (!certeza || !mounted) return;
+      if (!certeza || !mounted) {
+        return;
+      }
     }
 
     final pagamentos = context.read<PagamentosProvider>();
@@ -382,7 +398,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       debugPrint('Erro inesperado ao decidir o acerto: $e');
       _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     } finally {
-      if (mounted) setState(() => _decidindoIdLocal = null);
+      if (mounted) {
+        setState(() => _decidindoIdLocal = null);
+      }
     }
   }
 
@@ -408,7 +426,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       textoConfirmar: 'Estornar',
       perigoso: true,
     );
-    if (!confirmou || !mounted) return;
+    if (!confirmou || !mounted) {
+      return;
+    }
 
     final pagamentos = context.read<PagamentosProvider>();
     final resumo = context.read<ResumoProvider>();
@@ -459,7 +479,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       aoConfirmar: detalhe.renomear,
     );
 
-    if (salvou == true) _refletirAlteracao();
+    if (salvou == true) {
+      _refletirAlteracao();
+    }
   }
 
   Future<void> _adicionarParticipante() async {
@@ -477,7 +499,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       aoConfirmar: detalhe.adicionarParticipante,
     );
 
-    if (adicionou == true) _refletirAlteracao();
+    if (adicionou == true) {
+      _refletirAlteracao();
+    }
   }
 
   Future<void> _removerParticipante(UsuarioResumo participante) async {
@@ -490,7 +514,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       textoConfirmar: 'Remover',
       perigoso: true,
     );
-    if (!confirmou || !mounted) return;
+    if (!confirmou || !mounted) {
+      return;
+    }
 
     try {
       await context.read<GrupoDetalheProvider>().removerParticipante(participante.id);
@@ -505,7 +531,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
 
   Future<void> _sair(Grupo grupo) async {
     final usuarioId = context.read<AuthProvider>().usuario?.id;
-    if (usuarioId == null) return;
+    if (usuarioId == null) {
+      return;
+    }
 
     final confirmou = await confirmarAcao(
       context,
@@ -516,7 +544,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       textoConfirmar: 'Sair do grupo',
       perigoso: true,
     );
-    if (!confirmou || !mounted) return;
+    if (!confirmou || !mounted) {
+      return;
+    }
 
     await _sairDaTela(grupo, () => context.read<GrupoDetalheProvider>().removerParticipante(usuarioId));
   }
@@ -531,7 +561,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       textoConfirmar: 'Excluir',
       perigoso: true,
     );
-    if (!confirmou || !mounted) return;
+    if (!confirmou || !mounted) {
+      return;
+    }
 
     await _sairDaTela(grupo, () => context.read<GrupoDetalheProvider>().excluir());
   }
@@ -568,7 +600,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
   }
 
   void _avisar(String mensagem) {
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
   }
 }

@@ -24,6 +24,12 @@ linter:
     # avoid_print: false  # Uncomment to disable the `avoid_print` rule
     # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
 
+    # Estilo do projeto: todo corpo de if/for/while vai em bloco com chaves,
+    # mesmo quando caberia numa linha. A primeira regra força o corpo para a
+    # linha de baixo; a segunda passa então a exigir as chaves.
+    always_put_control_body_on_new_line: true
+    curly_braces_in_flow_control_structures: true
+
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
 

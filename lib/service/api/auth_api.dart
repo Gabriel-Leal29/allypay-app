@@ -15,7 +15,9 @@ class AuthApi {
         final resposta = await _dio.post<Map<String, dynamic>>('/auth/login', data: {'email': email, 'senha': senha});
         return AuthSession.fromJson(resposta.data!);
       } on DioException catch (e) {
-        if (e.response?.statusCode != 401) rethrow;
+        if (e.response?.statusCode != 401) {
+          rethrow;
+        }
         // O 401 do login é genérico de propósito; damos uma mensagem clara.
         throw ApiException(
           tipo: TipoFalha.naoAutenticado,

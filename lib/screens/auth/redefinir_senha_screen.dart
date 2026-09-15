@@ -41,7 +41,9 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
   }
 
   Future<void> _redefinir() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
     FocusScope.of(context).unfocus();
 
     setState(() {
@@ -62,7 +64,9 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
 
       router.goNamed(AppRoutes.login);
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       if (e.falhaDeRede) {
         messenger.showSnackBar(SnackBar(content: Text(e.message)));
       } else {
@@ -70,10 +74,14 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
       }
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao redefinir a senha: $e');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() => _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido));
     } finally {
-      if (mounted) setState(() => _redefinindo = false);
+      if (mounted) {
+        setState(() => _redefinindo = false);
+      }
     }
   }
 
@@ -87,11 +95,15 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
 
     try {
       await context.read<AuthProvider>().solicitarCodigoDeRecuperacao(widget.email);
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       _codigoController.clear();
       messenger.showSnackBar(const SnackBar(content: Text('Enviamos um código novo.')));
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       if (e.falhaDeRede) {
         messenger.showSnackBar(SnackBar(content: Text(e.message)));
       } else {
@@ -99,10 +111,14 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
       }
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao reenviar o código: $e');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() => _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido));
     } finally {
-      if (mounted) setState(() => _reenviando = false);
+      if (mounted) {
+        setState(() => _reenviando = false);
+      }
     }
   }
 

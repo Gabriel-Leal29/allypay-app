@@ -75,7 +75,9 @@ class DashboardProvider extends ChangeNotifier {
       final cache = await _dashboardService.lerCache(usuarioId);
       // Sem grupo em cache não dá para saber se o usuário não tem grupo ou se
       // é a primeira abertura: seguir "carregando" evita piscar o empty state.
-      if (cache.vazio) return;
+      if (cache.vazio) {
+        return;
+      }
       _resumo = cache;
       _status = DashboardStatus.pronto;
       notifyListeners();
@@ -87,7 +89,9 @@ class DashboardProvider extends ChangeNotifier {
   // Sem nada na tela (refresh depois de uma carga que falhou), o erro volta a
   // ocupar a tela inteira; com dados, quem avisa é a tela que chamou.
   void _guardarSeNaoHaDados(ApiException erro) {
-    if (_resumo != null) return;
+    if (_resumo != null) {
+      return;
+    }
     _erro = erro;
     _status = DashboardStatus.erro;
     notifyListeners();

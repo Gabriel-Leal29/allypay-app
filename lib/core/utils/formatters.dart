@@ -34,7 +34,9 @@ abstract final class Formatters {
   /// centavos é raro o bastante para não valer uma máscara de entrada.
   static double? valorDeTexto(String texto) {
     var limpo = texto.trim().replaceAll(RegExp(r'[^\d,.]'), '');
-    if (limpo.isEmpty) return null;
+    if (limpo.isEmpty) {
+      return null;
+    }
     if (limpo.contains(',')) {
       limpo = limpo.replaceAll('.', '').replaceAll(',', '.');
     }

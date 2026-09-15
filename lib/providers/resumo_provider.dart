@@ -66,7 +66,9 @@ class ResumoProvider extends ChangeNotifier {
 
   Future<void> _recalcular() async {
     final local = await _resumoService.lerCache(grupoId);
-    if (local == null) return;
+    if (local == null) {
+      return;
+    }
     _aplicar(local);
     _status = ResumoStatus.pronto;
     notifyListeners();
@@ -75,7 +77,9 @@ class ResumoProvider extends ChangeNotifier {
   Future<void> _mostrarCache() async {
     try {
       final cache = await _resumoService.lerCache(grupoId);
-      if (cache == null) return;
+      if (cache == null) {
+        return;
+      }
       _aplicar(cache);
       _status = ResumoStatus.pronto;
       notifyListeners();
@@ -90,7 +94,9 @@ class ResumoProvider extends ChangeNotifier {
   }
 
   void _guardarSeNaoHaDados(ApiException erro) {
-    if (_resumo != null) return;
+    if (_resumo != null) {
+      return;
+    }
     _erro = erro;
     _status = ResumoStatus.erro;
     notifyListeners();

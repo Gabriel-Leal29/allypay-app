@@ -17,7 +17,9 @@ abstract final class DioClient {
     dio.interceptors.add(authInterceptor);
     // Depois do de auth: assim ele só vê o desfecho final, já com o retry do
     // refresh resolvido.
-    if (conexaoInterceptor != null) dio.interceptors.add(conexaoInterceptor);
+    if (conexaoInterceptor != null) {
+      dio.interceptors.add(conexaoInterceptor);
+    }
     return dio;
   }
 }

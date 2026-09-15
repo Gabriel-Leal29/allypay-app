@@ -23,7 +23,9 @@ class PagamentoService {
 
   Future<Pagina<Pagamento>> sincronizar(int grupoLocal, {int page = 0}) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
-    if (idRemoto == null) return Pagina.vazia();
+    if (idRemoto == null) {
+      return Pagina.vazia();
+    }
 
     final pagina = await _pagamentoApi.baixarPaginaDePagamentos(idRemoto, page: page);
     await _pagamentosRepository.salvarPagamentosDaApi(grupoLocal, pagina.content, primeiraPagina: page == 0);
@@ -35,7 +37,9 @@ class PagamentoService {
     var pagina = 0;
     while (pagina < 50) {
       final proxima = (await sincronizar(grupoLocal, page: pagina)).proximaPagina;
-      if (proxima == null) return;
+      if (proxima == null) {
+        return;
+      }
       pagina = proxima;
     }
   }
@@ -71,7 +75,9 @@ class PagamentoService {
 
   Future<void> excluir(int idLocal) async {
     final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal);
-    if (pagamento == null) return;
+    if (pagamento == null) {
+      return;
+    }
 
     if (pagamento.id == null) {
       await _pagamentosRepository.apagarPagamento(idLocal);
@@ -83,17 +89,23 @@ class PagamentoService {
     try {
       await enviarPendente(marcado);
     } on ApiException catch (e) {
-      if (!e.falhaDeRede) rethrow;
+      if (!e.falhaDeRede) {
+        rethrow;
+      }
     }
   }
 
   Future<Pagamento?> enviarPendente(Pagamento pagamento) async {
-    if (!pagamento.pendente) return pagamento;
+    if (!pagamento.pendente) {
+      return pagamento;
+    }
 
     // O id do grupo no servidor já veio junto com o acerto.
     final grupoRemoto = pagamento.grupoId;
     // O grupo dele também está na fila: sobe depois que o grupo tiver id.
-    if (grupoRemoto == null) return null;
+    if (grupoRemoto == null) {
+      return null;
+    }
 
     final idLocal = pagamento.idLocal!;
 
@@ -140,7 +152,9 @@ class PagamentoService {
   Future<Pagamento?> _resolverDecisaoRecusada(Pagamento pagamento, ApiException erro) async {
     final decidindo =
         pagamento.estadoSync == EstadoSync.confirmacaoPendente || pagamento.estadoSync == EstadoSync.rejeicaoPendente;
-    if (!decidindo || erro.falhaDeRede) throw erro;
+    if (!decidindo || erro.falhaDeRede) {
+      throw erro;
+    }
 
     if (erro.tipo == TipoFalha.naoEncontrado) {
       await _pagamentosRepository.apagarPagamento(pagamento.idLocal!);
@@ -170,14 +184,18 @@ class PagamentoService {
     } on ApiException catch (e) {
       // Sem rede a decisão fica na fila e já vale no saldo; recusa do servidor
       // já foi desfeita no `_resolverDecisaoRecusada`.
-      if (!e.falhaDeRede) rethrow;
+      if (!e.falhaDeRede) {
+        rethrow;
+      }
       return decidido;
     }
   }
 
   Future<Pagamento?> enviarPendentePorId(int idLocal) async {
     final pagamento = await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal);
-    if (pagamento == null) return null;
+    if (pagamento == null) {
+      return null;
+    }
     return enviarPendente(pagamento);
   }
 

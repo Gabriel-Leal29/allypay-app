@@ -19,7 +19,9 @@ class _GrupoApiFake extends GrupoApi {
 
   @override
   Future<Pagina<Grupo>> baixarPaginaDeGrupos({int page = 0, int size = 20}) async {
-    if (falha != null) throw falha!;
+    if (falha != null) {
+      throw falha!;
+    }
     return Pagina(
       content: resposta,
       page: page,

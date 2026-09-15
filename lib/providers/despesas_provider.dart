@@ -40,7 +40,9 @@ class DespesasProvider extends ChangeNotifier {
     notifyListeners();
 
     await _lerDoBanco();
-    if (_despesas.isNotEmpty) notifyListeners();
+    if (_despesas.isNotEmpty) {
+      notifyListeners();
+    }
 
     try {
       await _sincronizar();
@@ -71,7 +73,9 @@ class DespesasProvider extends ChangeNotifier {
 
   Future<void> carregarMais() async {
     final pagina = _proximaPagina;
-    if (pagina == null || _carregandoMais) return;
+    if (pagina == null || _carregandoMais) {
+      return;
+    }
 
     _carregandoMais = true;
     notifyListeners();
@@ -133,7 +137,9 @@ class DespesasProvider extends ChangeNotifier {
   /// Reenvio manual de uma despesa que ficou para trás.
   Future<void> reenviar(Despesa despesa) async {
     final idLocal = despesa.idLocal;
-    if (idLocal == null) return;
+    if (idLocal == null) {
+      return;
+    }
     try {
       await _despesaService.enviarPendentePorId(idLocal);
     } finally {
@@ -175,7 +181,9 @@ class DespesasProvider extends ChangeNotifier {
   }
 
   void _guardarSeNaoHaDados(ApiException erro) {
-    if (_despesas.isNotEmpty) return;
+    if (_despesas.isNotEmpty) {
+      return;
+    }
     _erro = erro;
     _status = DespesasStatus.erro;
     notifyListeners();

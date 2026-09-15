@@ -53,7 +53,9 @@ class _LoginScreenState extends State<LoginScreen> {
     final usaEmailDaConta = conta != null && !_usarOutraConta;
     setState(() => _erro = null);
 
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
     FocusScope.of(context).unfocus();
 
     try {
@@ -72,7 +74,9 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Falha de conexão não é culpa do que o usuário digitou: vira aviso
   /// passageiro. O resto (senha errada, e-mail inválido) fica no formulário.
   void _mostrarErro(ApiException erro) {
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     if (erro.falhaDeRede) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(erro.message)));
       return;
@@ -84,7 +88,9 @@ class _LoginScreenState extends State<LoginScreen> {
   /// amigável para dar, então mostramos a genérica e deixamos o rastro no log.
   void _mostrarErroInesperado(Exception erro) {
     debugPrint('Erro inesperado no login: $erro');
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     setState(() => _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido));
   }
 
@@ -104,7 +110,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _esquecerConta() async {
     await context.read<AuthProvider>().esquecerConta();
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     setState(() {
       _usarOutraConta = false;
       _erro = null;

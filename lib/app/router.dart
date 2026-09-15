@@ -111,7 +111,9 @@ GoRouter createRouter(AuthProvider auth) {
         name: AppRoutes.redefinirSenha,
         builder: (context, state) {
           final email = state.extra;
-          if (email is! String || email.isEmpty) return const EsqueciSenhaScreen();
+          if (email is! String || email.isEmpty) {
+            return const EsqueciSenhaScreen();
+          }
           return RedefinirSenhaScreen(email: email);
         },
       ),
