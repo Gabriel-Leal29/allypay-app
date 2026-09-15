@@ -57,6 +57,11 @@ class GrupoRepository {
   /// outros services consultam para saber se já existe URL para onde mandar.
   Future<int?> buscarIdRemotoDoGrupo(int idLocal) async => (await _linha(idLocal))?.idRemoto;
 
+  Future<List<int>> buscarIdsDosParticipantesDoGrupo(int grupoLocal) async {
+    final linhas = await (_db.select(_db.participantes)..where((p) => p.grupoLocal.equals(grupoLocal))).get();
+    return [for (final linha in linhas) linha.usuarioId];
+  }
+
   /// O caminho inverso: o push chega com o id do servidor.
   Future<int?> buscarIdLocalDoGrupo(int idRemoto) async {
     final linha = await (_db.select(_db.grupos)..where((g) => g.idRemoto.equals(idRemoto))).getSingleOrNull();
