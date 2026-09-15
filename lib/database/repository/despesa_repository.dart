@@ -143,8 +143,11 @@ class DespesaRepository {
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
-    // Quem divide é decisão do servidor: o palpite local sai e entra o dele.
-    await _salvarParticipantesDespesa(local.idLocal!, daApi.participantesIds);
+    // Quem divide é decisão do servidor, mas quase sempre a foto dele é igual ao
+    // palpite local (e na edição é sempre igual). Só reescreve quando mudou.
+    if (!_mesmosParticipantes(local.participantesIds, daApi.participantesIds)) {
+      await _salvarParticipantesDespesa(local.idLocal!, daApi.participantesIds);
+    }
 
     return local.copyWith(
       id: daApi.id,
@@ -221,7 +224,14 @@ class DespesaRepository {
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
-    await _salvarParticipantesDespesa(existente.idLocal, despesa.participantesIds);
+
+    // A foto é congelada na criação: depois da primeira gravação o servidor
+    // manda sempre a mesma. Ler para comparar sai mais barato que apagar e
+    // gravar tudo de novo a cada sincronização.
+    final atuais = await _buscarParticipantes(existente.idLocal);
+    if (!_mesmosParticipantes(atuais, despesa.participantesIds)) {
+      await _salvarParticipantesDespesa(existente.idLocal, despesa.participantesIds);
+    }
   }
 
   Future<void> _apagarSumidos(int grupoLocal, List<Despesa> recebidas) {
@@ -276,6 +286,13 @@ class DespesaRepository {
           DespesaParticipantesCompanion.insert(idDespesaLocal: despesaLocal, usuarioId: usuarioId),
       ]);
     });
+  }
+
+  /// Compara como conjunto: a ordem dos ids não importa para quem divide.
+  bool _mesmosParticipantes(List<int> a, List<int> b) {
+    final conjuntoA = a.toSet();
+    final conjuntoB = b.toSet();
+    return conjuntoA.length == conjuntoB.length && conjuntoA.containsAll(conjuntoB);
   }
 
   Despesa _paraModelo(DespesaLinha linha, int? grupoRemoto, String grupoNome, List<int> participantesIds) {
