@@ -64,23 +64,28 @@ class DespesaRepository {
     required double valor,
     required DateTime data,
     required String chaveIdempotencia,
+    required List<int> participantesIds,
     Categoria? categoria,
   }) async {
-    final idLocal = await _db
-        .into(_db.despesas)
-        .insert(
-          DespesasCompanion.insert(
-            grupoLocal: grupoLocal,
-            descricao: descricao,
-            valor: valor,
-            data: data,
-            categoria: Value(categoria?.valorApi),
-            pagoPorId: autor.id,
-            pagoPorNome: autor.nome,
-            estadoSync: EstadoSync.criacaoPendente,
-            chaveIdempotencia: Value(chaveIdempotencia),
-          ),
-        );
+    final idLocal = await _db.transaction(() async {
+      final idLocal = await _db
+          .into(_db.despesas)
+          .insert(
+            DespesasCompanion.insert(
+              grupoLocal: grupoLocal,
+              descricao: descricao,
+              valor: valor,
+              data: data,
+              categoria: Value(categoria?.valorApi),
+              pagoPorId: autor.id,
+              pagoPorNome: autor.nome,
+              estadoSync: EstadoSync.criacaoPendente,
+              chaveIdempotencia: Value(chaveIdempotencia),
+            ),
+          );
+      await _salvarParticipantesDespesa(idLocal, participantesIds);
+      return idLocal;
+    });
 
     final grupo = await _grupo(grupoLocal);
     return Despesa(
@@ -93,7 +98,7 @@ class DespesaRepository {
       grupoLocal: grupoLocal,
       grupoNome: grupo?.nomeGrupo ?? '',
       pagoPor: autor,
-      participantesIds: const [],
+      participantesIds: participantesIds,
       estadoSync: EstadoSync.criacaoPendente,
       chaveIdempotencia: chaveIdempotencia,
     );
@@ -139,7 +144,7 @@ class DespesaRepository {
       ),
     );
     // Quem divide é decisão do servidor: o palpite local sai e entra o dele.
-    await _salvarParticipantes(local.idLocal!, daApi.participantesIds);
+    await _salvarParticipantesDespesa(local.idLocal!, daApi.participantesIds);
 
     return local.copyWith(
       id: daApi.id,
@@ -201,7 +206,7 @@ class DespesaRepository {
               estadoSync: EstadoSync.sincronizado,
             ),
           );
-      await _salvarParticipantes(idLocal, despesa.participantesIds);
+      await _salvarParticipantesDespesa(idLocal, despesa.participantesIds);
       return;
     }
 
@@ -216,7 +221,7 @@ class DespesaRepository {
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
-    await _salvarParticipantes(existente.idLocal, despesa.participantesIds);
+    await _salvarParticipantesDespesa(existente.idLocal, despesa.participantesIds);
   }
 
   Future<void> _apagarSumidos(int grupoLocal, List<Despesa> recebidas) {
@@ -248,9 +253,9 @@ class DespesaRepository {
     final ids = [for (final linha in linhas) linha.idLocal];
     final participantes = await (_db.select(_db.despesaParticipantes)..where((p) => p.idDespesaLocal.isIn(ids))).get();
 
-    final porDespesa = <int, List<int>>{};// idDespesa, idsParticipante
+    final porDespesa = <int, List<int>>{}; // idDespesa, idsParticipante
     for (final participante in participantes) {
-      porDespesa.putIfAbsent(participante.despesaLocal, () => []).add(participante.usuarioId);
+      porDespesa.putIfAbsent(participante.idDespesaLocal, () => []).add(participante.usuarioId);
     }
     return porDespesa;
   }
@@ -262,13 +267,13 @@ class DespesaRepository {
     return [for (final linha in linhas) linha.usuarioId];
   }
 
-  Future<void> _salvarParticipantes(int despesaLocal, List<int> usuariosIds) async {
+  Future<void> _salvarParticipantesDespesa(int despesaLocal, List<int> usuariosIds) async {
     await (_db.delete(_db.despesaParticipantes)..where((p) => p.idDespesaLocal.equals(despesaLocal))).go();
 
     await _db.batch((batch) {
       batch.insertAll(_db.despesaParticipantes, [
         for (final usuarioId in usuariosIds)
-          DespesaParticipantesCompanion.insert(despesaLocal: despesaLocal, usuarioId: usuarioId),
+          DespesaParticipantesCompanion.insert(idDespesaLocal: despesaLocal, usuarioId: usuarioId),
       ]);
     });
   }

@@ -55,8 +55,8 @@ void main() {
         );
     await db.batch((batch) {
       batch.insertAll(db.despesaParticipantes, [
-        DespesaParticipantesCompanion.insert(despesaLocal: despesaLocal, usuarioId: 7),
-        DespesaParticipantesCompanion.insert(despesaLocal: despesaLocal, usuarioId: 8),
+        DespesaParticipantesCompanion.insert(idDespesaLocal: despesaLocal, usuarioId: 7),
+        DespesaParticipantesCompanion.insert(idDespesaLocal: despesaLocal, usuarioId: 8),
       ]);
     });
 
