@@ -34,7 +34,8 @@ class ResumoGrupo {
   final String grupoNome;
   final double totalDespesas;
 
-  /// Divisão em partes iguais: total ÷ nº de participantes.
+  /// Média de exibição: total ÷ nº de participantes atuais. **Não** é a base do
+  /// saldo — cada despesa se divide entre os participantes dela.
   final double valorPorPessoa;
 
   final List<ParticipanteResumo> participantes;

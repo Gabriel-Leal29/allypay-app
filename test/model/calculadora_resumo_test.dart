@@ -16,7 +16,8 @@ Grupo _grupo(List<UsuarioResumo> participantes) {
   return Grupo(id: 10, nomeGrupo: 'teste', dono: gabriel, participantes: participantes);
 }
 
-Despesa _despesa(double valor, UsuarioResumo quemPagou) {
+/// Dividida entre Gabriel e Bruna por padrão, o grupo da maioria dos casos.
+Despesa _despesa(double valor, UsuarioResumo quemPagou, {List<UsuarioResumo> entre = const [gabriel, bruna]}) {
   return Despesa(
     id: valor.toInt(),
     descricao: 'Despesa',
@@ -26,7 +27,7 @@ Despesa _despesa(double valor, UsuarioResumo quemPagou) {
     grupoId: 10,
     grupoNome: 'teste',
     pagoPor: quemPagou,
-    participantesIds: const [],
+    participantesIds: [for (final pessoa in entre) pessoa.id],
   );
 }
 
@@ -90,7 +91,9 @@ void main() {
     test('divisão que não fecha deixa o centavo de sobra', () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna, carla]),
-        despesas: [_despesa(100, gabriel)],
+        despesas: [
+          _despesa(100, gabriel, entre: [gabriel, bruna, carla]),
+        ],
         pagamentos: const [],
       );
 
@@ -116,7 +119,9 @@ void main() {
     test('dois devedores pagam o mesmo credor', () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna, carla]),
-        despesas: [_despesa(90, gabriel)],
+        despesas: [
+          _despesa(90, gabriel, entre: [gabriel, bruna, carla]),
+        ],
         pagamentos: const [],
       );
 
@@ -131,7 +136,9 @@ void main() {
     test('sobra de arredondamento não trava o laço', () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna, carla]),
-        despesas: [_despesa(100, gabriel)],
+        despesas: [
+          _despesa(100, gabriel, entre: [gabriel, bruna, carla]),
+        ],
         pagamentos: const [],
       );
 
@@ -153,6 +160,53 @@ void main() {
       expect(dividas, hasLength(1));
       expect(dividas.single.devedor.id, bruna.id);
       expect(dividas.single.valor, 30);
+    });
+  });
+
+  group('rateio por despesa', () {
+    // O exemplo do documento do backend: se mudar, o app deixou de bater com a API.
+    test('cada despesa se divide só entre os participantes dela', () {
+      final resumo = CalculadoraResumo.resumo(
+        grupo: _grupo([gabriel, bruna, carla]),
+        despesas: [
+          _despesa(90, gabriel, entre: [gabriel, bruna, carla]),
+          // A Carla entrou no grupo depois desta.
+          _despesa(100, bruna, entre: [gabriel, bruna]),
+        ],
+        pagamentos: const [],
+      );
+
+      expect(resumo.de(gabriel.id)!.saldo, 10);
+      expect(resumo.de(bruna.id)!.saldo, 20);
+      expect(resumo.de(carla.id)!.saldo, -30);
+    });
+
+    test('quem entrou depois não deve nada das despesas antigas', () {
+      final resumo = CalculadoraResumo.resumo(
+        grupo: _grupo([gabriel, bruna, carla]),
+        despesas: [_despesa(100, gabriel)],
+        pagamentos: const [],
+      );
+
+      expect(resumo.de(carla.id)!.quitado, isTrue);
+      expect(resumo.de(bruna.id)!.saldo, -50);
+      expect(CalculadoraResumo.dividas(resumo).map((d) => d.devedor.id), [bruna.id]);
+    });
+
+    test('arredonda por despesa, não no total', () {
+      // Duas de R$ 10 entre três: 3,33 + 3,33 = 6,66. Dividir o total de
+      // R$ 20 daria 6,67 — um centavo diferente da API.
+      final resumo = CalculadoraResumo.resumo(
+        grupo: _grupo([gabriel, bruna, carla]),
+        despesas: [
+          _despesa(10, gabriel, entre: [gabriel, bruna, carla]),
+          _despesa(10, gabriel, entre: [gabriel, bruna, carla]),
+        ],
+        pagamentos: const [],
+      );
+
+      expect(resumo.de(bruna.id)!.saldo, -6.66);
+      expect(resumo.de(gabriel.id)!.saldo, 13.34);
     });
   });
 

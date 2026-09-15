@@ -10,6 +10,9 @@ import 'package:allypay_app/model/pagamento/pagamento.dart';
 
 /// Refaz no app a conta que o backend faz em `SaldoCalculator`, para o resumo
 /// continuar de pé offline e já contar a despesa que ainda não subiu.
+///
+/// O rateio é **por despesa**: cada uma se divide só entre os participantes
+/// dela, então quem entrou no grupo depois não paga pelas antigas.
 abstract final class CalculadoraResumo {
   static ResumoGrupo resumo({
     required Grupo grupo,
@@ -18,14 +21,13 @@ abstract final class CalculadoraResumo {
   }) {
     final participantes = grupo.participantes;
     final total = Dinheiro.somar(despesas.map((d) => d.valor)); //total em centavos
-    final porPessoa = Dinheiro.dividirMeioAcima(total, participantes.length);
 
     return ResumoGrupo(
       grupoId: grupo.id,
       grupoNome: grupo.nomeGrupo,
       totalDespesas: Dinheiro.reais(total),
-      valorPorPessoa: Dinheiro.reais(porPessoa),
-      participantes: [for (final pessoa in participantes) _linhaDe(pessoa, porPessoa, despesas, pagamentos)],
+      valorPorPessoa: Dinheiro.reais(Dinheiro.dividirMeioAcima(total, participantes.length)),
+      participantes: [for (final pessoa in participantes) _linhaDe(pessoa, despesas, pagamentos)],
     );
   }
 
@@ -72,21 +74,30 @@ abstract final class CalculadoraResumo {
     return dividas;
   }
 
-  static ParticipanteResumo _linhaDe(
-    UsuarioResumo pessoa,
-    int porPessoa,
-    List<Despesa> despesas,
-    List<Pagamento> pagamentos,
-  ) {
+  static ParticipanteResumo _linhaDe(UsuarioResumo pessoa, List<Despesa> despesas, List<Pagamento> pagamentos) {
     final despesasPagas = Dinheiro.somar(despesas.where((d) => d.pagoPor.id == pessoa.id).map((d) => d.valor));
+
+    var minhaParte = 0;
+    for (final despesa in despesas) {
+      // verifica se o usuario pertence a aquela despesa
+      if (!despesa.divide(pessoa.id)) continue;
+
+      // divide smp pq cada despesa tem um num de participantes diferentes (pode ter)
+      minhaParte += Dinheiro.dividirMeioAcima(Dinheiro.centavos(despesa.valor), despesa.participantesIds.length);
+    }
+
     final pagamentosConfirmados = pagamentos.where((p) => p.abateDivida);
-    final pagamentosFeitos = Dinheiro.somar(pagamentosConfirmados.where((p) => p.pagador.id == pessoa.id).map((p) => p.valor)); // pagamentos q ela despesasPagas
-    final pagamentosRecebidos = Dinheiro.somar(pagamentosConfirmados.where((p) => p.recebedor.id == pessoa.id).map((p) => p.valor)); // pagamentos q ela pagamentosRecebidos
+    final pagamentosFeitos = Dinheiro.somar(
+      pagamentosConfirmados.where((p) => p.pagador.id == pessoa.id).map((p) => p.valor), // pagamentos q ela pagou
+    );
+    final pagamentosRecebidos = Dinheiro.somar(
+      pagamentosConfirmados.where((p) => p.recebedor.id == pessoa.id).map((p) => p.valor), // pagamentos q ela recebeu
+    );
 
     return ParticipanteResumo(
       usuario: pessoa,
       pagou: Dinheiro.reais(despesasPagas),
-      saldo: Dinheiro.reais(despesasPagas - porPessoa + pagamentosFeitos - pagamentosRecebidos),
+      saldo: Dinheiro.reais(despesasPagas - minhaParte + pagamentosFeitos - pagamentosRecebidos),
     );
   }
 
