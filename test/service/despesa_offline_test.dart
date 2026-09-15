@@ -37,6 +37,9 @@ class _DespesaApiFake extends DespesaApi {
   List<Despesa> naListagem = const [];
   int proximoId = 100;
 
+  /// A foto que o servidor tira no POST — pode divergir do palpite local.
+  List<int> participantesDoServidor = const [7];
+
   @override
   Future<Pagina<Despesa>> baixarPaginaDeDespesas(int grupoId, {int page = 0, int size = 20}) {
     return Future.value(
@@ -102,7 +105,7 @@ class _DespesaApiFake extends DespesaApi {
       grupoId: grupoId,
       grupoNome: 'Viagem',
       pagoPor: _autor,
-      participantesIds: const [7],
+      participantesIds: participantesDoServidor,
     );
   }
 }
@@ -169,6 +172,46 @@ void main() {
     final linha = await db.select(db.despesas).getSingle();
     expect(linha.chaveIdempotencia, isNotNull);
     expect(linha.chaveIdempotencia, hasLength(36));
+  });
+
+  Future<void> colocarNoGrupo(List<int> usuariosIds) {
+    return db.batch((batch) {
+      batch.insertAll(db.participantes, [
+        for (final id in usuariosIds)
+          ParticipantesCompanion.insert(grupoLocal: grupoLocal, usuarioId: id, nome: 'Membro $id'),
+      ]);
+    });
+  }
+
+  test('offline: quem divide é quem está no grupo agora', () async {
+    await colocarNoGrupo([7, 8, 9]);
+    api.falhaAoCriar = _semRede;
+
+    final despesa = await lancar();
+
+    expect(despesa.participantesIds, unorderedEquals([7, 8, 9]));
+    // Gravou de verdade: é desse cache que o saldo offline vai ler.
+    expect((await service.lerCache(grupoLocal)).single.participantesIds, unorderedEquals([7, 8, 9]));
+  });
+
+  test('offline: quem paga divide mesmo fora do cache do grupo', () async {
+    await colocarNoGrupo([8, 9]);
+    api.falhaAoCriar = _semRede;
+
+    final despesa = await lancar();
+
+    expect(despesa.participantesIds, unorderedEquals([7, 8, 9]));
+  });
+
+  test('ao subir, adota quem divide segundo o servidor', () async {
+    // O cache ainda não sabe do 9, que entrou no grupo pelo servidor.
+    await colocarNoGrupo([7, 8]);
+    api.participantesDoServidor = const [7, 8, 9];
+
+    final despesa = await lancar();
+
+    expect(despesa.participantesIds, unorderedEquals([7, 8, 9]));
+    expect((await service.lerCache(grupoLocal)).single.participantesIds, unorderedEquals([7, 8, 9]));
   });
 
   test('API recusa o conteúdo: não deixa rascunho para trás', () async {

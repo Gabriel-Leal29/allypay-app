@@ -1482,12 +1482,12 @@ class $DespesaParticipantesTable extends DespesaParticipantes
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $DespesaParticipantesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _despesaLocalMeta = const VerificationMeta(
-    'despesaLocal',
+  static const VerificationMeta _idDespesaLocalMeta = const VerificationMeta(
+    'idDespesaLocal',
   );
   @override
   late final GeneratedColumn<int> idDespesaLocal = GeneratedColumn<int>(
-    'despesa_local',
+    'id_despesa_local',
     aliasedName,
     false,
     type: DriftSqlType.int,
@@ -1521,16 +1521,16 @@ class $DespesaParticipantesTable extends DespesaParticipantes
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('despesa_local')) {
+    if (data.containsKey('id_despesa_local')) {
       context.handle(
-        _despesaLocalMeta,
+        _idDespesaLocalMeta,
         idDespesaLocal.isAcceptableOrUnknown(
-          data['despesa_local']!,
-          _despesaLocalMeta,
+          data['id_despesa_local']!,
+          _idDespesaLocalMeta,
         ),
       );
     } else if (isInserting) {
-      context.missing(_despesaLocalMeta);
+      context.missing(_idDespesaLocalMeta);
     }
     if (data.containsKey('usuario_id')) {
       context.handle(
@@ -1552,9 +1552,9 @@ class $DespesaParticipantesTable extends DespesaParticipantes
   }) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DespesaParticipanteLinha(
-      despesaLocal: attachedDatabase.typeMapping.read(
+      idDespesaLocal: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}despesa_local'],
+        data['${effectivePrefix}id_despesa_local'],
       )!,
       usuarioId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -1571,23 +1571,23 @@ class $DespesaParticipantesTable extends DespesaParticipantes
 
 class DespesaParticipanteLinha extends DataClass
     implements Insertable<DespesaParticipanteLinha> {
-  final int despesaLocal;
+  final int idDespesaLocal;
   final int usuarioId;
   const DespesaParticipanteLinha({
-    required this.despesaLocal,
+    required this.idDespesaLocal,
     required this.usuarioId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['despesa_local'] = Variable<int>(despesaLocal);
+    map['id_despesa_local'] = Variable<int>(idDespesaLocal);
     map['usuario_id'] = Variable<int>(usuarioId);
     return map;
   }
 
   DespesaParticipantesCompanion toCompanion(bool nullToAbsent) {
     return DespesaParticipantesCompanion(
-      despesaLocal: Value(despesaLocal),
+      idDespesaLocal: Value(idDespesaLocal),
       usuarioId: Value(usuarioId),
     );
   }
@@ -1598,7 +1598,7 @@ class DespesaParticipanteLinha extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DespesaParticipanteLinha(
-      despesaLocal: serializer.fromJson<int>(json['despesaLocal']),
+      idDespesaLocal: serializer.fromJson<int>(json['idDespesaLocal']),
       usuarioId: serializer.fromJson<int>(json['usuarioId']),
     );
   }
@@ -1606,23 +1606,23 @@ class DespesaParticipanteLinha extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'despesaLocal': serializer.toJson<int>(despesaLocal),
+      'idDespesaLocal': serializer.toJson<int>(idDespesaLocal),
       'usuarioId': serializer.toJson<int>(usuarioId),
     };
   }
 
-  DespesaParticipanteLinha copyWith({int? despesaLocal, int? usuarioId}) =>
+  DespesaParticipanteLinha copyWith({int? idDespesaLocal, int? usuarioId}) =>
       DespesaParticipanteLinha(
-        despesaLocal: despesaLocal ?? this.despesaLocal,
+        idDespesaLocal: idDespesaLocal ?? this.idDespesaLocal,
         usuarioId: usuarioId ?? this.usuarioId,
       );
   DespesaParticipanteLinha copyWithCompanion(
     DespesaParticipantesCompanion data,
   ) {
     return DespesaParticipanteLinha(
-      despesaLocal: data.despesaLocal.present
-          ? data.despesaLocal.value
-          : this.despesaLocal,
+      idDespesaLocal: data.idDespesaLocal.present
+          ? data.idDespesaLocal.value
+          : this.idDespesaLocal,
       usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
     );
   }
@@ -1630,57 +1630,57 @@ class DespesaParticipanteLinha extends DataClass
   @override
   String toString() {
     return (StringBuffer('DespesaParticipanteLinha(')
-          ..write('despesaLocal: $despesaLocal, ')
+          ..write('idDespesaLocal: $idDespesaLocal, ')
           ..write('usuarioId: $usuarioId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(despesaLocal, usuarioId);
+  int get hashCode => Object.hash(idDespesaLocal, usuarioId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DespesaParticipanteLinha &&
-          other.despesaLocal == this.despesaLocal &&
+          other.idDespesaLocal == this.idDespesaLocal &&
           other.usuarioId == this.usuarioId);
 }
 
 class DespesaParticipantesCompanion
     extends UpdateCompanion<DespesaParticipanteLinha> {
-  final Value<int> despesaLocal;
+  final Value<int> idDespesaLocal;
   final Value<int> usuarioId;
   final Value<int> rowid;
   const DespesaParticipantesCompanion({
-    this.despesaLocal = const Value.absent(),
+    this.idDespesaLocal = const Value.absent(),
     this.usuarioId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DespesaParticipantesCompanion.insert({
-    required int despesaLocal,
+    required int idDespesaLocal,
     required int usuarioId,
     this.rowid = const Value.absent(),
-  }) : despesaLocal = Value(despesaLocal),
+  }) : idDespesaLocal = Value(idDespesaLocal),
        usuarioId = Value(usuarioId);
   static Insertable<DespesaParticipanteLinha> custom({
-    Expression<int>? despesaLocal,
+    Expression<int>? idDespesaLocal,
     Expression<int>? usuarioId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (despesaLocal != null) 'despesa_local': despesaLocal,
+      if (idDespesaLocal != null) 'id_despesa_local': idDespesaLocal,
       if (usuarioId != null) 'usuario_id': usuarioId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   DespesaParticipantesCompanion copyWith({
-    Value<int>? despesaLocal,
+    Value<int>? idDespesaLocal,
     Value<int>? usuarioId,
     Value<int>? rowid,
   }) {
     return DespesaParticipantesCompanion(
-      despesaLocal: despesaLocal ?? this.despesaLocal,
+      idDespesaLocal: idDespesaLocal ?? this.idDespesaLocal,
       usuarioId: usuarioId ?? this.usuarioId,
       rowid: rowid ?? this.rowid,
     );
@@ -1689,8 +1689,8 @@ class DespesaParticipantesCompanion
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (despesaLocal.present) {
-      map['despesa_local'] = Variable<int>(despesaLocal.value);
+    if (idDespesaLocal.present) {
+      map['id_despesa_local'] = Variable<int>(idDespesaLocal.value);
     }
     if (usuarioId.present) {
       map['usuario_id'] = Variable<int>(usuarioId.value);
@@ -1704,7 +1704,7 @@ class DespesaParticipantesCompanion
   @override
   String toString() {
     return (StringBuffer('DespesaParticipantesCompanion(')
-          ..write('despesaLocal: $despesaLocal, ')
+          ..write('idDespesaLocal: $idDespesaLocal, ')
           ..write('usuarioId: $usuarioId, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3170,7 +3170,8 @@ final class $$DespesasTableReferences
   _despesaParticipantesRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.despesaParticipantes,
-        aliasName: 'despesas__id_local__despesa_participantes__despesa_local',
+        aliasName:
+            'despesas__id_local__despesa_participantes__id_despesa_local',
       );
 
   $$DespesaParticipantesTableProcessedTableManager
@@ -3180,8 +3181,9 @@ final class $$DespesasTableReferences
           $_db,
           $_db.despesaParticipantes,
         ).filter(
-          (f) =>
-              f.despesaLocal.idLocal.sqlEquals($_itemColumn<int>('id_local')!),
+          (f) => f.idDespesaLocal.idLocal.sqlEquals(
+            $_itemColumn<int>('id_local')!,
+          ),
         );
 
     final cache = $_typedResult.readTableOrNull(
@@ -3538,7 +3540,7 @@ class $$DespesasTableTableManager
                       ).despesaParticipantesRefs,
                       referencedItemsForCurrentItem: (item, referencedItems) =>
                           referencedItems.where(
-                            (e) => e.despesaLocal == item.idLocal,
+                            (e) => e.idDespesaLocal == item.idLocal,
                           ),
                       typedResults: items,
                     ),
@@ -3566,13 +3568,13 @@ typedef $$DespesasTableProcessedTableManager =
     >;
 typedef $$DespesaParticipantesTableCreateCompanionBuilder =
     DespesaParticipantesCompanion Function({
-      required int despesaLocal,
+      required int idDespesaLocal,
       required int usuarioId,
       Value<int> rowid,
     });
 typedef $$DespesaParticipantesTableUpdateCompanionBuilder =
     DespesaParticipantesCompanion Function({
-      Value<int> despesaLocal,
+      Value<int> idDespesaLocal,
       Value<int> usuarioId,
       Value<int> rowid,
     });
@@ -3590,17 +3592,19 @@ final class $$DespesaParticipantesTableReferences
     super.$_typedResult,
   );
 
-  static $DespesasTable _despesaLocalTable(_$AppDatabase db) => db.despesas
-      .createAlias('despesa_participantes__despesa_local__despesas__id_local');
+  static $DespesasTable _idDespesaLocalTable(_$AppDatabase db) =>
+      db.despesas.createAlias(
+        'despesa_participantes__id_despesa_local__despesas__id_local',
+      );
 
-  $$DespesasTableProcessedTableManager get despesaLocal {
-    final $_column = $_itemColumn<int>('despesa_local')!;
+  $$DespesasTableProcessedTableManager get idDespesaLocal {
+    final $_column = $_itemColumn<int>('id_despesa_local')!;
 
     final manager = $$DespesasTableTableManager(
       $_db,
       $_db.despesas,
     ).filter((f) => f.idLocal.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_despesaLocalTable($_db));
+    final item = $_typedResult.readTableOrNull(_idDespesaLocalTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -3622,7 +3626,7 @@ class $$DespesaParticipantesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  $$DespesasTableFilterComposer get despesaLocal {
+  $$DespesasTableFilterComposer get idDespesaLocal {
     final $$DespesasTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.idDespesaLocal,
@@ -3660,7 +3664,7 @@ class $$DespesaParticipantesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$DespesasTableOrderingComposer get despesaLocal {
+  $$DespesasTableOrderingComposer get idDespesaLocal {
     final $$DespesasTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.idDespesaLocal,
@@ -3696,7 +3700,7 @@ class $$DespesaParticipantesTableAnnotationComposer
   GeneratedColumn<int> get usuarioId =>
       $composableBuilder(column: $table.usuarioId, builder: (column) => column);
 
-  $$DespesasTableAnnotationComposer get despesaLocal {
+  $$DespesasTableAnnotationComposer get idDespesaLocal {
     final $$DespesasTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.idDespesaLocal,
@@ -3733,7 +3737,7 @@ class $$DespesaParticipantesTableTableManager
           $$DespesaParticipantesTableUpdateCompanionBuilder,
           (DespesaParticipanteLinha, $$DespesaParticipantesTableReferences),
           DespesaParticipanteLinha,
-          PrefetchHooks Function({bool despesaLocal})
+          PrefetchHooks Function({bool idDespesaLocal})
         > {
   $$DespesaParticipantesTableTableManager(
     _$AppDatabase db,
@@ -3756,21 +3760,21 @@ class $$DespesaParticipantesTableTableManager
               ),
           updateCompanionCallback:
               ({
-                Value<int> despesaLocal = const Value.absent(),
+                Value<int> idDespesaLocal = const Value.absent(),
                 Value<int> usuarioId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DespesaParticipantesCompanion(
-                despesaLocal: despesaLocal,
+                idDespesaLocal: idDespesaLocal,
                 usuarioId: usuarioId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                required int despesaLocal,
+                required int idDespesaLocal,
                 required int usuarioId,
                 Value<int> rowid = const Value.absent(),
               }) => DespesaParticipantesCompanion.insert(
-                despesaLocal: despesaLocal,
+                idDespesaLocal: idDespesaLocal,
                 usuarioId: usuarioId,
                 rowid: rowid,
               ),
@@ -3782,7 +3786,7 @@ class $$DespesaParticipantesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({despesaLocal = false}) {
+          prefetchHooksCallback: ({idDespesaLocal = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -3802,17 +3806,17 @@ class $$DespesaParticipantesTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (despesaLocal) {
+                    if (idDespesaLocal) {
                       state =
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.idDespesaLocal,
                                 referencedTable:
                                     $$DespesaParticipantesTableReferences
-                                        ._despesaLocalTable(db),
+                                        ._idDespesaLocalTable(db),
                                 referencedColumn:
                                     $$DespesaParticipantesTableReferences
-                                        ._despesaLocalTable(db)
+                                        ._idDespesaLocalTable(db)
                                         .idLocal,
                               )
                               as T;
@@ -3841,7 +3845,7 @@ typedef $$DespesaParticipantesTableProcessedTableManager =
       $$DespesaParticipantesTableUpdateCompanionBuilder,
       (DespesaParticipanteLinha, $$DespesaParticipantesTableReferences),
       DespesaParticipanteLinha,
-      PrefetchHooks Function({bool despesaLocal})
+      PrefetchHooks Function({bool idDespesaLocal})
     >;
 typedef $$PagamentosTableCreateCompanionBuilder =
     PagamentosCompanion Function({

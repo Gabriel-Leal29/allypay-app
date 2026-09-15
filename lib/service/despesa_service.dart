@@ -48,6 +48,8 @@ class DespesaService {
     DateTime? data,
     Categoria? categoria,
   }) async {
+    final membros = await _gruposRepository.buscarIdsDosParticipantesDoGrupo(grupoLocal);
+
     final despesa = await _despesasRepository.salvarCriacaoDaDespesa(
       grupoLocal: grupoLocal,
       autor: autor,
@@ -56,6 +58,7 @@ class DespesaService {
       data: data ?? DateTime.now(),
       categoria: categoria,
       chaveIdempotencia: Identificador.uuidV4(),
+      participantesIds: {...membros, autor.id}.toList(),
     );
 
     try {
