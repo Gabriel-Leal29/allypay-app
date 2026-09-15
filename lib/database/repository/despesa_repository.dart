@@ -248,7 +248,7 @@ class DespesaRepository {
     final ids = [for (final linha in linhas) linha.idLocal];
     final participantes = await (_db.select(_db.despesaParticipantes)..where((p) => p.idDespesaLocal.isIn(ids))).get();
 
-    final porDespesa = <int, List<int>>{};
+    final porDespesa = <int, List<int>>{};// idDespesa, idsParticipante
     for (final participante in participantes) {
       porDespesa.putIfAbsent(participante.despesaLocal, () => []).add(participante.usuarioId);
     }
