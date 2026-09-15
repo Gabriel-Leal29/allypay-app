@@ -14,7 +14,9 @@ class DespesaRepository {
   /// Exclusão pendente fica de fora: para o usuário ela já sumiu.
   Future<List<Despesa>> buscarDespesasDoGrupo(int grupoLocal) async {
     final grupo = await _grupo(grupoLocal);
-    if (grupo == null) return const [];
+    if (grupo == null) {
+      return const [];
+    }
 
     final linhas =
         await (_db.select(_db.despesas)
@@ -34,7 +36,9 @@ class DespesaRepository {
 
   Future<List<Despesa>> buscarDespesasPendentesDoGrupo(int grupoLocal) async {
     final grupo = await _grupo(grupoLocal);
-    if (grupo == null) return const [];
+    if (grupo == null) {
+      return const [];
+    }
 
     final linhas =
         await (_db.select(_db.despesas)
@@ -52,7 +56,9 @@ class DespesaRepository {
 
   Future<Despesa?> buscarDespesaPorIdLocal(int idLocal) async {
     final linha = await _linha(idLocal);
-    if (linha == null) return null;
+    if (linha == null) {
+      return null;
+    }
     final grupo = await _grupo(linha.grupoLocal);
     return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '', await _buscarParticipantes(idLocal));
   }
@@ -176,13 +182,17 @@ class DespesaRepository {
   Future<void> salvarDespesasDaApi(int grupoLocal, List<Despesa> despesas, {required bool primeiraPagina}) async {
     // Sem o grupo em cache não há onde pendurar a despesa. Acontece se alguém
     // abrir o detalhe sem a lista ter sincronizado antes.
-    if (await _grupo(grupoLocal) == null) return;
+    if (await _grupo(grupoLocal) == null) {
+      return;
+    }
 
     await _db.transaction(() async {
       for (final despesa in despesas) {
         await _upsert(grupoLocal, despesa);
       }
-      if (primeiraPagina) await _apagarSumidos(grupoLocal, despesas);
+      if (primeiraPagina) {
+        await _apagarSumidos(grupoLocal, despesas);
+      }
     });
   }
 
@@ -191,7 +201,9 @@ class DespesaRepository {
 
     // Linha suja não é tocada: o que o usuário escreveu offline sobe depois e
     // é ele que deve prevalecer.
-    if (existente != null && existente.estadoSync.pendente) return;
+    if (existente != null && existente.estadoSync.pendente) {
+      return;
+    }
 
     if (existente == null) {
       final idLocal = await _db
@@ -258,7 +270,9 @@ class DespesaRepository {
   }
 
   Future<Map<int, List<int>>> _buscarParticipantesDe(List<DespesaLinha> linhas) async {
-    if (linhas.isEmpty) return const {};
+    if (linhas.isEmpty) {
+      return const {};
+    }
 
     final ids = [for (final linha in linhas) linha.idLocal];
     final participantes = await (_db.select(_db.despesaParticipantes)..where((p) => p.idDespesaLocal.isIn(ids))).get();

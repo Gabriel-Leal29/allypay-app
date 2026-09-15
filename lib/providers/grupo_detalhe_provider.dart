@@ -49,7 +49,9 @@ class GrupoDetalheProvider extends ChangeNotifier {
   Future<void> _mostrarCache() async {
     try {
       final cache = await _grupoService.lerCachePorId(grupoId);
-      if (cache == null) return;
+      if (cache == null) {
+        return;
+      }
       _grupo = cache;
       _status = GrupoDetalheStatus.pronto;
       notifyListeners();
@@ -107,7 +109,9 @@ class GrupoDetalheProvider extends ChangeNotifier {
   }
 
   void _guardarSeNaoHaDados(ApiException erro) {
-    if (_grupo != null) return;
+    if (_grupo != null) {
+      return;
+    }
     _erro = erro;
     _status = GrupoDetalheStatus.erro;
     notifyListeners();

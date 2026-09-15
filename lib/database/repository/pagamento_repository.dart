@@ -14,7 +14,9 @@ class PagamentoRepository {
   /// Exclusão pendente fica de fora: para o usuário ela já sumiu.
   Future<List<Pagamento>> buscarPagamentosDoGrupo(int grupoLocal) async {
     final grupo = await _grupo(grupoLocal);
-    if (grupo == null) return const [];
+    if (grupo == null) {
+      return const [];
+    }
 
     final linhas =
         await (_db.select(_db.pagamentos)
@@ -29,7 +31,9 @@ class PagamentoRepository {
 
   Future<List<Pagamento>> buscarPagamentosPendentesDoGrupo(int grupoLocal) async {
     final grupo = await _grupo(grupoLocal);
-    if (grupo == null) return const [];
+    if (grupo == null) {
+      return const [];
+    }
 
     final linhas =
         await (_db.select(_db.pagamentos)
@@ -42,7 +46,9 @@ class PagamentoRepository {
 
   Future<Pagamento?> buscarPagamentoPorIdLocal(int idLocal) async {
     final linha = await _linha(idLocal);
-    if (linha == null) return null;
+    if (linha == null) {
+      return null;
+    }
     final grupo = await _grupo(linha.grupoLocal);
     return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '');
   }
@@ -146,13 +152,17 @@ class PagamentoRepository {
   }
 
   Future<void> salvarPagamentosDaApi(int grupoLocal, List<Pagamento> pagamentos, {required bool primeiraPagina}) async {
-    if (await _grupo(grupoLocal) == null) return;
+    if (await _grupo(grupoLocal) == null) {
+      return;
+    }
 
     await _db.transaction(() async {
       for (final pagamento in pagamentos) {
         await _upsert(grupoLocal, pagamento);
       }
-      if (primeiraPagina) await _apagarSumidos(grupoLocal, pagamentos);
+      if (primeiraPagina) {
+        await _apagarSumidos(grupoLocal, pagamentos);
+      }
     });
   }
 
@@ -163,7 +173,9 @@ class PagamentoRepository {
 
     // Linha suja não é tocada: o que o usuário registrou offline sobe depois e
     // é ele que deve prevalecer.
-    if (existente != null && existente.estadoSync.pendente) return;
+    if (existente != null && existente.estadoSync.pendente) {
+      return;
+    }
 
     if (existente == null) {
       await _db

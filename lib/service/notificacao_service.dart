@@ -29,7 +29,9 @@ class NotificacaoService {
   Future<void> registrarAparelho() async {
     await _mensageria.pedirPermissao();
     final token = await _mensageria.obterToken();
-    if (token != null) await registrarTokenRenovado(token);
+    if (token != null) {
+      await registrarTokenRenovado(token);
+    }
   }
 
   Future<void> registrarTokenRenovado(String token) {
@@ -39,7 +41,9 @@ class NotificacaoService {
 
   Future<void> removerAparelho() async {
     final token = await _mensageria.obterToken();
-    if (token != null) await _dispositivoApi.enviarRemocaoDeDispositivo(token);
+    if (token != null) {
+      await _dispositivoApi.enviarRemocaoDeDispositivo(token);
+    }
   }
 
   Future<void> esquecerAparelho() => _mensageria.invalidarToken();

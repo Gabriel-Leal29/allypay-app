@@ -100,7 +100,9 @@ class AuthInterceptor extends Interceptor {
 
   Future<ResultadoRefresh> _refresh() async {
     final refreshToken = storage.refreshToken;
-    if (refreshToken == null) return ResultadoRefresh.sessaoInvalida;
+    if (refreshToken == null) {
+      return ResultadoRefresh.sessaoInvalida;
+    }
 
     try {
       final resposta = await _refreshDio.post<Map<String, dynamic>>(

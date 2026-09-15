@@ -39,7 +39,9 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
 
   @override
   SemanticColors lerp(ThemeExtension<SemanticColors>? other, double t) {
-    if (other is! SemanticColors) return this;
+    if (other is! SemanticColors) {
+      return this;
+    }
     return SemanticColors(
       aReceber: Color.lerp(aReceber, other.aReceber, t)!,
       aPagar: Color.lerp(aPagar, other.aPagar, t)!,

@@ -88,7 +88,9 @@ class _FormTextoSheetState extends State<FormTextoSheet> {
   }
 
   Future<void> _confirmar() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() {
       _salvando = true;
@@ -97,17 +99,23 @@ class _FormTextoSheetState extends State<FormTextoSheet> {
 
     try {
       await widget.aoConfirmar(_ctrl.text.trim());
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _erro = e.message;
         _salvando = false;
       });
     } on Exception catch (e) {
       debugPrint('Erro inesperado no formulário "${widget.titulo}": $e');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido);
         _salvando = false;

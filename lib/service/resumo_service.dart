@@ -18,7 +18,9 @@ class ResumoService {
 
   Future<Fechamento?> lerCache(int grupoLocal) async {
     final grupo = await _gruposService.lerCachePorId(grupoLocal);
-    if (grupo == null) return null;
+    if (grupo == null) {
+      return null;
+    }
 
     final resumo = CalculadoraResumo.resumo(
       grupo: grupo,
@@ -33,7 +35,9 @@ class ResumoService {
 
     for (final grupo in await _gruposService.lerCache()) {
       final idLocal = grupo.idLocal;
-      if (idLocal == null) continue;
+      if (idLocal == null) {
+        continue;
+      }
 
       saldos[idLocal] = CalculadoraResumo.saldoDe(
         usuarioId: usuarioId,

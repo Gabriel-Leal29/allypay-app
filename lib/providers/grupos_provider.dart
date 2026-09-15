@@ -45,7 +45,9 @@ class GruposProvider extends ChangeNotifier {
     notifyListeners();
 
     await _lerDoBanco();
-    if (_grupos.isNotEmpty) notifyListeners();
+    if (_grupos.isNotEmpty) {
+      notifyListeners();
+    }
 
     try {
       await _sincronizar();
@@ -77,7 +79,9 @@ class GruposProvider extends ChangeNotifier {
 
   Future<void> carregarMais() async {
     final pagina = _proximaPagina;
-    if (pagina == null || _carregandoMais) return;
+    if (pagina == null || _carregandoMais) {
+      return;
+    }
 
     _carregandoMais = true;
     notifyListeners();
@@ -101,7 +105,9 @@ class GruposProvider extends ChangeNotifier {
 
   void substituir(Grupo grupo) {
     final indice = _grupos.indexWhere((g) => g.idLocal == grupo.idLocal);
-    if (indice == -1) return;
+    if (indice == -1) {
+      return;
+    }
     _grupos[indice] = grupo;
     _grupos.sort(_porNome);
     notifyListeners();
@@ -117,7 +123,9 @@ class GruposProvider extends ChangeNotifier {
   /// Reenvio manual de um grupo que ficou para trás.
   Future<void> reenviar(Grupo grupo) async {
     final idLocal = grupo.idLocal;
-    if (idLocal == null) return;
+    if (idLocal == null) {
+      return;
+    }
     try {
       await _grupoService.enviarPendentePorId(idLocal);
     } finally {
@@ -165,7 +173,9 @@ class GruposProvider extends ChangeNotifier {
   int _porNome(Grupo a, Grupo b) => a.nomeGrupo.toLowerCase().compareTo(b.nomeGrupo.toLowerCase());
 
   void _guardarSeNaoHaDados(ApiException erro) {
-    if (_grupos.isNotEmpty) return;
+    if (_grupos.isNotEmpty) {
+      return;
+    }
     _erro = erro;
     _status = GruposStatus.erro;
     notifyListeners();

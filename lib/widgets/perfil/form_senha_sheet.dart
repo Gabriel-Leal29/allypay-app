@@ -52,7 +52,9 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
 
   String? _validarNova(String? valor) {
     final erro = Validators.senhaNova(valor);
-    if (erro != null) return erro;
+    if (erro != null) {
+      return erro;
+    }
     // Trocar pela mesma senha derrubaria todas as sessões à toa.
     if (valor == _atualController.text) {
       return 'A nova senha deve ser diferente da atual.';
@@ -61,13 +63,19 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
   }
 
   String? _validarConfirmacao(String? valor) {
-    if (valor == null || valor.isEmpty) return 'Repita a nova senha.';
-    if (valor != _novaController.text) return 'As senhas não conferem.';
+    if (valor == null || valor.isEmpty) {
+      return 'Repita a nova senha.';
+    }
+    if (valor != _novaController.text) {
+      return 'As senhas não conferem.';
+    }
     return null;
   }
 
   Future<void> _confirmar() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() {
       _salvando = true;
@@ -76,18 +84,24 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
 
     try {
       await widget.aoConfirmar(_atualController.text, _novaController.text);
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
       // "Senha atual incorreta." chega aqui como 400 e fica inline no formulário.
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _erro = e.message;
         _salvando = false;
       });
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao alterar a senha: $e');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _erro = ApiException.mensagemPadrao(TipoFalha.desconhecido);
         _salvando = false;

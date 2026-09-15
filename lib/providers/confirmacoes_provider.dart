@@ -7,7 +7,9 @@ import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
 class ConfirmacoesProvider extends ChangeNotifier {
   ConfirmacoesProvider(this._sincronizacaoRepository, this.usuarioId) {
     _inscricao = _sincronizacaoRepository.observarAguardandoMinhaConfirmacao(usuarioId).listen((quantidade) {
-      if (quantidade == _aguardando) return;
+      if (quantidade == _aguardando) {
+        return;
+      }
       _aguardando = quantidade;
       notifyListeners();
     });

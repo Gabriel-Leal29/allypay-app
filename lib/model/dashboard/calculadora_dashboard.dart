@@ -31,8 +31,12 @@ abstract final class CalculadoraDashboard {
           pagamentos: dados.pagamentos,
         ),
       );
-      if (saldo > 0) aReceber += saldo;
-      if (saldo < 0) aPagar += -saldo;
+      if (saldo > 0) {
+        aReceber += saldo;
+      }
+      if (saldo < 0) {
+        aPagar += -saldo;
+      }
     }
 
     despesas.sort(Despesa.maisRecentePrimeiro);

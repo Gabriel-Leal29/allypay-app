@@ -18,11 +18,15 @@ class DashboardScreen extends StatelessWidget {
     try {
       await context.read<DashboardProvider>().atualizar();
     } on ApiException catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao atualizar o dashboard: $e');
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }

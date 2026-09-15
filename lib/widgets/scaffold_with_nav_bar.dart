@@ -31,7 +31,9 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
     // A casca vive enquanto há sessão: refaz as contas das abas quando uma
     // novidade chega por push com o app aberto.
     _novidades = context.read<NotificacoesPush>().gruposAtualizados.listen((_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       context.read<DashboardProvider>().atualizarEmSegundoPlano();
       context.read<GruposProvider>().atualizarEmSegundoPlano();
     });

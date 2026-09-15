@@ -22,11 +22,15 @@ class GruposScreen extends StatelessWidget {
     try {
       await context.read<GruposProvider>().atualizar();
     } on ApiException catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao atualizar os grupos: $e');
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -35,11 +39,15 @@ class GruposScreen extends StatelessWidget {
     try {
       await context.read<GruposProvider>().carregarMais();
     } on ApiException catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao carregar mais grupos: $e');
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -49,14 +57,20 @@ class GruposScreen extends StatelessWidget {
     try {
       await context.read<GruposProvider>().reenviar(grupo);
       dashboard.atualizarEmSegundoPlano();
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, 'Grupo enviado.');
     } on ApiException catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao reenviar o grupo: $e');
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -76,7 +90,9 @@ class GruposScreen extends StatelessWidget {
     );
 
     // A contagem de grupos e o empty state do Início mudaram agora.
-    if (criou == true) dashboard.atualizarEmSegundoPlano();
+    if (criou == true) {
+      dashboard.atualizarEmSegundoPlano();
+    }
   }
 
   void _avisar(BuildContext context, String mensagem) {

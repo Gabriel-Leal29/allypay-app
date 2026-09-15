@@ -51,7 +51,9 @@ class NotificacoesPush {
     _auth.addListener(_abrirToquePendente);
 
     final inicial = await _mensageria.obterMensagemQueAbriuOApp();
-    if (inicial != null) _aoTocar(inicial);
+    if (inicial != null) {
+      _aoTocar(inicial);
+    }
   }
 
   void dispose() {
@@ -64,7 +66,9 @@ class NotificacoesPush {
 
   Future<void> _aoRenovarToken(String token) async {
     // Deslogado não há Bearer; a próxima entrada registra o token novo.
-    if (!_logado) return;
+    if (!_logado) {
+      return;
+    }
     try {
       await _notificacaoService.registrarTokenRenovado(token);
     } on Exception catch (e) {
@@ -73,11 +77,15 @@ class NotificacoesPush {
   }
 
   Future<void> _aoReceberComAppAberto(MensagemPush mensagem) async {
-    if (!_logado) return;
+    if (!_logado) {
+      return;
+    }
     _mostrarAviso(mensagem);
 
     final idLocal = await _grupoDaMensagem(mensagem); // sync grupo
-    if (idLocal != null) await _sincronizarEAvisar(idLocal, mensagem.tipo); // sync despesa/pagamento
+    if (idLocal != null) {
+      await _sincronizarEAvisar(idLocal, mensagem.tipo);
+    } // sync despesa/pagamento
   }
 
   Future<int?> _grupoDaMensagem(MensagemPush mensagem) async {
@@ -93,7 +101,9 @@ class NotificacoesPush {
   Future<void> _sincronizarEAvisar(int idLocal, TipoMensagemPush tipo) async {
     try {
       await _notificacaoService.sincronizarNovidadeDoGrupo(idLocal, tipo);
-      if (!_gruposAtualizados.isClosed) _gruposAtualizados.add(idLocal);
+      if (!_gruposAtualizados.isClosed) {
+        _gruposAtualizados.add(idLocal);
+      }
     } on Exception catch (e) {
       debugPrint('Push: não sincronizou o grupo da notificação: $e');
     }
@@ -124,7 +134,9 @@ class NotificacoesPush {
   }
 
   void _aoTocar(MensagemPush mensagem) {
-    if (mensagem.grupoRemoto == null) return;
+    if (mensagem.grupoRemoto == null) {
+      return;
+    }
     _toquePendente = mensagem;
     _abrirToquePendente();
   }
@@ -132,7 +144,9 @@ class NotificacoesPush {
   /// Também ouve o [AuthProvider], para rodar de novo quando o usuário entra.
   void _abrirToquePendente() {
     final mensagem = _toquePendente;
-    if (mensagem == null || !_logado) return;
+    if (mensagem == null || !_logado) {
+      return;
+    }
     _toquePendente = null;
     unawaited(_abrir(mensagem));
   }
