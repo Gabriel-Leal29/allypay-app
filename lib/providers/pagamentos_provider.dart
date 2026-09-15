@@ -42,7 +42,9 @@ class PagamentosProvider extends ChangeNotifier {
     notifyListeners();
 
     await _lerDoBanco();
-    if (_pagamentos.isNotEmpty) notifyListeners();
+    if (_pagamentos.isNotEmpty) {
+      notifyListeners();
+    }
 
     try {
       await _sincronizar();
@@ -73,7 +75,9 @@ class PagamentosProvider extends ChangeNotifier {
 
   Future<void> carregarMais() async {
     final pagina = _proximaPagina;
-    if (pagina == null || _carregandoMais) return;
+    if (pagina == null || _carregandoMais) {
+      return;
+    }
 
     _carregandoMais = true;
     notifyListeners();
@@ -114,7 +118,9 @@ class PagamentosProvider extends ChangeNotifier {
 
   Future<void> _decidirStatusPagamento(Pagamento pagamento, {required bool confirmou}) async {
     final idLocal = pagamento.idLocal;
-    if (idLocal == null) return;
+    if (idLocal == null) {
+      return;
+    }
     try {
       if (confirmou) {
         await _pagamentoService.confirmar(idLocal);
@@ -131,7 +137,9 @@ class PagamentosProvider extends ChangeNotifier {
   /// Reenvio manual de um acerto que ficou para trás.
   Future<void> reenviar(Pagamento pagamento) async {
     final idLocal = pagamento.idLocal;
-    if (idLocal == null) return;
+    if (idLocal == null) {
+      return;
+    }
     try {
       await _pagamentoService.enviarPendentePorId(idLocal);
     } finally {
@@ -173,7 +181,9 @@ class PagamentosProvider extends ChangeNotifier {
   }
 
   void _guardarSeNaoHaDados(ApiException erro) {
-    if (_pagamentos.isNotEmpty) return;
+    if (_pagamentos.isNotEmpty) {
+      return;
+    }
     _erro = erro;
     _status = PagamentosStatus.erro;
     notifyListeners();

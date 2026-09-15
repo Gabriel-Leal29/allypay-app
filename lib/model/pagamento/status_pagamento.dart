@@ -10,9 +10,13 @@ enum StatusPagamento {
 
   // Status desconhecido cai no mais conservador: não abate nada.
   static StatusPagamento deJson(Object? valor) {
-    if (valor is! String) return aguardandoConfirmacao;
+    if (valor is! String) {
+      return aguardandoConfirmacao;
+    }
     for (final status in values) {
-      if (status.valorApi == valor) return status;
+      if (status.valorApi == valor) {
+        return status;
+      }
     }
     return aguardandoConfirmacao;
   }

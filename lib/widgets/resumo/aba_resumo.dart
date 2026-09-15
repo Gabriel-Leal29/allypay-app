@@ -53,11 +53,15 @@ class AbaResumo extends StatelessWidget {
     try {
       await context.read<ResumoProvider>().atualizar();
     } on ApiException catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, e.message);
     } on Exception catch (e) {
       debugPrint('Erro inesperado ao atualizar o resumo: $e');
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -85,7 +89,9 @@ class _Conteudo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Sem despesa não há rateio: mostrar R$ 0,00 em tudo não ajuda ninguém.
-    if (resumo.semDespesas) return _SemRateio(aoLancarDespesa: aoLancarDespesa);
+    if (resumo.semDespesas) {
+      return _SemRateio(aoLancarDespesa: aoLancarDespesa);
+    }
 
     final theme = Theme.of(context);
     final meuSaldo = resumo.de(usuarioId);
