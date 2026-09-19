@@ -21,26 +21,45 @@ class PagamentoService {
 
   Future<List<Pagamento>> lerCache(int grupoLocal) => _pagamentosRepository.buscarPagamentosDoGrupo(grupoLocal);
 
+  /// Uma página, para a lista que carrega aos poucos.
   Future<Pagina<Pagamento>> sincronizar(int grupoLocal, {int page = 0}) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
     if (idRemoto == null) {
       return Pagina.vazia();
     }
 
-    final pagina = await _pagamentoApi.baixarPaginaDePagamentos(idRemoto, page: page);
-    await _pagamentosRepository.salvarPagamentosDaApi(grupoLocal, pagina.content, primeiraPagina: page == 0);
+    final noCache = await _pagamentosRepository.buscarIdsRemotosDosPagamentos(grupoLocal);
+    final pagina = await _baixarPaginaESalvar(grupoLocal, idRemoto, page);
+    // Só quando a lista inteira coube na página dá para saber o que sumiu.
+    if (pagina.unica) {
+      await _pagamentosRepository.apagarPagamentosSumidos(grupoLocal, noCache.difference(_idsDa(pagina)));
+    }
     return pagina;
   }
 
   /// Todas as páginas: o resumo soma tudo, e meia lista daria saldo errado.
   Future<void> sincronizarTudo(int grupoLocal) async {
-    var pagina = 0;
-    while (pagina < 50) {
-      final proxima = (await sincronizar(grupoLocal, page: pagina)).proximaPagina;
+    final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
+    if (idRemoto == null) {
+      return;
+    }
+
+    // Lido antes de baixar: o que entrar no cache durante a sincronização não
+    // corre o risco de ser apagado por não estar nas páginas já baixadas.
+    final noCache = await _pagamentosRepository.buscarIdsRemotosDosPagamentos(grupoLocal);
+    final noServidor = <int>{};
+    var page = 0;
+    while (page < limiteDePaginas) {
+      final pagina = await _baixarPaginaESalvar(grupoLocal, idRemoto, page);
+      noServidor.addAll(_idsDa(pagina));
+
+      final proxima = pagina.proximaPagina;
       if (proxima == null) {
+        // Só apaga com a lista inteira vista: se cair no meio, nada some.
+        await _pagamentosRepository.apagarPagamentosSumidos(grupoLocal, noCache.difference(noServidor));
         return;
       }
-      pagina = proxima;
+      page = proxima;
     }
   }
 
@@ -209,4 +228,12 @@ class PagamentoService {
       }
     }
   }
+
+  Future<Pagina<Pagamento>> _baixarPaginaESalvar(int grupoLocal, int grupoRemoto, int page) async {
+    final pagina = await _pagamentoApi.baixarPaginaDePagamentos(grupoRemoto, page: page);
+    await _pagamentosRepository.salvarPagamentosDaApi(grupoLocal, pagina.content);
+    return pagina;
+  }
+
+  Set<int> _idsDa(Pagina<Pagamento> pagina) => {for (final pagamento in pagina.content) pagamento.id!};
 }

@@ -53,6 +53,13 @@ class PagamentoRepository {
     return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '');
   }
 
+  Future<Set<int>> buscarIdsRemotosDosPagamentos(int grupoLocal) async {
+    final linhas = await (_db.select(
+      _db.pagamentos,
+    )..where((p) => p.grupoLocal.equals(grupoLocal) & p.idRemoto.isNotNull())).get();
+    return {for (final linha in linhas) linha.idRemoto!};
+  }
+
   Future<Pagamento> salvarCriacaoDoPagamento({
     required int grupoLocal,
     required UsuarioResumo pagador,
@@ -151,7 +158,8 @@ class PagamentoRepository {
     return (_db.delete(_db.pagamentos)..where((p) => p.idLocal.equals(idLocal))).go();
   }
 
-  Future<void> salvarPagamentosDaApi(int grupoLocal, List<Pagamento> pagamentos, {required bool primeiraPagina}) async {
+  /// Só grava: uma página sozinha não diz o que foi apagado no servidor.
+  Future<void> salvarPagamentosDaApi(int grupoLocal, List<Pagamento> pagamentos) async {
     if (await _grupo(grupoLocal) == null) {
       return;
     }
@@ -160,10 +168,22 @@ class PagamentoRepository {
       for (final pagamento in pagamentos) {
         await _upsert(grupoLocal, pagamento);
       }
-      if (primeiraPagina) {
-        await _apagarSumidos(grupoLocal, pagamentos);
-      }
     });
+  }
+
+  /// Linha suja fica: ela ainda tem o que mandar ao servidor.
+  Future<void> apagarPagamentosSumidos(int grupoLocal, Set<int> idsRemotos) async {
+    if (idsRemotos.isEmpty) {
+      return;
+    }
+
+    await (_db.delete(_db.pagamentos)..where(
+          (p) =>
+              p.grupoLocal.equals(grupoLocal) &
+              p.idRemoto.isIn(idsRemotos) &
+              p.estadoSync.equalsValue(EstadoSync.sincronizado),
+        ))
+        .go();
   }
 
   Future<void> _upsert(int grupoLocal, Pagamento pagamento) async {
@@ -209,21 +229,6 @@ class PagamentoRepository {
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
-  }
-
-  Future<void> _apagarSumidos(int grupoLocal, List<Pagamento> recebidos) {
-    final ids = recebidos.map((p) => p.id!).toList();
-    final apagar = _db.delete(_db.pagamentos);
-
-    Expression<bool> doGrupoJaSincronizado($PagamentosTable p) =>
-        p.grupoLocal.equals(grupoLocal) & p.idRemoto.isNotNull() & p.estadoSync.equalsValue(EstadoSync.sincronizado);
-
-    if (ids.isEmpty) {
-      apagar.where(doGrupoJaSincronizado);
-    } else {
-      apagar.where((p) => doGrupoJaSincronizado(p) & p.idRemoto.isNotIn(ids));
-    }
-    return apagar.go();
   }
 
   Future<PagamentoLinha?> _linha(int idLocal) {

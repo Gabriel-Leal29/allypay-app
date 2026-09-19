@@ -18,21 +18,35 @@ class GrupoService {
 
   Future<Grupo?> lerCachePorId(int idLocal) => _gruposRepository.buscarGrupoPorIdLocal(idLocal);
 
+  /// Uma página, para a lista que carrega aos poucos.
   Future<Pagina<Grupo>> sincronizar({int page = 0}) async {
-    final pagina = await _grupoApi.baixarPaginaDeGrupos(page: page);
-    await _gruposRepository.salvarGruposDaApi(pagina.content, primeiraPagina: page == 0);
+    final noCache = await _gruposRepository.buscarIdsRemotosDosGrupos();
+    final pagina = await _baixarPaginaESalvar(page);
+    // Só quando a lista inteira coube na página dá para saber o que sumiu.
+    if (pagina.unica) {
+      await _gruposRepository.apagarGruposSumidos(noCache.difference(_idsDa(pagina)));
+    }
     return pagina;
   }
 
   /// Todas as páginas: o dashboard soma os saldos de todos os grupos.
   Future<void> sincronizarTudo() async {
-    var pagina = 0;
-    while (pagina < 50) {
-      final proxima = (await sincronizar(page: pagina)).proximaPagina;
+    // Lido antes de baixar: o que entrar no cache durante a sincronização não
+    // corre o risco de ser apagado por não estar nas páginas já baixadas.
+    final noCache = await _gruposRepository.buscarIdsRemotosDosGrupos();
+    final noServidor = <int>{};
+    var page = 0;
+    while (page < limiteDePaginas) {
+      final pagina = await _baixarPaginaESalvar(page);
+      noServidor.addAll(_idsDa(pagina));
+
+      final proxima = pagina.proximaPagina;
       if (proxima == null) {
+        // Só apaga com a lista inteira vista: se cair no meio, nada some.
+        await _gruposRepository.apagarGruposSumidos(noCache.difference(noServidor));
         return;
       }
-      pagina = proxima;
+      page = proxima;
     }
   }
 
@@ -150,6 +164,14 @@ class GrupoService {
       }
     }
   }
+
+  Future<Pagina<Grupo>> _baixarPaginaESalvar(int page) async {
+    final pagina = await _grupoApi.baixarPaginaDeGrupos(page: page);
+    await _gruposRepository.salvarGruposDaApi(pagina.content);
+    return pagina;
+  }
+
+  Set<int> _idsDa(Pagina<Grupo> pagina) => {for (final grupo in pagina.content) grupo.id!};
 
   Future<Grupo> _exigirCache(int idLocal) async {
     final grupo = await _gruposRepository.buscarGrupoPorIdLocal(idLocal);

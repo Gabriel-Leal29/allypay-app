@@ -1,10 +1,12 @@
 # database
 
-Persistência **local** do app (etapa offline do TCC).
+Persistência **local** do app (drift/SQLite) — a base do offline-first.
 
-- `repository/` — repositórios que leem e gravam no banco do aparelho. Diferente
-  de `service/`, que fala com a API por HTTP: um provider pode combinar os dois
-  (lê do repository quando está offline, sincroniza pelo service quando volta).
-- Aqui também entrará a classe de **migrations** do banco local.
+- `tables/` — as tabelas do drift. Mudou uma? `fvm dart run build_runner build`, subir o
+  `schemaVersion` e escrever a migração no `app_database.dart`.
+- `repository/` — só lê e grava no banco do aparelho e devolve **model**, nunca linha do drift.
+  Não fala com a API nem decide nada: quem decide o que grava, o que sobe e em que ordem é o
+  `service/`.
 
-Vazio por enquanto — a etapa offline vem depois de grupos, despesas e acertos.
+As regras da fila de sincronização (`EstadoSync`, o que pode ser apagado) estão no CLAUDE.md,
+seção "Offline-first".
