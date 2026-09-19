@@ -63,6 +63,13 @@ class DespesaRepository {
     return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '', await _buscarParticipantes(idLocal));
   }
 
+  Future<Set<int>> buscarIdsRemotosDasDespesas(int grupoLocal) async {
+    final linhas = await (_db.select(
+      _db.despesas,
+    )..where((d) => d.grupoLocal.equals(grupoLocal) & d.idRemoto.isNotNull())).get();
+    return {for (final linha in linhas) linha.idRemoto!};
+  }
+
   Future<Despesa> salvarCriacaoDaDespesa({
     required int grupoLocal,
     required UsuarioResumo autor,
@@ -178,8 +185,8 @@ class DespesaRepository {
     return (_db.delete(_db.despesas)..where((d) => d.idLocal.equals(idLocal))).go();
   }
 
-  /// Na primeira página, o que o servidor não mandou é considerado apagado lá.
-  Future<void> salvarDespesasDaApi(int grupoLocal, List<Despesa> despesas, {required bool primeiraPagina}) async {
+  /// Só grava: uma página sozinha não diz o que foi apagado no servidor.
+  Future<void> salvarDespesasDaApi(int grupoLocal, List<Despesa> despesas) async {
     // Sem o grupo em cache não há onde pendurar a despesa. Acontece se alguém
     // abrir o detalhe sem a lista ter sincronizado antes.
     if (await _grupo(grupoLocal) == null) {
@@ -190,10 +197,22 @@ class DespesaRepository {
       for (final despesa in despesas) {
         await _upsert(grupoLocal, despesa);
       }
-      if (primeiraPagina) {
-        await _apagarSumidos(grupoLocal, despesas);
-      }
     });
+  }
+
+  /// Linha suja fica: ela ainda tem o que mandar ao servidor.
+  Future<void> apagarDespesasSumidas(int grupoLocal, Set<int> idsRemotos) async {
+    if (idsRemotos.isEmpty) {
+      return;
+    }
+
+    await (_db.delete(_db.despesas)..where(
+          (d) =>
+              d.grupoLocal.equals(grupoLocal) &
+              d.idRemoto.isIn(idsRemotos) &
+              d.estadoSync.equalsValue(EstadoSync.sincronizado),
+        ))
+        .go();
   }
 
   Future<void> _upsert(int grupoLocal, Despesa despesa) async {
@@ -244,21 +263,6 @@ class DespesaRepository {
     if (!_mesmosParticipantes(atuais, despesa.participantesIds)) {
       await _salvarParticipantesDespesa(existente.idLocal, despesa.participantesIds);
     }
-  }
-
-  Future<void> _apagarSumidos(int grupoLocal, List<Despesa> recebidas) {
-    final ids = recebidas.map((d) => d.id!).toList();
-    final apagar = _db.delete(_db.despesas);
-
-    Expression<bool> doGrupoJaSincronizado($DespesasTable d) =>
-        d.grupoLocal.equals(grupoLocal) & d.idRemoto.isNotNull() & d.estadoSync.equalsValue(EstadoSync.sincronizado);
-
-    if (ids.isEmpty) {
-      apagar.where(doGrupoJaSincronizado);
-    } else {
-      apagar.where((d) => doGrupoJaSincronizado(d) & d.idRemoto.isNotIn(ids));
-    }
-    return apagar.go();
   }
 
   Future<DespesaLinha?> _linha(int idLocal) {

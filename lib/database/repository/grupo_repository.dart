@@ -74,6 +74,11 @@ class GrupoRepository {
     return linha?.idLocal;
   }
 
+  Future<Set<int>> buscarIdsRemotosDosGrupos() async {
+    final linhas = await (_db.select(_db.grupos)..where((g) => g.idRemoto.isNotNull())).get();
+    return {for (final linha in linhas) linha.idRemoto!};
+  }
+
   /// Quem cria já entra como participante — é o que a API faz do lado dela.
   Future<Grupo> salvarCriacaoDoGrupo({
     required String nomeGrupo,
@@ -185,9 +190,8 @@ class GrupoRepository {
     });
   }
 
-  /// Na primeira página, o que o servidor não mandou saiu do ar para este
-  /// usuário.
-  Future<void> salvarGruposDaApi(List<Grupo> grupos, {required bool primeiraPagina}) async {
+  /// Só grava: uma página sozinha não diz o que saiu do ar no servidor.
+  Future<void> salvarGruposDaApi(List<Grupo> grupos) async {
     await _db.transaction(() async {
       for (final grupo in grupos) {
         final salvo = await _upsert(grupo);
@@ -195,10 +199,23 @@ class GrupoRepository {
           await _salvarParticipantes(salvo.idLocal!, grupo.participantes);
         }
       }
-      if (primeiraPagina) {
-        await _apagarSumidos(grupos);
-      }
     });
+  }
+
+  /// Grupo sumido leva junto o que pendurava nele. Linha suja fica: ela ainda
+  /// tem o que mandar ao servidor.
+  Future<void> apagarGruposSumidos(Set<int> idsRemotos) async {
+    if (idsRemotos.isEmpty) {
+      return;
+    }
+
+    final sumidos = await (_db.select(
+      _db.grupos,
+    )..where((g) => g.idRemoto.isIn(idsRemotos) & g.estadoSync.equalsValue(EstadoSync.sincronizado))).get();
+
+    for (final grupo in sumidos) {
+      await apagarGrupoComFilhos(grupo.idLocal);
+    }
   }
 
   /// Devolve o grupo como ficou gravado, ou null quando a linha local está
@@ -262,23 +279,6 @@ class GrupoRepository {
           ),
       ]);
     });
-  }
-
-  Future<void> _apagarSumidos(List<Grupo> recebidos) async {
-    final ids = recebidos.map((g) => g.id!).toList();
-
-    final sumidos =
-        await (_db.select(_db.grupos)..where(
-              (g) =>
-                  g.idRemoto.isNotNull() &
-                  g.estadoSync.equalsValue(EstadoSync.sincronizado) &
-                  (ids.isEmpty ? const Constant(true) : g.idRemoto.isNotIn(ids)),
-            ))
-            .get();
-
-    for (final grupo in sumidos) {
-      await apagarGrupoComFilhos(grupo.idLocal);
-    }
   }
 
   Future<GrupoLinha?> _linha(int idLocal) {

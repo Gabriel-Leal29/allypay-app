@@ -6,10 +6,12 @@ Frontend do TCC do Gabriel. O backend (Spring Boot) já está **pronto e estáve
 se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 
 ## Convenções de trabalho do usuário
-- **Uma branch e um chat por etapa.** Sempre partir da `main` atualizada; o usuário cria a branch e revisa os arquivos pelo IntelliJ.
+- **Uma branch e um chat por etapa.** Sempre partir da `main` atualizada; o usuário cria a branch (ou pede para criar) e revisa os arquivos pelo IntelliJ.
 - Responder em **português**. O usuário commita manualmente (não commitar sem pedido).
-- Sempre **compilar/rodar para verificar** antes de dar a etapa por concluída (`flutter analyze`, e quando fizer sentido, rodar o app).
-- Testes automatizados ficam para o fim do projeto (decisão consciente do TCC); análise estática e verificação manual a cada etapa.
+- Mudança grande vai **em fatias pequenas**, uma de cada vez, para ele avaliar cada passo.
+- Sempre **compilar/rodar para verificar** antes de dar a etapa por concluída: `flutter analyze`, `flutter test` e, quando fizer sentido, o app no emulador.
+- **Lint**: `if`/`for`/`while` sempre com chaves, mesmo de uma linha (`always_put_control_body_on_new_line` + `curly_braces_in_flow_control_structures` no `analysis_options.yaml`). Formatação com `page_width: 120`.
+- Commit que só reformata o projeto em massa entra no `.git-blame-ignore-revs`.
 
 ## Backend — como rodar e acessar
 - Subir a API: `.\gradlew.bat bootRun` na pasta da API (precisa do MySQL local na 3306, schema `allypay`).
@@ -18,16 +20,19 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
   - Dispositivo físico: IP da máquina na rede local (ex.: `http://192.168.x.x:8080`)
   - iOS simulator/desktop: `http://localhost:8080`
 - Swagger/OpenAPI: `http://localhost:8080/swagger-ui.html` e `http://localhost:8080/v3/api-docs` (útil para conferir contrato ou gerar cliente Dart).
-- Usuários de teste (seed): `gabriel@allypay.com` e `bruna@allypay.com`, ambos senha `senha123`.
+- Sem seed: a API sobe com `ddl-auto=update` e as contas de teste (Gabriel, Bruna, André) já estão no MySQL local. Conta nova: pelo cadastro do app.
+- Foto (S3), e-mail do "esqueci a senha" e push (Firebase) dependem de variáveis de ambiente da API; sem elas, esses recursos ficam indisponíveis.
 - CORS: liberado (`*` em dev). JWT access expira em **1h** (dev); refresh em **30 dias**.
 
 ## Contrato da API (resumo fiel)
 
 ### Autenticação (`/auth/**` — públicos)
-- `POST /auth/login` `{email, senha}` → `200 {token, refreshToken, usuario:{id,nome,email}}`; credenciais erradas → **401 genérico**.
+- `POST /auth/login` `{email, senha}` → `200 {token, refreshToken, usuario:{id,nome,email,fotoUrl}}`; credenciais erradas → **401 genérico**.
 - `POST /auth/register` `{nome, email, senha}` (senha mín. 6) → `201` **sem corpo** (não devolve token: cadastrar não loga — encadear um `/auth/login` em seguida); e-mail em uso ou dados inválidos → 400.
 - `POST /auth/refresh` `{refreshToken}` → `200` mesmo shape do login. **Rotação**: o refresh usado é revogado e vem um par novo — sempre substituir os dois no storage. Inválido/expirado/revogado → 401.
 - `POST /auth/logout` `{refreshToken}` → `204` (idempotente).
+- `POST /auth/esqueci-senha` `{email}` → **sempre 204** (não revela se o e-mail existe); manda um código de 6 dígitos por e-mail.
+- `POST /auth/redefinir-senha` `{email, codigo, senhaNova}` → 204 e **revoga todas as sessões**; código errado/expirado ou tentativas demais → 400.
 
 ### Regra de ouro dos erros
 - **401** = não autenticado (token ausente/expirado/inválido) → tentar `/auth/refresh`; se falhar, ir para o login.
@@ -36,39 +41,66 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 - 400 = validação/regra de negócio; 404 = recurso não existe.
 
 ### Endpoints (todos exigem `Authorization: Bearer <token>`, exceto /auth)
-- `GET /me` → `{id, nome, email}`.
-- `GET /dashboard` → `{totalGasto, totalAReceber, totalAPagar, saldoGeral, quantidadeGrupos, ultimasDespesas:[Despesa]}` (5 mais recentes, todos os grupos).
+- **Perfil (`/me`)**: `GET /me` (o app não usa: o login já traz o usuário) · `PUT /me` `{nome}` → perfil (e-mail é imutável) · `PUT /me/senha` `{senhaAtual, senhaNova}` (revoga as sessões) · `POST /me/foto` multipart no campo `foto` (JPEG/PNG, até 8 MB, o servidor redimensiona para 256x256 e guarda no S3) → perfil com `fotoUrl` · `DELETE /me/foto` → 204 (idempotente).
+- **Push (`/me/dispositivos`)**: `POST` `{token, plataforma: android|ios}` (upsert pelo token) · `DELETE` `{token}` (corpo no DELETE) — chamado no logout.
 - `GET /grupos` (paginado, **ordenado por `nomeGrupo` por padrão**, size 20) · `POST /grupos` `{nomeGrupo}` → **201 com o Grupo criado** (quem cria já entra como participante) · `GET /grupos/{id}` · `PUT /grupos/{id}` (dono) → 200 com o Grupo · `DELETE /grupos/{id}` (dono) → 204.
 - `POST /grupos/{id}/participantes` `{email}` (dono) · `DELETE /grupos/{id}/participantes/{usuarioId}` — **ambos devolvem 200 com o Grupo já atualizado**, então a tela não precisa recarregar depois. Dono remove qualquer um; membro só remove **a si mesmo** (= sair do grupo); dono não pode sair (400); bloqueado se o alvo tem despesas/pagamentos no grupo (400); 404 se não existe usuário com o e-mail.
 - `GET /grupos/{id}/despesas` (paginado, default `data,desc`) · `POST` `{descricao, valor, data?, categoria?}` → 201 (data default hoje; `@PastOrPresent`) · `PUT /{despesaId}` · `DELETE /{despesaId}` — editar/excluir só quem pagou (403).
-- `GET /grupos/{id}/resumo` → `{grupoId, grupoNome, totalDespesas, valorPorPessoa, participantes:[{usuario:{id,nome}, pagou, saldo}]}` (saldo já considera quitações; positivo = a receber, negativo = deve).
-- `GET /grupos/{id}/dividas` → `[{devedor:{id,nome}, credor:{id,nome}, valor}]` (transferências mínimas).
-- `GET /grupos/{id}/pagamentos` (paginado) · `POST` `{recebedorId, valor, data?}` → 201 (pagador = usuário logado) · `DELETE /{pagamentoId}` (só o pagador) — são as "quitações/acertos".
+- `GET /grupos/{id}/pagamentos` (paginado, default `data,desc`) · `POST` `{recebedorId, valor, data?}` → 201 (pagador = usuário logado) — são as "quitações/acertos".
+  - Todo acerto nasce `AGUARDANDO_CONFIRMACAO` e **só abate dívida quando `CONFIRMADO`**.
+  - `POST /{pagamentoId}/confirmar` e `POST /{pagamentoId}/rejeitar`: só o recebedor (403), idempotentes; confirmar um rejeitado → 400.
+  - `DELETE /{pagamentoId}`: só o pagador; acerto já confirmado não pode ser estornado (400).
+- **Idempotência**: os `POST` de grupo, despesa e pagamento aceitam o header `Idempotency-Key` (UUID v4). Reenvio com a mesma chave devolve **200 com o original** em vez de criar de novo — é o que deixa a fila offline reenviar sem duplicar.
+- `GET /dashboard`, `GET /grupos/{id}/resumo` e `GET /grupos/{id}/dividas` existem, mas **o app não chama**: calcula tudo local, sobre o cache (`CalculadoraDashboard`, `CalculadoraResumo`), para funcionar offline. Por isso as contas locais têm de bater com as do backend.
 
 ### Shapes importantes
-- **Grupo**: `{id, nomeGrupo, dono:{id,nome}|null, participantes:[{id,nome}]}` — `dono == usuario.id` controla a UI (editar/excluir grupo, gerir participantes). `dono` pode ser null em grupos antigos (tratar como "todos podem").
-- **Despesa**: `{id, descricao, valor, data:"YYYY-MM-DD", categoria|null, grupoId, grupoNome, pagoPor:{id,nome}}`.
-- **Pagamento**: `{id, valor, data, grupoId, grupoNome, pagador:{id,nome}, recebedor:{id,nome}}`.
+- **Grupo**: `{id, nomeGrupo, dono:{id,nome}|null, participantes:[{id,nome,fotoUrl}]}` — `dono == usuario.id` controla a UI (editar/excluir grupo, gerir participantes). `dono` pode ser null em grupos antigos (tratar como "todos podem").
+- **Despesa**: `{id, descricao, valor, data:"YYYY-MM-DD", categoria|null, grupoId, grupoNome, pagoPor:{id,nome}, participantesIds:[int]}` — `participantesIds` é **quem divide a despesa**: os participantes do grupo no momento da criação, congelado (quem entra depois não paga o que já existia; editar não muda).
+- **Pagamento**: `{id, valor, data, grupoId, grupoNome, pagador:{id,nome}, recebedor:{id,nome}, status: AGUARDANDO_CONFIRMACAO|CONFIRMADO|REJEITADO}`.
 - **Paginação** (`GET /grupos`, despesas, pagamentos): `{content:[...], page, size, totalElements, totalPages, first, last}`; params `?page=&size=&sort=campo,asc|desc`.
 - **Categoria** (enum): `ALIMENTACAO 🍽️, TRANSPORTE 🚗, MORADIA 🏠, LAZER 🎉, MERCADO 🛒, CONTAS 🧾, SAUDE 🏥, OUTROS 📦`.
 - Valores monetários: **sempre `BigDecimal` no back** → tratar como `String`/`Decimal` com cuidado no Dart; exibir `R$ 0.000,00`.
 
-## Fluxo de auth no app (planejado com o usuário)
+### Regra do rateio (a mesma no back e no `CalculadoraResumo`)
+- Cada despesa é dividida **só entre os seus `participantesIds`**; a fatia é arredondada **por despesa** (HALF_UP, 2 casas).
+- `saldo = pagou − Σ fatias das despesas em que participa + acertos CONFIRMADOS que fez − acertos CONFIRMADOS que recebeu` (positivo = a receber, negativo = deve).
+- O resumo lista só os participantes **atuais** do grupo. `valorPorPessoa` é só a média para exibir ("Média por pessoa"), não entra na conta.
+
+### Notificações push (FCM)
+- O backend dispara; o app só **registra o token** do aparelho e reage ao que chega. Só Android por enquanto (`google-services.json` / `firebase_options.dart`).
+- Payload: bloco `notification` (título/corpo) + `data: {tipo: "despesa"|"pagamento", grupoId: "<id remoto>"}`.
+  - Despesa criada → os demais participantes.
+  - Acerto registrado → o recebedor; confirmado/rejeitado → o pagador.
+- App aberto: SnackBar com "Ver". Em segundo plano/fechado: o Android desenha a notificação; o toque abre o detalhe do grupo na aba do `tipo` (despesa → Despesas, pagamento → Acertos) **depois de sincronizar** o grupo.
+
+## Fluxo de auth no app
 1. Login → guardar `token` + `refreshToken` no `flutter_secure_storage` **se** o usuário marcar "manter login salvo".
-2. Tela de login com **card de conta salva** (toque para entrar) quando houver sessão no aparelho + opção "Entrar com outra conta" e "Esquecer esta conta".
+2. Tela de login com **card de conta salva** (toque para entrar) quando houver sessão no aparelho + opção "Entrar com outra conta" e "Esquecer esta conta". O app sempre abre no login; não há entrada automática.
 3. Interceptor HTTP (Dio): resposta **401** → `POST /auth/refresh` → salvar par novo → repetir a requisição original; refresh falhou → limpar storage → login.
-4. Sair → `POST /auth/logout` + limpar storage (a conta salva do card some só no "Esquecer").
+4. Ao entrar, registra o aparelho no push (sem travar a entrada se o Firebase demorar).
+5. Sair → remove o token do push (`DELETE /me/dispositivos`) → `POST /auth/logout` + limpar storage (a conta salva do card some só no "Esquecer").
+
+## Offline-first (drift)
+- **Toda tela lê do banco local**; a rede só atualiza o cache. Offline, o app mostra o que tem e enfileira o que o usuário faz.
+- Cada linha tem `idLocal` (autoincrement, é o que rotas e telas usam) e `idRemoto` (id da API, null até subir).
+- `EstadoSync` marca a fila: `sincronizado`, `criacaoPendente`, `edicaoPendente`, `exclusaoPendente`, `confirmacaoPendente`, `rejeicaoPendente`. **Linha suja nunca é sobrescrita nem apagada pela sincronização**: o que o usuário fez offline vence e sobe no `enviarPendente(s)`.
+- Sincronização paginada: `sincronizar(page)` serve à lista que carrega aos poucos; `sincronizarTudo` baixa todas as páginas (resumo, dashboard, push).
+- **Só apaga do cache o que sumiu no servidor com a lista inteira vista**: página única, ou todas as páginas do `sincronizarTudo`. O que se compara é um retrato dos ids tirado *antes* de baixar, para não apagar o que chegou no meio. Se a rede cair no meio, nada some.
+- Tabelas (schema v5, migrações no `app_database.dart`): `grupos`, `participantes`, `despesas`, `despesa_participantes` (quem divide cada despesa, FK com cascade), `pagamentos`. Despesas e acertos não têm FK para o grupo, de propósito: a limpeza é explícita no `apagarGrupoComFilhos`.
 
 ## Estrutura do projeto (`lib/`) — organizada por camada, não por feature
 ```
-app/        MaterialApp, router (go_router), tema
+app/        MaterialApp, router (go_router), tema, notificacoes_push (roteia o push)
 core/       config (base URL), network (Dio, interceptor, ApiException, chamarApi),
-            storage (secure storage), utils (Formatters, Validators, JsonParse)
-model/      models por domínio: model/auth, model/dashboard, model/despesa…
-service/api/ só HTTP, um por recurso (GrupoApi, DespesaApi, AuthApi) — não decidem nada
-service/    a regra de negócio do app (GrupoService, DespesaService, ResumoService):
-            decide o que grava local, o que sobe pra API e em que ordem
-database/   persistência local: database/repository (só drift) + migrations
+            push (MensageriaPush + implementação Firebase), storage (secure storage),
+            utils (Formatters, Validators, JsonParse)
+model/      models por domínio: model/auth, model/despesa, model/pagamento, model/grupo
+            (inclui as calculadoras de resumo), model/notificacao, model/sync…
+service/api/ só HTTP, um por recurso (GrupoApi, DespesaApi, PagamentoApi, AuthApi,
+            UsuarioApi, DispositivoApi) — não decidem nada
+service/    a regra de negócio do app (GrupoService, DespesaService, ResumoService,
+            NotificacaoService): decide o que grava local, o que sobe pra API e em que ordem
+database/   persistência local: tables (drift), repository (só drift), app_database + migrations
 providers/  todos os ChangeNotifier do app (AuthProvider, DashboardProvider)
 screens/    só as telas (login_screen, dashboard_screen…), uma pasta por área
 widgets/    widgets compartilhados na raiz + subpastas por domínio
@@ -86,6 +118,9 @@ widgets/    widgets compartilhados na raiz + subpastas por domínio
   `DashboardService` juntam grupo + despesa + acerto). A regra é não ter ciclo, não é "nunca".
 - Widget que nasce dentro de uma tela e pode ser reusado sai para `widgets/<domínio>/` — a screen
   fica só com a composição e os estados (carregando/erro/vazio/pronto).
+- Testes em `test/` (`flutter test`): services contra drift em memória
+  (`AppDatabase.paraTeste(NativeDatabase.memory())`) com a API trocada por uma subclasse fake,
+  calculadoras de resumo/dashboard e migrações do banco.
 
 ## Padrão de nomes de método (o verbo diz a camada, o substantivo diz o alvo)
 Nenhum método repete nome no projeto — nem entre camadas, nem entre domínios.
@@ -109,8 +144,9 @@ Nenhum método repete nome no projeto — nem entre camadas, nem entre domínios
   fica auto-explicativo, e o substantivo abstrato evita adjetivo com gênero (`salvarNova`/`Novo`).
 - **Auth é exceção ao trio**: `/auth` não é CRUD de entidade e não tem `EstadoSync`, então a
   `AuthApi` usa `enviarLogin` · `enviarCadastro` · `enviarRefresh` · `enviarLogout` ·
-  `baixarUsuario`. O prefixo `enviar`/`baixar` continua valendo; o sufixo é o nome da operação.
-  Isso também desfaz a colisão antiga com `AuthProvider.login`/`logout`.
+  `enviarSolicitacaoDeCodigo` · `enviarRedefinicaoDeSenha`. O prefixo `enviar`/`baixar` continua
+  valendo; o sufixo é o nome da operação. Isso também desfaz a colisão antiga com
+  `AuthProvider.login`/`logout`.
 - **Tudo em português.** Nada de `get`/`fetch`/`findByX`: em Dart `get` é para getter de verdade, e
   `getDespesaById` ao lado de `marcarDespesaSincronizada` deixa o código bilíngue. Qualificador vira
   sufixo em português: `buscarDespesaPorIdLocal`, `buscarIdRemotoDoGrupo`.
@@ -128,9 +164,9 @@ a falha no tipo e joga fora o status.
   `semConexao`, `tempoEsgotado`, `naoAutenticado`, `semPermissao`, `naoEncontrado`,
   `dadoInvalido`, `servidor`, `desconhecido`.
 - **Sem resposta do servidor = problema de comunicação** (`falhaDeRede`) → nunca apagar tokens
-  nem descartar cache; é o gancho do offline (etapa 8).
-- **Repository**: envolve tudo em `chamarApi()` (`core/network/api_call.dart`) — chamada *e* parse.
-  Nada de erro cru saindo da camada de dados.
+  nem descartar cache; é o gancho do offline.
+- **`service/api`**: envolve tudo em `chamarApi()` (`core/network/api_call.dart`) — chamada *e* parse.
+  Nada de erro cru saindo da camada de rede.
 - **Provider**: `try/finally` para desligar o loading e deixar a exceção subir. Exceção: quando
   "falhou" é um **estado da tela** (carga inicial de uma lista/dashboard), guarda a `ApiException`
   no estado em vez de lançar — regra: *exceção para ação que o usuário disparou, estado para tela
@@ -148,11 +184,13 @@ a falha no tipo e joga fora o status.
 ## Referência visual (protótipo aprovado pelo usuário)
 Protótipo navegável: https://claude.ai/code/artifact/78ff8016-a201-4505-a39c-c10790b90b3f
 - Identidade: **âmbar/dourado** como cor da marca (#E0A11C claro / #EBB542 escuro); **verde só para "a receber"**, **vermelho só para "a pagar/deve"** — cores semânticas não competem com a marca. Fundo off-white quente (#EFEDE6), dark mode equivalente.
-- Navegação: **bottom tabs** (Início/Dashboard · Grupos · Perfil). Detalhe do grupo com **abas**: Despesas · Resumo · Dívidas · Acertos. FAB "＋ Despesa". Bottom-sheet para formulários. Categorias com emoji/ícone. Selo "Você é o dono" nos grupos próprios; menu de excluir grupo só para o dono.
-- Datas `dd/MM`, dinheiro `R$ 1.234,56`, empty states amigáveis, toast de confirmação.
+- Navegação: **bottom tabs** (Início/Dashboard · Grupos · Perfil). Detalhe do grupo com **abas**: Despesas · Resumo (saldos + "quem paga quem") · Acertos · Pessoas. Acertos esperando a sua decisão ganham selo na aba Acertos e na tab Grupos. FAB "＋ Despesa". Bottom-sheet para formulários. Categorias com emoji/ícone. Selo "Você é o dono" nos grupos próprios; menu de excluir grupo só para o dono.
+- Datas `dd/MM`, dinheiro `R$ 1.234,56`, empty states amigáveis, toast de confirmação (SnackBar flutuante, tema em `app_theme.dart`).
+- Participantes com foto (`AvatarIniciais`: mostra a `fotoUrl` e cai nas iniciais se não houver ou falhar).
 
-## Stack decidida (e o que falta decidir)
-- Flutter 3.41.9 (via **fvm**) / Dart 3.11.5. Projeto: `br.com.allypay.allypay_app`, Android + iOS.
-- Pacotes acordados: `dio`, `flutter_secure_storage`, `provider` (estado — simplicidade p/ TCC), `go_router`, `intl` (pt_BR).
-- **Offline-first é requisito do TCC** mas fica para etapa própria mais adiante (drift/sqflite + fila de sync); antes disso o app funciona online com cache leve.
-- Roadmap sugerido (uma branch/etapa cada): 1) esqueleto + tema + navegação; 2) auth completa (login/registro/refresh/conta salva); 3) dashboard; 4) grupos (lista/criar/detalhe); 5) despesas CRUD; 6) resumo + dívidas + acertos; 7) polimento; 8) offline; 9) testes.
+## Stack e andamento
+- Flutter 3.41.9 (via **fvm**) / Dart 3.11.5. Projeto: `br.com.allypay.allypay_app`, Android + iOS (push só no Android por enquanto).
+- Pacotes: `dio`, `flutter_secure_storage`, `provider` (estado — simplicidade p/ TCC), `go_router`, `intl` (pt_BR), `drift` + `drift_flutter` (offline), `image_picker` (foto de perfil), `firebase_core` + `firebase_messaging` (push). Dev: `drift_dev` + `build_runner` (gera os `.g.dart`), `flutter_launcher_icons`, `flutter_native_splash`.
+- Depois de mudar uma tabela do drift: `fvm dart run build_runner build`, subir o `schemaVersion` e escrever a migração.
+- Feito: esqueleto + tema + navegação · auth completa (login/registro/refresh/conta salva/esqueci a senha) · dashboard · grupos · despesas · resumo + dívidas + acertos (com confirmação do recebedor) · perfil com foto · offline-first · push · rateio por despesa.
+- Em aberto: polimento e mais testes.
