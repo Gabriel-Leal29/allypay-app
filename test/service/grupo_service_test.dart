@@ -17,19 +17,24 @@ class _GrupoApiFake extends GrupoApi {
   List<Grupo> resposta = const [];
   Object? falha;
 
+  /// Quando preenchido, cada item é uma página e `resposta` é ignorada.
+  List<List<Grupo>>? paginas;
+
   @override
   Future<Pagina<Grupo>> baixarPaginaDeGrupos({int page = 0, int size = 20}) async {
     if (falha != null) {
       throw falha!;
     }
+
+    final todas = paginas ?? [resposta];
     return Pagina(
-      content: resposta,
+      content: todas[page],
       page: page,
       size: size,
-      totalElements: resposta.length,
-      totalPages: 1,
-      first: true,
-      last: true,
+      totalElements: todas.fold(0, (total, pagina) => total + pagina.length),
+      totalPages: todas.length,
+      first: page == 0,
+      last: page == todas.length - 1,
     );
   }
 }
@@ -134,5 +139,48 @@ void main() {
 
     final cache = await service.lerCache();
     expect(cache.map((g) => g.nomeGrupo), ['Aluguel', 'Churrasco', 'viagem']);
+  });
+
+  group('lista em várias páginas', () {
+    test('sincronizar só a primeira página não apaga os grupos das outras, nem o que está dentro deles', () async {
+      api.resposta = [_grupo(10, 'Viagem'), _grupo(11, 'República')];
+      await service.sincronizar();
+      final republica = (await service.lerCache()).firstWhere((g) => g.id == 11).idLocal!;
+      await db
+          .into(db.despesas)
+          .insert(
+            DespesasCompanion.insert(
+              grupoLocal: republica,
+              descricao: 'Lançada offline',
+              valor: 10,
+              data: DateTime(2026, 8, 3),
+              pagoPorId: 7,
+              pagoPorNome: 'Gabriel',
+              estadoSync: EstadoSync.criacaoPendente,
+            ),
+          );
+
+      api.paginas = [
+        [_grupo(10, 'Viagem')],
+        [_grupo(11, 'República')],
+      ];
+      await service.sincronizar();
+
+      expect((await service.lerCache()).map((g) => g.id), unorderedEquals([10, 11]));
+      expect(await db.select(db.despesas).get(), hasLength(1));
+    });
+
+    test('sincronizarTudo apaga o grupo que sumiu só depois da última página', () async {
+      api.resposta = [_grupo(10, 'Viagem'), _grupo(11, 'República'), _grupo(12, 'Churrasco')];
+      await service.sincronizar();
+
+      api.paginas = [
+        [_grupo(10, 'Viagem')],
+        [_grupo(11, 'República')],
+      ];
+      await service.sincronizarTudo();
+
+      expect((await service.lerCache()).map((g) => g.id), unorderedEquals([10, 11]));
+    });
   });
 }

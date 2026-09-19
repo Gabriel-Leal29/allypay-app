@@ -3,6 +3,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:allypay_app/core/network/api_exception.dart';
 import 'package:allypay_app/database/app_database.dart';
 import 'package:allypay_app/database/repository/despesa_repository.dart';
 import 'package:allypay_app/database/repository/grupo_repository.dart';
@@ -21,18 +22,29 @@ class _DespesaApiFake extends DespesaApi {
 
   List<Despesa> resposta = const [];
 
+  /// Quando preenchido, cada item é uma página e `resposta` é ignorada.
+  List<List<Despesa>>? paginas;
+  int? falharNaPagina;
+
+  /// O que acontece no aparelho enquanto a página vem da rede.
+  Future<void> Function(int page)? enquantoBaixa;
+
   @override
-  Future<Pagina<Despesa>> baixarPaginaDeDespesas(int grupoId, {int page = 0, int size = 20}) {
-    return Future.value(
-      Pagina(
-        content: resposta,
-        page: page,
-        size: size,
-        totalElements: resposta.length,
-        totalPages: 1,
-        first: true,
-        last: true,
-      ),
+  Future<Pagina<Despesa>> baixarPaginaDeDespesas(int grupoId, {int page = 0, int size = 20}) async {
+    await enquantoBaixa?.call(page);
+    if (page == falharNaPagina) {
+      throw const ApiException(tipo: TipoFalha.semConexao, message: 'Sem conexão.');
+    }
+
+    final todas = paginas ?? [resposta];
+    return Pagina(
+      content: todas[page],
+      page: page,
+      size: size,
+      totalElements: todas.fold(0, (total, pagina) => total + pagina.length),
+      totalPages: todas.length,
+      first: page == 0,
+      last: page == todas.length - 1,
     );
   }
 }
@@ -195,5 +207,77 @@ void main() {
 
     final cache = await service.lerCache(grupoLocal);
     expect(cache.map((d) => d.descricao), ['Gasolina']);
+  });
+
+  group('lista em várias páginas', () {
+    /// idRemoto → idLocal: id local igual prova que a linha não foi apagada e
+    /// gravada de novo (o AUTOINCREMENT nunca repete id).
+    Future<Map<int, int>> idsNoCache() async {
+      final linhas = await db.select(db.despesas).get();
+      return {for (final linha in linhas) linha.idRemoto!: linha.idLocal};
+    }
+
+    Future<Map<int, int>> cacheCom(List<Despesa> despesas) async {
+      grupoLocal = await cadastrarGrupo();
+      api.resposta = despesas;
+      await service.sincronizar(grupoLocal);
+      return idsNoCache();
+    }
+
+    test('sincronizar só a primeira página não apaga as despesas das outras', () async {
+      final antes = await cacheCom([_despesa(1, 'Gasolina'), _despesa(2, 'Mercado')]);
+
+      api.paginas = [
+        [_despesa(1, 'Gasolina')],
+        [_despesa(2, 'Mercado')],
+      ];
+      await service.sincronizar(grupoLocal);
+
+      expect(await idsNoCache(), antes);
+    });
+
+    test('sincronizarTudo apaga o que sumiu só depois da última página', () async {
+      final antes = await cacheCom([_despesa(1, 'Gasolina'), _despesa(2, 'Mercado'), _despesa(3, 'Pizza')]);
+
+      api.paginas = [
+        [_despesa(1, 'Gasolina')],
+        [_despesa(2, 'Mercado')],
+      ];
+      await service.sincronizarTudo(grupoLocal);
+
+      expect(await idsNoCache(), {1: antes[1], 2: antes[2]});
+    });
+
+    test('sincronizarTudo que cai no meio não apaga nada', () async {
+      final antes = await cacheCom([_despesa(1, 'Gasolina'), _despesa(2, 'Mercado'), _despesa(3, 'Pizza')]);
+
+      api.paginas = [
+        [_despesa(1, 'Gasolina')],
+        [_despesa(2, 'Mercado')],
+      ];
+      api.falharNaPagina = 1;
+
+      await expectLater(service.sincronizarTudo(grupoLocal), throwsA(isA<ApiException>()));
+      expect(await idsNoCache(), antes);
+    });
+
+    test('despesa que chega ao cache durante a sincronização não é apagada', () async {
+      grupoLocal = await cadastrarGrupo();
+      api.paginas = [
+        [_despesa(1, 'Gasolina')],
+        [_despesa(2, 'Mercado')],
+      ];
+      // Outra sincronização grava a 50 depois que a página 0 já tinha chegado
+      // sem ela.
+      api.enquantoBaixa = (page) async {
+        if (page == 1) {
+          await DespesaRepository(db).salvarDespesasDaApi(grupoLocal, [_despesa(50, 'Recém-lançada')]);
+        }
+      };
+
+      await service.sincronizarTudo(grupoLocal);
+
+      expect((await idsNoCache()).keys, unorderedEquals([1, 2, 50]));
+    });
   });
 }

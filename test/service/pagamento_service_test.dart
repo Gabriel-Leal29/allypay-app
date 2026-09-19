@@ -20,17 +20,21 @@ class _PagamentoApiFake extends PagamentoApi {
 
   List<Pagamento> resposta = const [];
 
+  /// Quando preenchido, cada item é uma página e `resposta` é ignorada.
+  List<List<Pagamento>>? paginas;
+
   @override
   Future<Pagina<Pagamento>> baixarPaginaDePagamentos(int grupoId, {int page = 0, int size = 20}) {
+    final todas = paginas ?? [resposta];
     return Future.value(
       Pagina(
-        content: resposta,
+        content: todas[page],
         page: page,
         size: size,
-        totalElements: resposta.length,
-        totalPages: 1,
-        first: true,
-        last: true,
+        totalElements: todas.fold(0, (total, pagina) => total + pagina.length),
+        totalPages: todas.length,
+        first: page == 0,
+        last: page == todas.length - 1,
       ),
     );
   }
@@ -122,5 +126,35 @@ void main() {
     await service.sincronizar(grupoLocal);
 
     expect(await db.select(db.pagamentos).get(), hasLength(2));
+  });
+
+  group('lista em várias páginas', () {
+    test('sincronizar só a primeira página não apaga os acertos das outras', () async {
+      grupoLocal = await cadastrarGrupo();
+      api.resposta = [_pagamento(1), _pagamento(2)];
+      await service.sincronizar(grupoLocal);
+
+      api.paginas = [
+        [_pagamento(1)],
+        [_pagamento(2)],
+      ];
+      await service.sincronizar(grupoLocal);
+
+      expect((await service.lerCache(grupoLocal)).map((p) => p.id), unorderedEquals([1, 2]));
+    });
+
+    test('sincronizarTudo apaga o acerto estornado só depois da última página', () async {
+      grupoLocal = await cadastrarGrupo();
+      api.resposta = [_pagamento(1), _pagamento(2), _pagamento(3)];
+      await service.sincronizar(grupoLocal);
+
+      api.paginas = [
+        [_pagamento(1)],
+        [_pagamento(2)],
+      ];
+      await service.sincronizarTudo(grupoLocal);
+
+      expect((await service.lerCache(grupoLocal)).map((p) => p.id), unorderedEquals([1, 2]));
+    });
   });
 }
