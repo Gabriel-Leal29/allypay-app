@@ -21,26 +21,46 @@ class DespesaService {
 
   Future<List<Despesa>> lerCache(int grupoLocal) => _despesasRepository.buscarDespesasDoGrupo(grupoLocal);
 
+  /// Uma página, para a lista que carrega aos poucos.
   Future<Pagina<Despesa>> sincronizar(int grupoLocal, {int page = 0}) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
     if (idRemoto == null) {
       return Pagina.vazia();
     }
 
-    final pagina = await _despesaApi.baixarPaginaDeDespesas(idRemoto, page: page);
-    await _despesasRepository.salvarDespesasDaApi(grupoLocal, pagina.content, primeiraPagina: page == 0);
+    final noCache = await _despesasRepository.buscarIdsRemotosDasDespesas(grupoLocal);
+    final pagina = await _baixarPaginaESalvar(grupoLocal, idRemoto, page);
+    // Só quando a lista inteira coube na página dá para saber o que sumiu.
+    if (pagina.unica) {
+      // se é 1 página, apaga todas as despesas q nao vieram da API mas tem local
+      await _despesasRepository.apagarDespesasSumidas(grupoLocal, noCache.difference(_idsDa(pagina)));
+    }
     return pagina;
   }
 
   /// Todas as páginas: o resumo soma tudo, e meia lista daria saldo errado.
   Future<void> sincronizarTudo(int grupoLocal) async {
-    var pagina = 0;
-    while (pagina < 50) {
-      final proxima = (await sincronizar(grupoLocal, page: pagina)).proximaPagina;
+    final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
+    if (idRemoto == null) {
+      return;
+    }
+
+    // Lido antes de baixar: o que entrar no cache durante a sincronização não
+    // corre o risco de ser apagado por não estar nas páginas já baixadas.
+    final noCache = await _despesasRepository.buscarIdsRemotosDasDespesas(grupoLocal);
+    final noServidor = <int>{};
+    var page = 0;
+    while (page < limiteDePaginas) {
+      final pagina = await _baixarPaginaESalvar(grupoLocal, idRemoto, page);
+      noServidor.addAll(_idsDa(pagina));
+
+      final proxima = pagina.proximaPagina;
       if (proxima == null) {
+        // Só apaga com a lista inteira vista: se cair no meio, nada some.
+        await _despesasRepository.apagarDespesasSumidas(grupoLocal, noCache.difference(noServidor));
         return;
       }
-      pagina = proxima;
+      page = proxima;
     }
   }
 
@@ -212,4 +232,12 @@ class DespesaService {
       }
     }
   }
+
+  Future<Pagina<Despesa>> _baixarPaginaESalvar(int grupoLocal, int grupoRemoto, int page) async {
+    final pagina = await _despesaApi.baixarPaginaDeDespesas(grupoRemoto, page: page);
+    await _despesasRepository.salvarDespesasDaApi(grupoLocal, pagina.content);
+    return pagina;
+  }
+
+  Set<int> _idsDa(Pagina<Despesa> pagina) => {for (final despesa in pagina.content) despesa.id!};
 }
