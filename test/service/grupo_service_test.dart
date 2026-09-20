@@ -84,6 +84,29 @@ void main() {
     expect(cache.single.nomeGrupo, 'Viagem');
     expect(cache.single.dono?.nome, 'Gabriel');
     expect(cache.single.participantes.map((p) => p.nome), ['Gabriel', 'Bruna']);
+    expect(cache.single.participantes.every((p) => p.ativo), isTrue);
+  });
+
+  test('participante de conta excluída continua no grupo, marcado como inativo', () async {
+    api.resposta = [
+      _grupo(
+        10,
+        'Viagem',
+        participantes: const [
+          UsuarioResumo(id: 7, nome: 'Gabriel'),
+          UsuarioResumo(id: 8, nome: 'Usuário excluído', ativo: false),
+        ],
+      ),
+    ];
+
+    await service.sincronizar();
+
+    // Some da divisão de despesa nova, mas fica na lista: é o nome que as
+    // despesas antigas dele precisam para aparecer.
+    final grupo = (await service.lerCache()).single;
+    expect(grupo.participantes.map((p) => p.nome), ['Gabriel', 'Usuário excluído']);
+    expect(grupo.participantes.firstWhere((p) => p.id == 8).ativo, isFalse);
+    expect(await GrupoRepository(db).buscarIdsDosParticipantesDoGrupo(grupo.idLocal!), [7]);
   });
 
   test('sincronizar de novo atualiza sem duplicar', () async {

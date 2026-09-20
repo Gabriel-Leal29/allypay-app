@@ -31,11 +31,24 @@ class ItemParticipante extends StatelessWidget {
             AvatarIniciais(usuario: participante, raio: 18),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                ehVoce ? '${participante.nome} (você)' : participante.nome,
-                style: theme.textTheme.bodyLarge,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    ehVoce ? '${participante.nome} (você)' : participante.nome,
+                    style: theme.textTheme.bodyLarge,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  // Explica sozinho por que essa pessoa não entra nas despesas
+                  // novas, mas continua aqui e no histórico.
+                  if (!participante.ativo)
+                    Text(
+                      'Conta excluída',
+                      style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                ],
               ),
             ),
             if (ehDono)

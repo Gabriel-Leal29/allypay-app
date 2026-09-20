@@ -180,11 +180,18 @@ void main() {
     expect(linha.chaveIdempotencia, hasLength(36));
   });
 
-  Future<void> colocarNoGrupo(List<int> usuariosIds) {
+  Future<void> colocarNoGrupo(List<int> usuariosIds, {List<int> excluidos = const []}) {
     return db.batch((batch) {
       batch.insertAll(db.participantes, [
         for (final id in usuariosIds)
           ParticipantesCompanion.insert(grupoLocal: grupoLocal, usuarioId: id, nome: 'Membro $id'),
+        for (final id in excluidos)
+          ParticipantesCompanion.insert(
+            grupoLocal: grupoLocal,
+            usuarioId: id,
+            nome: 'Usuário excluído',
+            ativo: const Value(false),
+          ),
       ]);
     });
   }
@@ -198,6 +205,16 @@ void main() {
     expect(despesa.participantesIds, unorderedEquals([7, 8, 9]));
     // Gravou de verdade: é desse cache que o saldo offline vai ler.
     expect((await service.lerCache(grupoLocal)).single.participantesIds, unorderedEquals([7, 8, 9]));
+  });
+
+  test('offline: conta excluída não entra na divisão da despesa nova', () async {
+    await colocarNoGrupo([7, 8], excluidos: [9]);
+    api.falhaAoCriar = _semRede;
+
+    final despesa = await lancar();
+
+    // Mesmo palpite que o servidor faria: o 9 fica só nas despesas antigas.
+    expect(despesa.participantesIds, unorderedEquals([7, 8]));
   });
 
   test('offline: quem paga divide mesmo fora do cache do grupo', () async {
