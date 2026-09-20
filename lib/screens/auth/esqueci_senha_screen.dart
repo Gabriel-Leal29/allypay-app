@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:go_router/go_router.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/app/router.dart';
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/providers/auth_provider.dart';
-import 'package:allypay_app/widgets/error_message.dart';
-import 'package:allypay_app/widgets/forms/app_text_field.dart';
+import "package:allypay_app/app/router.dart";
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/widgets/error_message.dart";
+import "package:allypay_app/widgets/forms/app_text_field.dart";
 
 class EsqueciSenhaScreen extends StatefulWidget {
   const EsqueciSenhaScreen({super.key, this.emailInicial});
@@ -61,7 +61,7 @@ class _EsqueciSenhaScreenState extends State<EsqueciSenhaScreen> {
         setState(() => _erro = e.message);
       }
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao solicitar o código: $e');
+      debugPrint("Erro inesperado ao solicitar o código: $e");
       if (!mounted) {
         return;
       }
@@ -78,7 +78,7 @@ class _EsqueciSenhaScreenState extends State<EsqueciSenhaScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Esqueci minha senha')),
+      appBar: AppBar(title: const Text("Esqueci minha senha")),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -91,7 +91,7 @@ class _EsqueciSenhaScreenState extends State<EsqueciSenhaScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Informe o e-mail da sua conta e enviaremos um código de 6 dígitos para você criar uma senha nova.',
+                      "Informe o e-mail da sua conta e enviaremos um código de 6 dígitos para você criar uma senha nova.",
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 24),
@@ -110,12 +110,12 @@ class _EsqueciSenhaScreenState extends State<EsqueciSenhaScreen> {
                       onPressed: _enviando ? null : _enviar,
                       child: _enviando
                           ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('Enviar código'),
+                          : const Text("Enviar código"),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: _enviando ? null : () => context.pop(),
-                      child: const Text('Voltar para o login'),
+                      child: const Text("Voltar para o login"),
                     ),
                   ],
                 ),

@@ -1,31 +1,31 @@
-import 'package:flutter_test/flutter_test.dart';
+import "package:flutter_test/flutter_test.dart";
 
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/model/grupo/calculadora_resumo.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/model/pagamento/pagamento.dart';
-import 'package:allypay_app/model/grupo/resumo_grupo.dart';
-import 'package:allypay_app/model/pagamento/status_pagamento.dart';
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/model/grupo/calculadora_resumo.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/model/pagamento/pagamento.dart";
+import "package:allypay_app/model/grupo/resumo_grupo.dart";
+import "package:allypay_app/model/pagamento/status_pagamento.dart";
 
-const gabriel = UsuarioResumo(id: 7, nome: 'Gabriel');
-const bruna = UsuarioResumo(id: 8, nome: 'Bruna');
-const carla = UsuarioResumo(id: 9, nome: 'Carla');
+const gabriel = UsuarioResumo(id: 7, nome: "Gabriel");
+const bruna = UsuarioResumo(id: 8, nome: "Bruna");
+const carla = UsuarioResumo(id: 9, nome: "Carla");
 
 Grupo _grupo(List<UsuarioResumo> participantes) {
-  return Grupo(id: 10, nomeGrupo: 'teste', dono: gabriel, participantes: participantes);
+  return Grupo(id: 10, nomeGrupo: "teste", dono: gabriel, participantes: participantes);
 }
 
 /// Dividida entre Gabriel e Bruna por padrão, o grupo da maioria dos casos.
 Despesa _despesa(double valor, UsuarioResumo quemPagou, {List<UsuarioResumo> entre = const [gabriel, bruna]}) {
   return Despesa(
     id: valor.toInt(),
-    descricao: 'Despesa',
+    descricao: "Despesa",
     valor: valor,
     data: DateTime(2026, 8, 2),
     categoria: null,
     grupoId: 10,
-    grupoNome: 'teste',
+    grupoNome: "teste",
     pagoPor: quemPagou,
     participantesIds: [for (final pessoa in entre) pessoa.id],
   );
@@ -44,7 +44,7 @@ Pagamento _pagamento(
     valor: valor,
     data: DateTime(2026, 8, 2),
     grupoId: 10,
-    grupoNome: 'teste',
+    grupoNome: "teste",
     pagador: de,
     recebedor: para,
     status: status,
@@ -52,8 +52,8 @@ Pagamento _pagamento(
 }
 
 void main() {
-  group('resumo', () {
-    test('reproduz o grupo real: 21 + 4 entre duas pessoas', () {
+  group("resumo", () {
+    test("reproduz o grupo real: 21 + 4 entre duas pessoas", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna]),
         despesas: [_despesa(21, gabriel), _despesa(4, bruna)],
@@ -67,7 +67,7 @@ void main() {
       expect(resumo.de(bruna.id)!.saldo, -8.50);
     });
 
-    test('o acerto zera os dois lados', () {
+    test("o acerto zera os dois lados", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna]),
         despesas: [_despesa(21, gabriel), _despesa(4, bruna)],
@@ -78,7 +78,7 @@ void main() {
       expect(CalculadoraResumo.dividas(resumo), isEmpty);
     });
 
-    test('arredonda meio para cima, como o BigDecimal do back', () {
+    test("arredonda meio para cima, como o BigDecimal do back", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna]),
         despesas: [_despesa(25.01, gabriel)],
@@ -88,7 +88,7 @@ void main() {
       expect(resumo.valorPorPessoa, 12.51);
     });
 
-    test('divisão que não fecha deixa o centavo de sobra', () {
+    test("divisão que não fecha deixa o centavo de sobra", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna, carla]),
         despesas: [
@@ -102,7 +102,7 @@ void main() {
       expect(resumo.de(bruna.id)!.saldo, -33.33);
     });
 
-    test('grupo sem despesa fica zerado', () {
+    test("grupo sem despesa fica zerado", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna]),
         despesas: const [],
@@ -115,8 +115,8 @@ void main() {
     });
   });
 
-  group('dividas', () {
-    test('dois devedores pagam o mesmo credor', () {
+  group("dividas", () {
+    test("dois devedores pagam o mesmo credor", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna, carla]),
         despesas: [
@@ -133,7 +133,7 @@ void main() {
       expect(dividas.map((d) => d.valor), [30, 30]);
     });
 
-    test('sobra de arredondamento não trava o laço', () {
+    test("sobra de arredondamento não trava o laço", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna, carla]),
         despesas: [
@@ -148,7 +148,7 @@ void main() {
       expect(dividas.map((d) => d.valor), [33.33, 33.33]);
     });
 
-    test('quem já pagou parte deve só o que falta', () {
+    test("quem já pagou parte deve só o que falta", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna]),
         despesas: [_despesa(100, gabriel)],
@@ -163,9 +163,9 @@ void main() {
     });
   });
 
-  group('rateio por despesa', () {
+  group("rateio por despesa", () {
     // O exemplo do documento do backend: se mudar, o app deixou de bater com a API.
-    test('cada despesa se divide só entre os participantes dela', () {
+    test("cada despesa se divide só entre os participantes dela", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna, carla]),
         despesas: [
@@ -181,7 +181,7 @@ void main() {
       expect(resumo.de(carla.id)!.saldo, -30);
     });
 
-    test('quem entrou depois não deve nada das despesas antigas', () {
+    test("quem entrou depois não deve nada das despesas antigas", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna, carla]),
         despesas: [_despesa(100, gabriel)],
@@ -193,7 +193,7 @@ void main() {
       expect(CalculadoraResumo.dividas(resumo).map((d) => d.devedor.id), [bruna.id]);
     });
 
-    test('arredonda por despesa, não no total', () {
+    test("arredonda por despesa, não no total", () {
       // Duas de R$ 10 entre três: 3,33 + 3,33 = 6,66. Dividir o total de
       // R$ 20 daria 6,67 — um centavo diferente da API.
       final resumo = CalculadoraResumo.resumo(
@@ -212,7 +212,7 @@ void main() {
 
   // A mesma regra do `SaldoCalculator` da API: se o app contar acerto não
   // confirmado, os números daqui divergem dos de lá.
-  group('só acerto confirmado abate', () {
+  group("só acerto confirmado abate", () {
     ResumoGrupo resumoCom(StatusPagamento status) {
       return CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna]),
@@ -221,7 +221,7 @@ void main() {
       );
     }
 
-    test('aguardando confirmação não entra no saldo', () {
+    test("aguardando confirmação não entra no saldo", () {
       final resumo = resumoCom(StatusPagamento.aguardandoConfirmacao);
 
       // Sem abater, a Bruna continua devendo os 50 da metade da despesa.
@@ -230,14 +230,14 @@ void main() {
       expect(CalculadoraResumo.dividas(resumo), hasLength(1));
     });
 
-    test('rejeitado também não entra', () {
+    test("rejeitado também não entra", () {
       final resumo = resumoCom(StatusPagamento.rejeitado);
 
       expect(resumo.de(bruna.id)!.saldo, -50);
       expect(CalculadoraResumo.dividas(resumo), hasLength(1));
     });
 
-    test('confirmado zera a dívida', () {
+    test("confirmado zera a dívida", () {
       final resumo = resumoCom(StatusPagamento.confirmado);
 
       expect(resumo.de(bruna.id)!.saldo, 0);

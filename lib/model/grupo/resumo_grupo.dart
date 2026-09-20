@@ -1,4 +1,4 @@
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
+import "package:allypay_app/model/auth/usuario_resumo.dart";
 
 class ParticipanteResumo {
   const ParticipanteResumo({required this.usuario, required this.pagou, required this.saldo});

@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/app/theme/app_colors.dart';
-import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/model/pagamento/pagamento.dart';
-import 'package:allypay_app/model/pagamento/status_pagamento.dart';
-import 'package:allypay_app/widgets/selo_pendente.dart';
+import "package:allypay_app/app/theme/app_colors.dart";
+import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/model/pagamento/pagamento.dart";
+import "package:allypay_app/model/pagamento/status_pagamento.dart";
+import "package:allypay_app/widgets/selo_pendente.dart";
 
 /// Linha da lista de acertos: "Você pagou Bruna · R$ 30,00 · 02/08".
 class ItemPagamento extends StatelessWidget {
@@ -43,8 +43,8 @@ class ItemPagamento extends StatelessWidget {
     // verde, entre outras pessoas é neutro.
     final cor = euPaguei ? semanticas.aPagar : (euRecebi ? semanticas.aReceber : theme.colorScheme.onSurface);
 
-    final pagador = euPaguei ? 'Você' : pagamento.pagador.nome;
-    final recebedor = euRecebi ? 'você' : pagamento.recebedor.nome;
+    final pagador = euPaguei ? "Você" : pagamento.pagador.nome;
+    final recebedor = euRecebi ? "você" : pagamento.recebedor.nome;
 
     final minhaVez = pagamento.podeDecidirRecebimento(usuarioId) && aoConfirmar != null;
 
@@ -70,7 +70,7 @@ class ItemPagamento extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '$pagador pagou $recebedor',
+                          "$pagador pagou $recebedor",
                           style: theme.textTheme.titleSmall,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -159,7 +159,7 @@ class _AcoesDoRecebedor extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: aoRejeitar,
             icon: const Icon(Icons.close_rounded, size: 18),
-            label: const Text('Não recebi'),
+            label: const Text("Não recebi"),
           ),
         ),
         const SizedBox(width: 8),
@@ -167,7 +167,7 @@ class _AcoesDoRecebedor extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: aoConfirmar,
             icon: const Icon(Icons.check_rounded, size: 18),
-            label: const Text('Recebi'),
+            label: const Text("Recebi"),
           ),
         ),
       ],

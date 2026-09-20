@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/core/utils/validators.dart';
-import 'package:allypay_app/widgets/forms/app_text_field.dart';
+import "package:allypay_app/core/utils/validators.dart";
+import "package:allypay_app/widgets/forms/app_text_field.dart";
 
 class AppPasswordField extends StatefulWidget {
   const AppPasswordField({
     super.key,
     this.controller,
-    this.rotulo = 'Senha',
+    this.rotulo = "Senha",
     this.ajuda,
     this.validator = Validators.senha,
     this.focusNode,
@@ -21,8 +21,8 @@ class AppPasswordField extends StatefulWidget {
   const AppPasswordField.nova({
     super.key,
     this.controller,
-    this.rotulo = 'Senha',
-    this.ajuda = 'Mínimo de 6 caracteres.',
+    this.rotulo = "Senha",
+    this.ajuda = "Mínimo de 6 caracteres.",
     this.focusNode,
     this.proximoFoco,
     this.aoEnviar,
@@ -63,7 +63,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       sufixo: IconButton(
         onPressed: () => setState(() => _visivel = !_visivel),
         icon: Icon(_visivel ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-        tooltip: _visivel ? 'Ocultar senha' : 'Mostrar senha',
+        tooltip: _visivel ? "Ocultar senha" : "Mostrar senha",
       ),
     );
   }

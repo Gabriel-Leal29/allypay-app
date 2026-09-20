@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/model/auth/usuario.dart';
+import "package:allypay_app/model/auth/usuario.dart";
 
 /// Avatar do usuário: a foto quando existe, a inicial do nome quando não.
 ///
@@ -48,7 +48,7 @@ class AvatarPerfil extends StatelessWidget {
   }
 
   String _inicial(String? nome) {
-    final limpo = (nome ?? '').trim();
-    return limpo.isEmpty ? '?' : limpo.substring(0, 1).toUpperCase();
+    final limpo = (nome ?? "").trim();
+    return limpo.isEmpty ? "?" : limpo.substring(0, 1).toUpperCase();
   }
 }

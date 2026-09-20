@@ -1,12 +1,12 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:allypay_app/core/utils/dinheiro.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/model/grupo/divida.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/model/grupo/resumo_grupo.dart';
-import 'package:allypay_app/model/pagamento/pagamento.dart';
+import "package:allypay_app/core/utils/dinheiro.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/model/grupo/divida.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/model/grupo/resumo_grupo.dart";
+import "package:allypay_app/model/pagamento/pagamento.dart";
 
 /// Refaz no app a conta que o backend faz em `SaldoCalculator`, para o resumo
 /// continuar de pé offline e já contar a despesa que ainda não subiu.

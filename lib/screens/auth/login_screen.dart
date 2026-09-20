@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:go_router/go_router.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/app/router.dart';
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/model/auth/saved_account.dart';
-import 'package:allypay_app/providers/auth_provider.dart';
-import 'package:allypay_app/widgets/error_message.dart';
-import 'package:allypay_app/widgets/forms/app_password_field.dart';
-import 'package:allypay_app/widgets/forms/app_text_field.dart';
+import "package:allypay_app/app/router.dart";
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/model/auth/saved_account.dart";
+import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/widgets/error_message.dart";
+import "package:allypay_app/widgets/forms/app_password_field.dart";
+import "package:allypay_app/widgets/forms/app_text_field.dart";
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -87,7 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Falha que não veio da API (um plugin, o secure storage): sem mensagem
   /// amigável para dar, então mostramos a genérica e deixamos o rastro no log.
   void _mostrarErroInesperado(Exception erro) {
-    debugPrint('Erro inesperado no login: $erro');
+    debugPrint("Erro inesperado no login: $erro");
     if (!mounted) {
       return;
     }
@@ -150,7 +150,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (mostrarCard) ...[
                       _ContaSalvaCard(
                         conta: conta,
-                        chamada: modoSessao ? 'Toque para entrar' : 'Digite sua senha para entrar',
+                        chamada: modoSessao ? "Toque para entrar" : "Digite sua senha para entrar",
                         carregando: modoSessao && auth.entrando,
                         onTap: modoSessao ? _entrarComSessao : () => _senhaFocus.requestFocus(),
                       ),
@@ -172,7 +172,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       CheckboxListTile(
                         value: _manterLogin,
                         onChanged: (v) => setState(() => _manterLogin = v ?? false),
-                        title: const Text('Manter login salvo'),
+                        title: const Text("Manter login salvo"),
                         controlAffinity: ListTileControlAffinity.leading,
                         contentPadding: EdgeInsets.zero,
                         dense: true,
@@ -187,15 +187,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: auth.entrando ? null : () => _entrar(conta: conta),
                         child: auth.entrando
                             ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Text('Entrar'),
+                            : const Text("Entrar"),
                       ),
                       TextButton(
                         onPressed: auth.entrando ? null : () => _irParaRecuperacao(conta: conta),
-                        child: const Text('Esqueci minha senha'),
+                        child: const Text("Esqueci minha senha"),
                       ),
                       TextButton(
                         onPressed: auth.entrando ? null : () => context.pushNamed(AppRoutes.registro),
-                        child: const Text('Criar conta'),
+                        child: const Text("Criar conta"),
                       ),
                     ],
 
@@ -203,11 +203,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 8),
                       TextButton(
                         onPressed: auth.entrando ? null : _entrarComOutraConta,
-                        child: const Text('Entrar com outra conta'),
+                        child: const Text("Entrar com outra conta"),
                       ),
                       TextButton(
                         onPressed: auth.entrando ? null : _esquecerConta,
-                        child: const Text('Esquecer esta conta'),
+                        child: const Text("Esquecer esta conta"),
                       ),
                     ],
                   ],
@@ -235,10 +235,10 @@ class _Marca extends StatelessWidget {
           child: Icon(Icons.account_balance_wallet_rounded, size: 40, color: theme.colorScheme.primary),
         ),
         const SizedBox(height: 16),
-        Text('AllyPay', style: theme.textTheme.headlineMedium),
+        Text("AllyPay", style: theme.textTheme.headlineMedium),
         const SizedBox(height: 4),
         Text(
-          'Divida despesas sem complicação',
+          "Divida despesas sem complicação",
           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],

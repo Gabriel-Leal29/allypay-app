@@ -1,8 +1,8 @@
-import 'package:allypay_app/model/dashboard/calculadora_dashboard.dart';
-import 'package:allypay_app/model/dashboard/dashboard_resumo.dart';
-import 'package:allypay_app/service/despesa_service.dart';
-import 'package:allypay_app/service/grupo_service.dart';
-import 'package:allypay_app/service/pagamento_service.dart';
+import "package:allypay_app/model/dashboard/calculadora_dashboard.dart";
+import "package:allypay_app/model/dashboard/dashboard_resumo.dart";
+import "package:allypay_app/service/despesa_service.dart";
+import "package:allypay_app/service/grupo_service.dart";
+import "package:allypay_app/service/pagamento_service.dart";
 
 /// Como o resumo do grupo, o dashboard é calculado sobre o banco local — a
 /// diferença é que ele soma **todos** os grupos.

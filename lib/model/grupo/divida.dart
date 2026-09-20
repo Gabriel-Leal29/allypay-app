@@ -1,4 +1,4 @@
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
+import "package:allypay_app/model/auth/usuario_resumo.dart";
 
 class Divida {
   const Divida({required this.devedor, required this.credor, required this.valor});

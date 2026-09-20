@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/model/pagamento/pagamento.dart';
-import 'package:allypay_app/widgets/pagamento/item_pagamento.dart';
+import "package:allypay_app/model/pagamento/pagamento.dart";
+import "package:allypay_app/widgets/pagamento/item_pagamento.dart";
 
 /// Lista paginada de acertos do grupo.
 class ListaAcertos extends StatelessWidget {
@@ -44,7 +44,7 @@ class ListaAcertos extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: carregandoMais
                 ? const Center(child: CircularProgressIndicator())
-                : OutlinedButton(onPressed: aoCarregarMais, child: const Text('Carregar mais')),
+                : OutlinedButton(onPressed: aoCarregarMais, child: const Text("Carregar mais")),
           );
         }
 

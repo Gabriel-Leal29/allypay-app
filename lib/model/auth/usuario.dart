@@ -8,10 +8,10 @@ class Usuario {
 
   factory Usuario.fromJson(Map<String, dynamic> json) {
     return Usuario(
-      id: (json['id'] as num).toInt(),
-      nome: json['nome'] as String,
-      email: json['email'] as String,
-      fotoUrl: json['fotoUrl'] as String?,
+      id: (json["id"] as num).toInt(),
+      nome: json["nome"] as String,
+      email: json["email"] as String,
+      fotoUrl: json["fotoUrl"] as String?,
     );
   }
 }

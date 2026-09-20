@@ -1,37 +1,37 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:go_router/go_router.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/app/notificacoes_push.dart';
-import 'package:allypay_app/app/router.dart';
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/core/utils/validators.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/model/grupo/divida.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/model/pagamento/pagamento.dart';
-import 'package:allypay_app/model/pagamento/status_pagamento.dart';
-import 'package:allypay_app/providers/auth_provider.dart';
-import 'package:allypay_app/providers/dashboard_provider.dart';
-import 'package:allypay_app/providers/despesas_provider.dart';
-import 'package:allypay_app/providers/grupo_detalhe_provider.dart';
-import 'package:allypay_app/providers/grupos_provider.dart';
-import 'package:allypay_app/providers/pagamentos_provider.dart';
-import 'package:allypay_app/providers/resumo_provider.dart';
-import 'package:allypay_app/widgets/despesa/aba_despesas.dart';
-import 'package:allypay_app/widgets/despesa/acoes_despesa_sheet.dart';
-import 'package:allypay_app/widgets/despesa/form_despesa_sheet.dart';
-import 'package:allypay_app/widgets/dialogo_confirmacao.dart';
-import 'package:allypay_app/widgets/erro_carregamento.dart';
-import 'package:allypay_app/widgets/form_texto_sheet.dart';
-import 'package:allypay_app/widgets/grupo/aba_participantes.dart';
-import 'package:allypay_app/widgets/pagamento/aba_acertos.dart';
-import 'package:allypay_app/widgets/pagamento/form_acerto_sheet.dart';
-import 'package:allypay_app/widgets/resumo/aba_resumo.dart';
+import "package:allypay_app/app/notificacoes_push.dart";
+import "package:allypay_app/app/router.dart";
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/core/utils/validators.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/model/grupo/divida.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/model/pagamento/pagamento.dart";
+import "package:allypay_app/model/pagamento/status_pagamento.dart";
+import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/providers/dashboard_provider.dart";
+import "package:allypay_app/providers/despesas_provider.dart";
+import "package:allypay_app/providers/grupo_detalhe_provider.dart";
+import "package:allypay_app/providers/grupos_provider.dart";
+import "package:allypay_app/providers/pagamentos_provider.dart";
+import "package:allypay_app/providers/resumo_provider.dart";
+import "package:allypay_app/widgets/despesa/aba_despesas.dart";
+import "package:allypay_app/widgets/despesa/acoes_despesa_sheet.dart";
+import "package:allypay_app/widgets/despesa/form_despesa_sheet.dart";
+import "package:allypay_app/widgets/dialogo_confirmacao.dart";
+import "package:allypay_app/widgets/erro_carregamento.dart";
+import "package:allypay_app/widgets/form_texto_sheet.dart";
+import "package:allypay_app/widgets/grupo/aba_participantes.dart";
+import "package:allypay_app/widgets/pagamento/aba_acertos.dart";
+import "package:allypay_app/widgets/pagamento/form_acerto_sheet.dart";
+import "package:allypay_app/widgets/resumo/aba_resumo.dart";
 
 enum _AcaoGrupo { renomear, excluir, sair }
 
@@ -121,7 +121,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(grupo?.nomeGrupo ?? 'Grupo'),
+        title: Text(grupo?.nomeGrupo ?? "Grupo"),
         actions: [
           if (grupo != null)
             _MenuAcoes(
@@ -143,7 +143,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
         GrupoDetalheStatus.carregando => const Center(child: CircularProgressIndicator()),
         GrupoDetalheStatus.erro => ErroCarregamento(
           erro: detalhe.erro!,
-          tituloPadrao: 'Não foi possível abrir o grupo',
+          tituloPadrao: "Não foi possível abrir o grupo",
           aoTentarNovamente: () => context.read<GrupoDetalheProvider>().carregar(),
         ),
         GrupoDetalheStatus.pronto => TabBarView(
@@ -188,12 +188,12 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     _abaDespesas => FloatingActionButton.extended(
       onPressed: _lancarDespesa,
       icon: const Icon(Icons.add),
-      label: const Text('Despesa'),
+      label: const Text("Despesa"),
     ),
     _abaAcertos => FloatingActionButton.extended(
       onPressed: () => _registrarAcerto(),
       icon: const Icon(Icons.handshake_outlined),
-      label: const Text('Acerto'),
+      label: const Text("Acerto"),
     ),
     _ => null,
   };
@@ -205,8 +205,8 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
 
     final lancou = await FormDespesaSheet.mostrar(
       context,
-      titulo: 'Nova despesa',
-      textoBotao: 'Lançar despesa',
+      titulo: "Nova despesa",
+      textoBotao: "Lançar despesa",
       aoConfirmar: (dados) =>
           despesas.criar(descricao: dados.descricao, valor: dados.valor, data: dados.data, categoria: dados.categoria),
     );
@@ -227,11 +227,11 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       await despesas.reenviar(despesa);
       resumo.atualizarEmSegundoPlano();
       dashboard.atualizarEmSegundoPlano();
-      _avisar('Despesa enviada.');
+      _avisar("Despesa enviada.");
     } on ApiException catch (e) {
       _avisar(e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao reenviar a despesa: $e');
+      debugPrint("Erro inesperado ao reenviar a despesa: $e");
       _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -259,8 +259,8 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
 
     final salvou = await FormDespesaSheet.mostrar(
       context,
-      titulo: 'Editar despesa',
-      textoBotao: 'Salvar',
+      titulo: "Editar despesa",
+      textoBotao: "Salvar",
       despesa: despesa,
       aoConfirmar: (dados) => despesas.editar(
         despesa,
@@ -281,11 +281,11 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
   Future<void> _excluirDespesa(Despesa despesa) async {
     final confirmou = await confirmarAcao(
       context,
-      titulo: 'Excluir despesa?',
+      titulo: "Excluir despesa?",
       mensagem:
           '"${despesa.descricao}", de ${Formatters.dinheiro(despesa.valor)}, '
-          'sai do grupo e o rateio é recalculado. Não dá para desfazer.',
-      textoConfirmar: 'Excluir',
+          "sai do grupo e o rateio é recalculado. Não dá para desfazer.",
+      textoConfirmar: "Excluir",
       perigoso: true,
     );
     if (!confirmou || !mounted) {
@@ -303,7 +303,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     } on ApiException catch (e) {
       _avisar(e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao excluir despesa: $e');
+      debugPrint("Erro inesperado ao excluir despesa: $e");
       _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -330,8 +330,8 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     if (candidatos.isEmpty) {
       _avisar(
         grupo.participantes.length <= 1
-            ? 'Você é o único participante — não há para quem pagar.'
-            : 'Não há para quem registrar um acerto agora.',
+            ? "Você é o único participante — não há para quem pagar."
+            : "Não há para quem registrar um acerto agora.",
       );
       return;
     }
@@ -364,11 +364,11 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       await pagamentos.reenviar(pagamento);
       resumo.atualizarEmSegundoPlano();
       dashboard.atualizarEmSegundoPlano();
-      _avisar('Acerto enviado.');
+      _avisar("Acerto enviado.");
     } on ApiException catch (e) {
       _avisar(e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao reenviar o acerto: $e');
+      debugPrint("Erro inesperado ao reenviar o acerto: $e");
       _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -377,11 +377,11 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     if (!confirmou) {
       final certeza = await confirmarAcao(
         context,
-        titulo: 'Não recebeu esse valor?',
+        titulo: "Não recebeu esse valor?",
         mensagem:
-            '${pagamento.pagador.nome} registrou ter pago ${Formatters.dinheiro(pagamento.valor)} para você. '
-            'Rejeitar mantém a dívida em aberto para os dois.',
-        textoConfirmar: 'Não recebi',
+            "${pagamento.pagador.nome} registrou ter pago ${Formatters.dinheiro(pagamento.valor)} para você. "
+            "Rejeitar mantém a dívida em aberto para os dois.",
+        textoConfirmar: "Não recebi",
         perigoso: true,
       );
       if (!certeza || !mounted) {
@@ -404,11 +404,11 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       // A decisão mexe no saldo: só confirmado abate.
       resumo.atualizarEmSegundoPlano();
       dashboard.atualizarEmSegundoPlano();
-      _avisar(confirmou ? 'Acerto confirmado.' : 'Acerto rejeitado.');
+      _avisar(confirmou ? "Acerto confirmado." : "Acerto rejeitado.");
     } on ApiException catch (e) {
       _avisar(e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao decidir o acerto: $e');
+      debugPrint("Erro inesperado ao decidir o acerto: $e");
       _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     } finally {
       if (mounted) {
@@ -431,20 +431,20 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       // Dois motivos possíveis, e a mensagem certa muda o que o usuário faz.
       _avisar(
         pagamento.status == StatusPagamento.confirmado
-            ? 'Este acerto já foi confirmado por ${pagamento.recebedor.nome} e não pode mais ser estornado.'
-            : 'Só quem registrou o acerto pode estorná-lo.',
+            ? "Este acerto já foi confirmado por ${pagamento.recebedor.nome} e não pode mais ser estornado."
+            : "Só quem registrou o acerto pode estorná-lo.",
       );
       return;
     }
 
     final confirmou = await confirmarAcao(
       context,
-      titulo: 'Estornar acerto?',
+      titulo: "Estornar acerto?",
       mensagem:
-          'O pagamento de ${Formatters.dinheiro(pagamento.valor)} para '
-          '${pagamento.recebedor.nome} sai do grupo e a dívida volta a '
-          'aparecer no resumo.',
-      textoConfirmar: 'Estornar',
+          "O pagamento de ${Formatters.dinheiro(pagamento.valor)} para "
+          "${pagamento.recebedor.nome} sai do grupo e a dívida volta a "
+          "aparecer no resumo.",
+      textoConfirmar: "Estornar",
       perigoso: true,
     );
     if (!confirmou || !mounted) {
@@ -462,7 +462,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     } on ApiException catch (e) {
       _avisar(e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao estornar o acerto: $e');
+      debugPrint("Erro inesperado ao estornar o acerto: $e");
       _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -473,7 +473,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     } on ApiException catch (e) {
       _avisar(e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao atualizar o grupo: $e');
+      debugPrint("Erro inesperado ao atualizar o grupo: $e");
       _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -491,12 +491,12 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
 
     final salvou = await FormTextoSheet.mostrar(
       context,
-      titulo: 'Renomear grupo',
-      rotulo: 'Nome do grupo',
-      textoBotao: 'Salvar',
+      titulo: "Renomear grupo",
+      rotulo: "Nome do grupo",
+      textoBotao: "Salvar",
       icone: Icons.groups_outlined,
       valorInicial: grupo.nomeGrupo,
-      validator: (v) => Validators.obrigatorio(v, 'Dê um nome ao grupo.'),
+      validator: (v) => Validators.obrigatorio(v, "Dê um nome ao grupo."),
       aoConfirmar: detalhe.renomear,
     );
 
@@ -510,9 +510,9 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
 
     final adicionou = await FormTextoSheet.mostrar(
       context,
-      titulo: 'Adicionar participante',
-      rotulo: 'E-mail',
-      textoBotao: 'Adicionar',
+      titulo: "Adicionar participante",
+      rotulo: "E-mail",
+      textoBotao: "Adicionar",
       icone: Icons.mail_outline,
       validator: Validators.email,
       keyboardType: TextInputType.emailAddress,
@@ -528,11 +528,11 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
   Future<void> _removerParticipante(UsuarioResumo participante) async {
     final confirmou = await confirmarAcao(
       context,
-      titulo: 'Remover ${participante.nome}?',
+      titulo: "Remover ${participante.nome}?",
       mensagem:
-          'Essa pessoa deixa de participar do grupo. Não é possível remover '
-          'quem já tem despesas ou pagamentos aqui.',
-      textoConfirmar: 'Remover',
+          "Essa pessoa deixa de participar do grupo. Não é possível remover "
+          "quem já tem despesas ou pagamentos aqui.",
+      textoConfirmar: "Remover",
       perigoso: true,
     );
     if (!confirmou || !mounted) {
@@ -545,7 +545,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     } on ApiException catch (e) {
       _avisar(e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao remover participante: $e');
+      debugPrint("Erro inesperado ao remover participante: $e");
       _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -558,11 +558,11 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
 
     final confirmou = await confirmarAcao(
       context,
-      titulo: 'Sair de ${grupo.nomeGrupo}?',
+      titulo: "Sair de ${grupo.nomeGrupo}?",
       mensagem:
-          'Você deixa de ver as despesas deste grupo. Não é possível sair '
-          'se você já tem despesas ou pagamentos aqui.',
-      textoConfirmar: 'Sair do grupo',
+          "Você deixa de ver as despesas deste grupo. Não é possível sair "
+          "se você já tem despesas ou pagamentos aqui.",
+      textoConfirmar: "Sair do grupo",
       perigoso: true,
     );
     if (!confirmou || !mounted) {
@@ -575,11 +575,11 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
   Future<void> _excluir(Grupo grupo) async {
     final confirmou = await confirmarAcao(
       context,
-      titulo: 'Excluir ${grupo.nomeGrupo}?',
+      titulo: "Excluir ${grupo.nomeGrupo}?",
       mensagem:
-          'O grupo some para todos os participantes, junto com todas as '
-          'despesas e acertos dele. Não dá para desfazer.',
-      textoConfirmar: 'Excluir',
+          "O grupo some para todos os participantes, junto com todas as "
+          "despesas e acertos dele. Não dá para desfazer.",
+      textoConfirmar: "Excluir",
       perigoso: true,
     );
     if (!confirmou || !mounted) {
@@ -604,7 +604,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     } on ApiException catch (e) {
       _avisar(e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao sair do grupo: $e');
+      debugPrint("Erro inesperado ao sair do grupo: $e");
       _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
@@ -652,21 +652,21 @@ class _MenuAcoes extends StatelessWidget {
             value: _AcaoGrupo.renomear,
             child: ListTile(
               leading: Icon(Icons.edit_outlined),
-              title: Text('Renomear grupo'),
+              title: Text("Renomear grupo"),
               contentPadding: EdgeInsets.zero,
             ),
           ),
         if (podeSair)
           const PopupMenuItem(
             value: _AcaoGrupo.sair,
-            child: ListTile(leading: Icon(Icons.logout), title: Text('Sair do grupo'), contentPadding: EdgeInsets.zero),
+            child: ListTile(leading: Icon(Icons.logout), title: Text("Sair do grupo"), contentPadding: EdgeInsets.zero),
           ),
         if (podeGerenciar)
           PopupMenuItem(
             value: _AcaoGrupo.excluir,
             child: ListTile(
               leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-              title: Text('Excluir grupo', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              title: Text("Excluir grupo", style: TextStyle(color: Theme.of(context).colorScheme.error)),
               contentPadding: EdgeInsets.zero,
             ),
           ),
@@ -713,18 +713,18 @@ class _Abas extends StatelessWidget implements PreferredSizeWidget {
           unselectedLabelStyle: theme.textTheme.labelLarge,
           labelPadding: EdgeInsets.zero,
           tabs: [
-            const Tab(height: 36, text: 'Despesas'),
-            const Tab(height: 36, text: 'Resumo'),
+            const Tab(height: 36, text: "Despesas"),
+            const Tab(height: 36, text: "Resumo"),
             Tab(
               height: 36,
               child: Badge.count(
                 count: acertosAguardando,
                 isLabelVisible: acertosAguardando > 0,
                 offset: const Offset(6, -4),
-                child: const Text('Acertos'),
+                child: const Text("Acertos"),
               ),
             ),
-            const Tab(height: 36, text: 'Pessoas'),
+            const Tab(height: 36, text: "Pessoas"),
           ],
         ),
       ),

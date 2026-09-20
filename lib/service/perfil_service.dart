@@ -1,9 +1,9 @@
-import 'package:allypay_app/database/repository/despesa_repository.dart';
-import 'package:allypay_app/database/repository/grupo_repository.dart';
-import 'package:allypay_app/database/repository/pagamento_repository.dart';
-import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
-import 'package:allypay_app/model/auth/usuario.dart';
-import 'package:allypay_app/service/api/usuario_api.dart';
+import "package:allypay_app/database/repository/despesa_repository.dart";
+import "package:allypay_app/database/repository/grupo_repository.dart";
+import "package:allypay_app/database/repository/pagamento_repository.dart";
+import "package:allypay_app/database/repository/sincronizacao_repository.dart";
+import "package:allypay_app/model/auth/usuario.dart";
+import "package:allypay_app/service/api/usuario_api.dart";
 
 /// Regra do perfil do usuário logado.
 ///

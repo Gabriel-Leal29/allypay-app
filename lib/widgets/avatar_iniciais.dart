@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
+import "package:allypay_app/model/auth/usuario_resumo.dart";
 
 class AvatarIniciais extends StatelessWidget {
   const AvatarIniciais({super.key, required this.usuario, this.raio = 17, this.comBorda = false});
@@ -53,9 +53,9 @@ class AvatarIniciais extends StatelessWidget {
   }
 
   static String _iniciais(String nome) {
-    final partes = nome.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final partes = nome.trim().split(RegExp(r"\s+")).where((p) => p.isNotEmpty);
     if (partes.isEmpty) {
-      return '?';
+      return "?";
     }
     if (partes.length == 1) {
       return partes.first[0].toUpperCase();
@@ -104,7 +104,7 @@ class PilhaAvatares extends StatelessWidget {
                   radius: raio,
                   backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   child: Text(
-                    '+$restantes',
+                    "+$restantes",
                     style: TextStyle(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontSize: raio * 0.62,

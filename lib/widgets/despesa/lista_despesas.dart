@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/widgets/despesa/item_despesa.dart';
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/widgets/despesa/item_despesa.dart";
 
 /// Lista paginada de despesas de um grupo.
 class ListaDespesas extends StatelessWidget {
@@ -36,7 +36,7 @@ class ListaDespesas extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: carregandoMais
                 ? const Center(child: CircularProgressIndicator())
-                : OutlinedButton(onPressed: aoCarregarMais, child: const Text('Carregar mais')),
+                : OutlinedButton(onPressed: aoCarregarMais, child: const Text("Carregar mais")),
           );
         }
 

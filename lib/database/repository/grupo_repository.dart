@@ -1,9 +1,9 @@
-import 'package:drift/drift.dart';
+import "package:drift/drift.dart";
 
-import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
+import "package:allypay_app/database/app_database.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
 
 class GrupoRepository {
   const GrupoRepository(this._db);
@@ -302,7 +302,7 @@ class GrupoRepository {
       id: linha.idRemoto,
       idLocal: linha.idLocal,
       nomeGrupo: linha.nomeGrupo,
-      dono: linha.donoId == null ? null : UsuarioResumo(id: linha.donoId!, nome: linha.donoNome ?? ''),
+      dono: linha.donoId == null ? null : UsuarioResumo(id: linha.donoId!, nome: linha.donoNome ?? ""),
       participantes: participantes,
       estadoSync: linha.estadoSync,
       chaveIdempotencia: linha.chaveIdempotencia,

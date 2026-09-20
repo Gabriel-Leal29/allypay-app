@@ -1,7 +1,7 @@
-import 'package:firebase_messaging/firebase_messaging.dart';
+import "package:firebase_messaging/firebase_messaging.dart";
 
-import 'package:allypay_app/core/push/mensageria_push.dart';
-import 'package:allypay_app/model/notificacao/mensagem_push.dart';
+import "package:allypay_app/core/push/mensageria_push.dart";
+import "package:allypay_app/model/notificacao/mensagem_push.dart";
 
 class MensageriaFirebase implements MensageriaPush {
   const MensageriaFirebase(this._fcm);

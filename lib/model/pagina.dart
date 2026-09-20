@@ -1,4 +1,4 @@
-import 'package:allypay_app/core/utils/json_parse.dart';
+import "package:allypay_app/core/utils/json_parse.dart";
 
 /// Freio contra laço infinito se a API nunca disser que é a última página.
 /// 50 × 20 = 1.000 itens, bem acima do uso real.
@@ -38,16 +38,16 @@ class Pagina<T> {
   /// O `itemFromJson` sabe ler cada elemento — é o que torna o envelope
   /// reaproveitável por qualquer lista da API.
   factory Pagina.fromJson(Map<String, dynamic> json, T Function(Map<String, dynamic>) itemFromJson) {
-    final itens = json['content'] as List<dynamic>? ?? const [];
+    final itens = json["content"] as List<dynamic>? ?? const [];
     return Pagina(
       content: itens.map((e) => itemFromJson(e as Map<String, dynamic>)).toList(),
-      page: JsonParse.inteiro(json['page']),
-      size: JsonParse.inteiro(json['size']),
-      totalElements: JsonParse.inteiro(json['totalElements']),
-      totalPages: JsonParse.inteiro(json['totalPages']),
+      page: JsonParse.inteiro(json["page"]),
+      size: JsonParse.inteiro(json["size"]),
+      totalElements: JsonParse.inteiro(json["totalElements"]),
+      totalPages: JsonParse.inteiro(json["totalPages"]),
       // Na dúvida, "página única": evita paginar no vazio se o campo faltar.
-      first: json['first'] as bool? ?? true,
-      last: json['last'] as bool? ?? true,
+      first: json["first"] as bool? ?? true,
+      last: json["last"] as bool? ?? true,
     );
   }
 }

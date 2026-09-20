@@ -1,7 +1,7 @@
 enum StatusPagamento {
-  aguardandoConfirmacao('AGUARDANDO_CONFIRMACAO', 'Aguardando confirmação'),
-  confirmado('CONFIRMADO', 'Confirmado'),
-  rejeitado('REJEITADO', 'Rejeitado');
+  aguardandoConfirmacao("AGUARDANDO_CONFIRMACAO", "Aguardando confirmação"),
+  confirmado("CONFIRMADO", "Confirmado"),
+  rejeitado("REJEITADO", "Rejeitado");
 
   const StatusPagamento(this.valorApi, this.rotulo);
 

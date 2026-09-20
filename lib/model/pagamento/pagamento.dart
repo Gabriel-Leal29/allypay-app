@@ -1,8 +1,8 @@
-import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/core/utils/json_parse.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/pagamento/status_pagamento.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
+import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/core/utils/json_parse.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/pagamento/status_pagamento.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
 
 class Pagamento {
   const Pagamento({
@@ -91,14 +91,14 @@ class Pagamento {
 
   factory Pagamento.fromJson(Map<String, dynamic> json) {
     return Pagamento(
-      id: JsonParse.inteiro(json['id']),
-      valor: JsonParse.decimal(json['valor']),
-      data: Formatters.dataDaApi(json['data'] as String),
-      grupoId: JsonParse.inteiro(json['grupoId']),
-      grupoNome: json['grupoNome'] as String? ?? '',
-      pagador: UsuarioResumo.fromJson(json['pagador'] as Map<String, dynamic>),
-      recebedor: UsuarioResumo.fromJson(json['recebedor'] as Map<String, dynamic>),
-      status: StatusPagamento.deJson(json['status']),
+      id: JsonParse.inteiro(json["id"]),
+      valor: JsonParse.decimal(json["valor"]),
+      data: Formatters.dataDaApi(json["data"] as String),
+      grupoId: JsonParse.inteiro(json["grupoId"]),
+      grupoNome: json["grupoNome"] as String? ?? "",
+      pagador: UsuarioResumo.fromJson(json["pagador"] as Map<String, dynamic>),
+      recebedor: UsuarioResumo.fromJson(json["recebedor"] as Map<String, dynamic>),
+      status: StatusPagamento.deJson(json["status"]),
     );
   }
 }
