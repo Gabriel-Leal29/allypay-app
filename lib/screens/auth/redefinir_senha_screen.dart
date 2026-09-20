@@ -143,6 +143,7 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
                     Text(
                       "Se houver uma conta com ${widget.email}, enviamos um código de 6 dígitos para esse e-mail.",
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      textAlign: TextAlign.justify,
                     ),
                     const SizedBox(height: 24),
 

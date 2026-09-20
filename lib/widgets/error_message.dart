@@ -17,7 +17,11 @@ class ErrorMessage extends StatelessWidget {
           Icon(Icons.error_outline, size: 20, color: scheme.onErrorContainer),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(mensagem, style: TextStyle(color: scheme.onErrorContainer)),
+            child: Text(
+              mensagem,
+              style: TextStyle(color: scheme.onErrorContainer),
+              textAlign: TextAlign.justify,
+            ),
           ),
         ],
       ),

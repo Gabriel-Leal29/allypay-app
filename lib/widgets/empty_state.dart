@@ -28,7 +28,7 @@ class EmptyState extends StatelessWidget {
             Text(
               mensagem,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
+              textAlign: TextAlign.justify,
             ),
             if (acao != null) ...[const SizedBox(height: 24), acao!],
           ],

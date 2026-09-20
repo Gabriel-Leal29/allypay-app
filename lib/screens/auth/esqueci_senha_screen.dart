@@ -93,6 +93,7 @@ class _EsqueciSenhaScreenState extends State<EsqueciSenhaScreen> {
                     Text(
                       "Informe o e-mail da sua conta e enviaremos um código de 6 dígitos para você criar uma senha nova.",
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      textAlign: TextAlign.justify,
                     ),
                     const SizedBox(height: 24),
 

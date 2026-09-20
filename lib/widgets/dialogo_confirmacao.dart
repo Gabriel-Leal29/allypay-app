@@ -15,7 +15,7 @@ Future<bool> confirmarAcao(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(titulo),
-      content: Text(mensagem),
+      content: Text(mensagem, textAlign: TextAlign.justify),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Cancelar")),
         FilledButton(
