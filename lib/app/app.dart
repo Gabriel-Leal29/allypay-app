@@ -1,36 +1,36 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:flutter_localizations/flutter_localizations.dart";
+import "package:go_router/go_router.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/app/notificacoes_push.dart';
-import 'package:allypay_app/core/network/auth_interceptor.dart';
-import 'package:allypay_app/core/network/conexao_interceptor.dart';
-import 'package:allypay_app/core/network/dio_client.dart';
-import 'package:allypay_app/core/push/mensageria_push.dart';
-import 'package:allypay_app/core/storage/auth_storage.dart';
-import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/database/repository/despesa_repository.dart';
-import 'package:allypay_app/database/repository/grupo_repository.dart';
-import 'package:allypay_app/database/repository/pagamento_repository.dart';
-import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
-import 'package:allypay_app/providers/auth_provider.dart';
-import 'package:allypay_app/providers/conexao_provider.dart';
-import 'package:allypay_app/service/api/auth_api.dart';
-import 'package:allypay_app/service/api/despesa_api.dart';
-import 'package:allypay_app/service/api/dispositivo_api.dart';
-import 'package:allypay_app/service/api/grupo_api.dart';
-import 'package:allypay_app/service/api/pagamento_api.dart';
-import 'package:allypay_app/service/api/usuario_api.dart';
-import 'package:allypay_app/service/dashboard_service.dart';
-import 'package:allypay_app/service/despesa_service.dart';
-import 'package:allypay_app/service/grupo_service.dart';
-import 'package:allypay_app/service/notificacao_service.dart';
-import 'package:allypay_app/service/pagamento_service.dart';
-import 'package:allypay_app/service/perfil_service.dart';
-import 'package:allypay_app/service/resumo_service.dart';
-import 'package:allypay_app/app/router.dart';
-import 'package:allypay_app/app/theme/app_theme.dart';
+import "package:allypay_app/app/notificacoes_push.dart";
+import "package:allypay_app/core/network/auth_interceptor.dart";
+import "package:allypay_app/core/network/conexao_interceptor.dart";
+import "package:allypay_app/core/network/dio_client.dart";
+import "package:allypay_app/core/push/mensageria_push.dart";
+import "package:allypay_app/core/storage/auth_storage.dart";
+import "package:allypay_app/database/app_database.dart";
+import "package:allypay_app/database/repository/despesa_repository.dart";
+import "package:allypay_app/database/repository/grupo_repository.dart";
+import "package:allypay_app/database/repository/pagamento_repository.dart";
+import "package:allypay_app/database/repository/sincronizacao_repository.dart";
+import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/providers/conexao_provider.dart";
+import "package:allypay_app/service/api/auth_api.dart";
+import "package:allypay_app/service/api/despesa_api.dart";
+import "package:allypay_app/service/api/dispositivo_api.dart";
+import "package:allypay_app/service/api/grupo_api.dart";
+import "package:allypay_app/service/api/pagamento_api.dart";
+import "package:allypay_app/service/api/usuario_api.dart";
+import "package:allypay_app/service/dashboard_service.dart";
+import "package:allypay_app/service/despesa_service.dart";
+import "package:allypay_app/service/grupo_service.dart";
+import "package:allypay_app/service/notificacao_service.dart";
+import "package:allypay_app/service/pagamento_service.dart";
+import "package:allypay_app/service/perfil_service.dart";
+import "package:allypay_app/service/resumo_service.dart";
+import "package:allypay_app/app/router.dart";
+import "package:allypay_app/app/theme/app_theme.dart";
 
 class AllyPayApp extends StatefulWidget {
   const AllyPayApp({super.key, this.mensageria});
@@ -151,14 +151,14 @@ class _AllyPayAppState extends State<AllyPayApp> {
         Provider.value(value: _push),
       ],
       child: MaterialApp.router(
-        title: 'AllyPay',
+        title: "AllyPay",
         scaffoldMessengerKey: _messenger,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.system,
-        locale: const Locale('pt', 'BR'),
-        supportedLocales: const [Locale('pt', 'BR')],
+        locale: const Locale("pt", "BR"),
+        supportedLocales: const [Locale("pt", "BR")],
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,

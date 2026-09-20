@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 /// Card pequeno de um número do resumo (rótulo + valor já formatado).
 class CardNumero extends StatelessWidget {

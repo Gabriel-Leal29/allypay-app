@@ -1,16 +1,16 @@
-import 'package:intl/intl.dart';
+import "package:intl/intl.dart";
 
 /// Formatação pt-BR de dinheiro e datas.
 ///
 /// Valores monetários são `BigDecimal` no back e chegam do JSON como `num` ou
 /// `String`.
 abstract final class Formatters {
-  static final NumberFormat _moeda = NumberFormat.currency(locale: 'pt_BR', symbol: r'R$');
-  static final NumberFormat _valorSimples = NumberFormat('#,##0.00', 'pt_BR');
+  static final NumberFormat _moeda = NumberFormat.currency(locale: "pt_BR", symbol: r"R$");
+  static final NumberFormat _valorSimples = NumberFormat("#,##0.00", "pt_BR");
 
-  static final DateFormat _diaMes = DateFormat('dd/MM', 'pt_BR');
-  static final DateFormat _dataCompleta = DateFormat('dd/MM/yyyy', 'pt_BR');
-  static final DateFormat _dataApi = DateFormat('yyyy-MM-dd');
+  static final DateFormat _diaMes = DateFormat("dd/MM", "pt_BR");
+  static final DateFormat _dataCompleta = DateFormat("dd/MM/yyyy", "pt_BR");
+  static final DateFormat _dataApi = DateFormat("yyyy-MM-dd");
 
   static String dinheiro(num valor) => _moeda.format(valor);
 
@@ -33,12 +33,12 @@ abstract final class Formatters {
   /// (`120.50`), então `1.234` sem centavos vira `1,234`; digitar milhar sem
   /// centavos é raro o bastante para não valer uma máscara de entrada.
   static double? valorDeTexto(String texto) {
-    var limpo = texto.trim().replaceAll(RegExp(r'[^\d,.]'), '');
+    var limpo = texto.trim().replaceAll(RegExp(r"[^\d,.]"), "");
     if (limpo.isEmpty) {
       return null;
     }
-    if (limpo.contains(',')) {
-      limpo = limpo.replaceAll('.', '').replaceAll(',', '.');
+    if (limpo.contains(",")) {
+      limpo = limpo.replaceAll(".", "").replaceAll(",", ".");
     }
     return double.tryParse(limpo);
   }

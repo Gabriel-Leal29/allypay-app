@@ -1,16 +1,16 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/datas.dart';
-import 'package:allypay_app/core/utils/identificador.dart';
-import 'package:allypay_app/database/repository/despesa_repository.dart';
-import 'package:allypay_app/database/repository/grupo_repository.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/despesa/categoria.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/model/pagina.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
-import 'package:allypay_app/service/api/despesa_api.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/datas.dart";
+import "package:allypay_app/core/utils/identificador.dart";
+import "package:allypay_app/database/repository/despesa_repository.dart";
+import "package:allypay_app/database/repository/grupo_repository.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/despesa/categoria.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/model/pagina.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
+import "package:allypay_app/service/api/despesa_api.dart";
 
 class DespesaService {
   const DespesaService(this._despesaApi, this._despesasRepository, this._gruposRepository);
@@ -107,7 +107,7 @@ class DespesaService {
   }) async {
     final atual = await _despesasRepository.buscarDespesaPorIdLocal(idLocal);
     if (atual == null) {
-      throw ApiException.inesperada(StateError('Despesa nao esta no cache do aparelho.'));
+      throw ApiException.inesperada(StateError("Despesa nao esta no cache do aparelho."));
     }
 
     final atualizada = await _despesasRepository.salvarEdicaoDaDespesa(
@@ -228,7 +228,7 @@ class DespesaService {
         await enviarPendente(pendente);
       } on ApiException catch (e) {
         // Um item recusado não pode travar a fila inteira.
-        debugPrint('Despesa ${pendente.idLocal} não subiu: ${e.message}');
+        debugPrint("Despesa ${pendente.idLocal} não subiu: ${e.message}");
       }
     }
   }

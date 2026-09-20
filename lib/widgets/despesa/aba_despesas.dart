@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/providers/despesas_provider.dart';
-import 'package:allypay_app/widgets/despesa/lista_despesas.dart';
-import 'package:allypay_app/widgets/despesa/nenhuma_despesa.dart';
-import 'package:allypay_app/widgets/erro_carregamento.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/providers/despesas_provider.dart";
+import "package:allypay_app/widgets/despesa/lista_despesas.dart";
+import "package:allypay_app/widgets/despesa/nenhuma_despesa.dart";
+import "package:allypay_app/widgets/erro_carregamento.dart";
 
 /// Aba "Despesas" do detalhe do grupo: os quatro estados da lista.
 class AbaDespesas extends StatelessWidget {
@@ -33,7 +33,7 @@ class AbaDespesas extends StatelessWidget {
       DespesasStatus.carregando => const Center(child: CircularProgressIndicator()),
       DespesasStatus.erro => ErroCarregamento(
         erro: despesas.erro!,
-        tituloPadrao: 'Não foi possível carregar as despesas',
+        tituloPadrao: "Não foi possível carregar as despesas",
         aoTentarNovamente: () => context.read<DespesasProvider>().carregar(),
       ),
       DespesasStatus.pronto => RefreshIndicator(
@@ -62,7 +62,7 @@ class AbaDespesas extends StatelessWidget {
       }
       _avisar(context, e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao atualizar as despesas: $e');
+      debugPrint("Erro inesperado ao atualizar as despesas: $e");
       if (!context.mounted) {
         return;
       }
@@ -79,7 +79,7 @@ class AbaDespesas extends StatelessWidget {
       }
       _avisar(context, e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao carregar mais despesas: $e');
+      debugPrint("Erro inesperado ao carregar mais despesas: $e");
       if (!context.mounted) {
         return;
       }

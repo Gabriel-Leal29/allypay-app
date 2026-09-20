@@ -1,9 +1,9 @@
-import 'package:allypay_app/core/utils/dinheiro.dart';
-import 'package:allypay_app/model/dashboard/dashboard_resumo.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/model/grupo/calculadora_resumo.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/model/pagamento/pagamento.dart';
+import "package:allypay_app/core/utils/dinheiro.dart";
+import "package:allypay_app/model/dashboard/dashboard_resumo.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/model/grupo/calculadora_resumo.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/model/pagamento/pagamento.dart";
 
 typedef DadosDoGrupo = ({Grupo grupo, List<Despesa> despesas, List<Pagamento> pagamentos});
 

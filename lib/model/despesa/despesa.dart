@@ -1,8 +1,8 @@
-import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/core/utils/json_parse.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/despesa/categoria.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
+import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/core/utils/json_parse.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/despesa/categoria.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
 
 /// Sentinela do [Despesa.copyWith]: separa "não passei" de "passei null".
 const Object _naoInformada = Object();
@@ -108,17 +108,17 @@ class Despesa {
   }
 
   factory Despesa.fromJson(Map<String, dynamic> json) {
-    final divididaPor = json['participantesIds'] as List<dynamic>? ?? const [];
+    final divididaPor = json["participantesIds"] as List<dynamic>? ?? const [];
 
     return Despesa(
-      id: JsonParse.inteiro(json['id']),
-      descricao: json['descricao'] as String? ?? '',
-      valor: JsonParse.decimal(json['valor']),
-      data: Formatters.dataDaApi(json['data'] as String),
-      categoria: Categoria.deJson(json['categoria']),
-      grupoId: JsonParse.inteiro(json['grupoId']),
-      grupoNome: json['grupoNome'] as String? ?? '',
-      pagoPor: UsuarioResumo.fromJson(json['pagoPor'] as Map<String, dynamic>),
+      id: JsonParse.inteiro(json["id"]),
+      descricao: json["descricao"] as String? ?? "",
+      valor: JsonParse.decimal(json["valor"]),
+      data: Formatters.dataDaApi(json["data"] as String),
+      categoria: Categoria.deJson(json["categoria"]),
+      grupoId: JsonParse.inteiro(json["grupoId"]),
+      grupoNome: json["grupoNome"] as String? ?? "",
+      pagoPor: UsuarioResumo.fromJson(json["pagoPor"] as Map<String, dynamic>),
       participantesIds: divididaPor.map(JsonParse.inteiro).whereType<int>().toList(),
     );
   }

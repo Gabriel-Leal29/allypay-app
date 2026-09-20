@@ -1,12 +1,12 @@
 enum Categoria {
-  alimentacao('ALIMENTACAO', 'Alimentação', '🍽️'),
-  transporte('TRANSPORTE', 'Transporte', '🚗'),
-  moradia('MORADIA', 'Moradia', '🏠'),
-  lazer('LAZER', 'Lazer', '🎉'),
-  mercado('MERCADO', 'Mercado', '🛒'),
-  contas('CONTAS', 'Contas', '🧾'),
-  saude('SAUDE', 'Saúde', '🏥'),
-  outros('OUTROS', 'Outros', '📦');
+  alimentacao("ALIMENTACAO", "Alimentação", "🍽️"),
+  transporte("TRANSPORTE", "Transporte", "🚗"),
+  moradia("MORADIA", "Moradia", "🏠"),
+  lazer("LAZER", "Lazer", "🎉"),
+  mercado("MERCADO", "Mercado", "🛒"),
+  contas("CONTAS", "Contas", "🧾"),
+  saude("SAUDE", "Saúde", "🏥"),
+  outros("OUTROS", "Outros", "📦");
 
   const Categoria(this.valorApi, this.rotulo, this.emoji);
 

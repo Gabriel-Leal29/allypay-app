@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/widgets/avatar_iniciais.dart';
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/widgets/avatar_iniciais.dart";
 
 class ItemParticipante extends StatelessWidget {
   const ItemParticipante({
@@ -36,7 +36,7 @@ class ItemParticipante extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    ehVoce ? '${participante.nome} (você)' : participante.nome,
+                    ehVoce ? "${participante.nome} (você)" : participante.nome,
                     style: theme.textTheme.bodyLarge,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -45,7 +45,7 @@ class ItemParticipante extends StatelessWidget {
                   // novas, mas continua aqui e no histórico.
                   if (!participante.ativo)
                     Text(
-                      'Conta excluída',
+                      "Conta excluída",
                       style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                 ],
@@ -55,7 +55,7 @@ class ItemParticipante extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
-                  'Dono',
+                  "Dono",
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w600,
@@ -66,7 +66,7 @@ class ItemParticipante extends StatelessWidget {
               IconButton(
                 onPressed: aoRemover,
                 icon: const Icon(Icons.person_remove_outlined),
-                tooltip: 'Remover do grupo',
+                tooltip: "Remover do grupo",
                 color: theme.colorScheme.error,
               ),
           ],

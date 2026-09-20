@@ -1,6 +1,6 @@
-import 'package:dio/dio.dart';
+import "package:dio/dio.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
+import "package:allypay_app/core/network/api_exception.dart";
 
 Future<T> chamarApi<T>(Future<T> Function() acao) async {
   try {

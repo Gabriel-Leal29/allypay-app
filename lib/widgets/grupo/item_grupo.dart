@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/app/theme/app_colors.dart';
-import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/widgets/avatar_iniciais.dart';
-import 'package:allypay_app/widgets/selo_pendente.dart';
+import "package:allypay_app/app/theme/app_colors.dart";
+import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/widgets/avatar_iniciais.dart";
+import "package:allypay_app/widgets/selo_pendente.dart";
 
 class ItemGrupo extends StatelessWidget {
   const ItemGrupo({super.key, required this.grupo, required this.usuarioId, this.saldo, this.onTap, this.aoReenviar});
@@ -64,7 +64,7 @@ class ItemGrupo extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      total == 1 ? '1 participante' : '$total participantes',
+                      total == 1 ? "1 participante" : "$total participantes",
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     if (grupo.pendente) ...[const SizedBox(height: 4), SeloPendente(aoReenviar: aoReenviar)],
@@ -102,7 +102,7 @@ class _ChipSaldo extends StatelessWidget {
 
     final cor = quitado ? theme.colorScheme.onSurfaceVariant : (aReceber ? semanticas.aReceber : semanticas.aPagar);
 
-    final texto = quitado ? 'Quitado' : '${aReceber ? '+' : '−'}${Formatters.dinheiro(saldo.abs())}';
+    final texto = quitado ? "Quitado" : '${aReceber ? '+' : '−'}${Formatters.dinheiro(saldo.abs())}';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -128,7 +128,7 @@ class _SeloDono extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        'Você é o dono',
+        "Você é o dono",
         style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600),
       ),
     );

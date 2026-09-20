@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/validators.dart';
-import 'package:allypay_app/widgets/error_message.dart';
-import 'package:allypay_app/widgets/forms/app_password_field.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/validators.dart";
+import "package:allypay_app/widgets/error_message.dart";
+import "package:allypay_app/widgets/forms/app_password_field.dart";
 
 class FormSenhaSheet extends StatefulWidget {
   const FormSenhaSheet({super.key, required this.aoConfirmar});
@@ -57,17 +57,17 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
     }
     // Trocar pela mesma senha derrubaria todas as sessões à toa.
     if (valor == _atualController.text) {
-      return 'A nova senha deve ser diferente da atual.';
+      return "A nova senha deve ser diferente da atual.";
     }
     return null;
   }
 
   String? _validarConfirmacao(String? valor) {
     if (valor == null || valor.isEmpty) {
-      return 'Repita a nova senha.';
+      return "Repita a nova senha.";
     }
     if (valor != _novaController.text) {
-      return 'As senhas não conferem.';
+      return "As senhas não conferem.";
     }
     return null;
   }
@@ -98,7 +98,7 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
         _salvando = false;
       });
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao alterar a senha: $e');
+      debugPrint("Erro inesperado ao alterar a senha: $e");
       if (!mounted) {
         return;
       }
@@ -133,15 +133,15 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
                 ),
               ),
               const SizedBox(height: 20),
-              Text('Alterar senha', style: theme.textTheme.titleLarge),
+              Text("Alterar senha", style: theme.textTheme.titleLarge),
               const SizedBox(height: 8),
               Text(
-                'Ao trocar a senha, você sairá deste e dos outros aparelhos.',
+                "Ao trocar a senha, você sairá deste e dos outros aparelhos.",
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               AppPasswordField(
-                rotulo: 'Senha atual',
+                rotulo: "Senha atual",
                 controller: _atualController,
                 validator: Validators.senhaAtual,
                 proximoFoco: _focoNova,
@@ -151,8 +151,8 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
               // Não usa o preset `.nova`: ele fixa o validator e perderíamos a
               // checagem de "diferente da atual".
               AppPasswordField(
-                rotulo: 'Nova senha',
-                ajuda: 'Mínimo de 6 caracteres.',
+                rotulo: "Nova senha",
+                ajuda: "Mínimo de 6 caracteres.",
                 controller: _novaController,
                 validator: _validarNova,
                 focusNode: _focoNova,
@@ -161,7 +161,7 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
               ),
               const SizedBox(height: 12),
               AppPasswordField(
-                rotulo: 'Repita a nova senha',
+                rotulo: "Repita a nova senha",
                 controller: _confirmacaoController,
                 validator: _validarConfirmacao,
                 focusNode: _focoConfirmacao,
@@ -174,7 +174,7 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
                 onPressed: _salvando ? null : _confirmar,
                 child: _salvando
                     ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Alterar senha'),
+                    : const Text("Alterar senha"),
               ),
             ],
           ),

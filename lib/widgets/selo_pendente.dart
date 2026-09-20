@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 /// Marca de "ainda não subiu para o servidor", com o atalho de tentar de novo.
 class SeloPendente extends StatelessWidget {
@@ -16,13 +16,13 @@ class SeloPendente extends StatelessWidget {
       children: [
         Icon(Icons.cloud_upload_outlined, size: 14, color: cor),
         const SizedBox(width: 4),
-        Text('Aguardando envio', style: theme.textTheme.labelSmall?.copyWith(color: cor)),
+        Text("Aguardando envio", style: theme.textTheme.labelSmall?.copyWith(color: cor)),
         if (aoReenviar != null)
           IconButton(
             onPressed: aoReenviar,
             icon: const Icon(Icons.refresh_rounded, size: 16),
             color: cor,
-            tooltip: 'Enviar agora',
+            tooltip: "Enviar agora",
             visualDensity: VisualDensity.compact,
             padding: const EdgeInsets.only(left: 4),
             constraints: const BoxConstraints(),

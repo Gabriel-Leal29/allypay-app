@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/model/auth/usuario.dart';
-import 'package:allypay_app/widgets/perfil/avatar_perfil.dart';
+import "package:allypay_app/model/auth/usuario.dart";
+import "package:allypay_app/widgets/perfil/avatar_perfil.dart";
 
 class CabecalhoPerfil extends StatelessWidget {
   const CabecalhoPerfil({super.key, required this.usuario, this.enviandoFoto = false, this.aoTocarNaFoto});
@@ -40,7 +40,7 @@ class CabecalhoPerfil extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          usuario?.nome ?? '—',
+          usuario?.nome ?? "—",
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           textAlign: TextAlign.center,
           maxLines: 2,
@@ -48,7 +48,7 @@ class CabecalhoPerfil extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          usuario?.email ?? '',
+          usuario?.email ?? "",
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           textAlign: TextAlign.center,
           maxLines: 1,

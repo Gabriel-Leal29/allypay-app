@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/core/utils/formatters.dart';
+import "package:allypay_app/core/utils/formatters.dart";
 
 class CampoData extends StatelessWidget {
   const CampoData({super.key, required this.data, required this.aoTocar});
@@ -17,10 +17,10 @@ class CampoData extends StatelessWidget {
       onTap: aoTocar,
       borderRadius: BorderRadius.circular(12),
       child: InputDecorator(
-        decoration: const InputDecoration(labelText: 'Data', prefixIcon: Icon(Icons.event_outlined)),
+        decoration: const InputDecoration(labelText: "Data", prefixIcon: Icon(Icons.event_outlined)),
         // Sem escolha, dizemos "Hoje" em vez de carimbar a data do aparelho —
         // quem define o dia nesse caso é o servidor.
-        child: Text(escolhida == null ? 'Hoje' : Formatters.dataCompleta(escolhida)),
+        child: Text(escolhida == null ? "Hoje" : Formatters.dataCompleta(escolhida)),
       ),
     );
   }

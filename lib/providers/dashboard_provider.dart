@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/service/dashboard_service.dart';
-import 'package:allypay_app/model/dashboard/dashboard_resumo.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/service/dashboard_service.dart";
+import "package:allypay_app/model/dashboard/dashboard_resumo.dart";
 
 enum DashboardStatus { carregando, pronto, erro }
 
@@ -61,7 +61,7 @@ class DashboardProvider extends ChangeNotifier {
   /// Outra tela mexeu em despesa ou acerto. Não vai à rede: a alteração já está
   /// no banco local, e sincronizar tudo é caro demais a cada lançamento.
   void atualizarEmSegundoPlano() {
-    _recalcular().catchError((Object erro) => debugPrint('Dashboard não recalculou: $erro'));
+    _recalcular().catchError((Object erro) => debugPrint("Dashboard não recalculou: $erro"));
   }
 
   Future<void> _recalcular() async {
@@ -82,7 +82,7 @@ class DashboardProvider extends ChangeNotifier {
       _status = DashboardStatus.pronto;
       notifyListeners();
     } on Exception catch (e) {
-      debugPrint('Dashboard local não pôde ser calculado: $e');
+      debugPrint("Dashboard local não pôde ser calculado: $e");
     }
   }
 

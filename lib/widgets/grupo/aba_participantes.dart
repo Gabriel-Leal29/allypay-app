@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/widgets/grupo/item_participante.dart';
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/widgets/grupo/item_participante.dart";
 
 /// Aba "Participantes" do detalhe do grupo: identidade do grupo e quem está
 /// dentro dele.
@@ -33,12 +33,12 @@ class AbaParticipantes extends StatelessWidget {
         const SizedBox(height: 24),
         Row(
           children: [
-            Expanded(child: Text('Participantes', style: theme.textTheme.titleMedium)),
+            Expanded(child: Text("Participantes", style: theme.textTheme.titleMedium)),
             if (podeConvidar)
               TextButton.icon(
                 onPressed: aoAdicionar,
                 icon: const Icon(Icons.person_add_alt),
-                label: const Text('Adicionar'),
+                label: const Text("Adicionar"),
               ),
           ],
         ),
@@ -71,7 +71,7 @@ class _CabecalhoGrupo extends StatelessWidget {
     final total = grupo.participantes.length;
 
     final criadoPor = dono == null
-        ? 'Grupo sem dono definido'
+        ? "Grupo sem dono definido"
         : 'Criado por ${grupo.ehDono(usuarioId) ? 'você' : dono.nome}';
 
     return Card(

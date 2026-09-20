@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/app/theme/app_colors.dart';
-import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/model/grupo/resumo_grupo.dart';
-import 'package:allypay_app/widgets/avatar_iniciais.dart';
+import "package:allypay_app/app/theme/app_colors.dart";
+import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/model/grupo/resumo_grupo.dart";
+import "package:allypay_app/widgets/avatar_iniciais.dart";
 
 /// Como está a conta de uma pessoa: quanto pagou e quanto sobra a receber ou
 /// a pagar.
@@ -19,9 +19,9 @@ class ItemSaldo extends StatelessWidget {
     final semanticas = theme.extension<SemanticColors>()!;
 
     final (cor, rotulo) = switch (participante) {
-      ParticipanteResumo(quitado: true) => (theme.colorScheme.onSurfaceVariant, 'quitado'),
-      ParticipanteResumo(aReceber: true) => (semanticas.aReceber, 'a receber'),
-      _ => (semanticas.aPagar, 'deve'),
+      ParticipanteResumo(quitado: true) => (theme.colorScheme.onSurfaceVariant, "quitado"),
+      ParticipanteResumo(aReceber: true) => (semanticas.aReceber, "a receber"),
+      _ => (semanticas.aPagar, "deve"),
     };
 
     return Card(
@@ -36,13 +36,13 @@ class ItemSaldo extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    ehVoce ? '${participante.usuario.nome} (você)' : participante.usuario.nome,
+                    ehVoce ? "${participante.usuario.nome} (você)" : participante.usuario.nome,
                     style: theme.textTheme.bodyLarge,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    'Pagou ${Formatters.dinheiro(participante.pagou)}',
+                    "Pagou ${Formatters.dinheiro(participante.pagou)}",
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],

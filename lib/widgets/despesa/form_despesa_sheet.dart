@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/core/utils/validators.dart';
-import 'package:allypay_app/model/despesa/categoria.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/widgets/error_message.dart';
-import 'package:allypay_app/widgets/forms/app_text_field.dart';
-import 'package:allypay_app/widgets/forms/campo_data.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/core/utils/validators.dart";
+import "package:allypay_app/model/despesa/categoria.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/widgets/error_message.dart";
+import "package:allypay_app/widgets/forms/app_text_field.dart";
+import "package:allypay_app/widgets/forms/campo_data.dart";
 
 /// O que o formulário devolve pronto para o service.
 typedef DadosDespesa = ({
@@ -138,7 +138,7 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
         _salvando = false;
       });
     } on Exception catch (e) {
-      debugPrint('Erro inesperado no formulário de despesa: $e');
+      debugPrint("Erro inesperado no formulário de despesa: $e");
       if (!mounted) {
         return;
       }
@@ -178,10 +178,10 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
                 const SizedBox(height: 16),
 
                 AppTextField(
-                  rotulo: 'Descrição',
+                  rotulo: "Descrição",
                   controller: _descricaoCtrl,
                   icone: Icons.notes_outlined,
-                  validator: (v) => Validators.obrigatorio(v, 'Descreva a despesa.'),
+                  validator: (v) => Validators.obrigatorio(v, "Descreva a despesa."),
                   proximoFoco: _valorFocus,
                   autofocus: widget.despesa == null,
                 ),
@@ -207,7 +207,7 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
                 ),
                 const SizedBox(height: 20),
 
-                Text('Categoria', style: theme.textTheme.labelLarge),
+                Text("Categoria", style: theme.textTheme.labelLarge),
                 const SizedBox(height: 8),
                 _SeletorCategoria(
                   selecionada: _categoria,

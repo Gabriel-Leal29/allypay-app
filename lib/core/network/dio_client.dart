@@ -1,6 +1,6 @@
-import 'package:dio/dio.dart';
+import "package:dio/dio.dart";
 
-import 'package:allypay_app/core/config/api_config.dart';
+import "package:allypay_app/core/config/api_config.dart";
 
 abstract final class DioClient {
   static Dio create(Interceptor authInterceptor, [Interceptor? conexaoInterceptor]) {

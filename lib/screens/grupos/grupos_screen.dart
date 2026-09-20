@@ -1,19 +1,19 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
 
-import 'package:go_router/go_router.dart';
+import "package:go_router/go_router.dart";
 
-import 'package:allypay_app/app/router.dart';
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/providers/auth_provider.dart';
-import 'package:allypay_app/providers/dashboard_provider.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/providers/grupos_provider.dart';
-import 'package:allypay_app/core/utils/validators.dart';
-import 'package:allypay_app/widgets/erro_carregamento.dart';
-import 'package:allypay_app/widgets/form_texto_sheet.dart';
-import 'package:allypay_app/widgets/grupo/lista_grupos.dart';
-import 'package:allypay_app/widgets/grupo/nenhum_grupo.dart';
+import "package:allypay_app/app/router.dart";
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/providers/dashboard_provider.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/providers/grupos_provider.dart";
+import "package:allypay_app/core/utils/validators.dart";
+import "package:allypay_app/widgets/erro_carregamento.dart";
+import "package:allypay_app/widgets/form_texto_sheet.dart";
+import "package:allypay_app/widgets/grupo/lista_grupos.dart";
+import "package:allypay_app/widgets/grupo/nenhum_grupo.dart";
 
 class GruposScreen extends StatelessWidget {
   const GruposScreen({super.key});
@@ -27,7 +27,7 @@ class GruposScreen extends StatelessWidget {
       }
       _avisar(context, e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao atualizar os grupos: $e');
+      debugPrint("Erro inesperado ao atualizar os grupos: $e");
       if (!context.mounted) {
         return;
       }
@@ -44,7 +44,7 @@ class GruposScreen extends StatelessWidget {
       }
       _avisar(context, e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao carregar mais grupos: $e');
+      debugPrint("Erro inesperado ao carregar mais grupos: $e");
       if (!context.mounted) {
         return;
       }
@@ -60,14 +60,14 @@ class GruposScreen extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      _avisar(context, 'Grupo enviado.');
+      _avisar(context, "Grupo enviado.");
     } on ApiException catch (e) {
       if (!context.mounted) {
         return;
       }
       _avisar(context, e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao reenviar o grupo: $e');
+      debugPrint("Erro inesperado ao reenviar o grupo: $e");
       if (!context.mounted) {
         return;
       }
@@ -81,11 +81,11 @@ class GruposScreen extends StatelessWidget {
 
     final criou = await FormTextoSheet.mostrar(
       context,
-      titulo: 'Novo grupo',
-      rotulo: 'Nome do grupo',
-      textoBotao: 'Criar grupo',
+      titulo: "Novo grupo",
+      rotulo: "Nome do grupo",
+      textoBotao: "Criar grupo",
       icone: Icons.groups_outlined,
-      validator: (v) => Validators.obrigatorio(v, 'Dê um nome ao grupo.'),
+      validator: (v) => Validators.obrigatorio(v, "Dê um nome ao grupo."),
       aoConfirmar: (nome) => grupos.criar(nome),
     );
 
@@ -106,20 +106,20 @@ class GruposScreen extends StatelessWidget {
     final pronto = grupos.status == GruposStatus.pronto;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Grupos')),
+      appBar: AppBar(title: const Text("Grupos")),
       // Sem lista na tela (carregando ou erro) o botão não teria o que fazer.
       floatingActionButton: pronto && !grupos.vazio
           ? FloatingActionButton.extended(
               onPressed: () => _criarGrupo(context),
               icon: const Icon(Icons.add),
-              label: const Text('Novo grupo'),
+              label: const Text("Novo grupo"),
             )
           : null,
       body: switch (grupos.status) {
         GruposStatus.carregando => const Center(child: CircularProgressIndicator()),
         GruposStatus.erro => ErroCarregamento(
           erro: grupos.erro!,
-          tituloPadrao: 'Não foi possível carregar seus grupos',
+          tituloPadrao: "Não foi possível carregar seus grupos",
           aoTentarNovamente: () => context.read<GruposProvider>().carregar(),
         ),
         GruposStatus.pronto => RefreshIndicator(
@@ -134,7 +134,7 @@ class GruposScreen extends StatelessWidget {
                   aoCarregarMais: () => _carregarMais(context),
                   aoAbrir: (grupo) => context.goNamed(
                     AppRoutes.grupoDetalhe,
-                    pathParameters: {AppRoutes.grupoIdParam: '${grupo.idLocal}'},
+                    pathParameters: {AppRoutes.grupoIdParam: "${grupo.idLocal}"},
                   ),
                   aoReenviar: (grupo) => _reenviar(context, grupo),
                   saldoDe: (grupo) => grupos.saldoDe(grupo.idLocal),
