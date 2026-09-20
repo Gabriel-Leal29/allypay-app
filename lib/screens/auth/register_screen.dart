@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:go_router/go_router.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/app/router.dart';
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/validators.dart';
-import 'package:allypay_app/providers/auth_provider.dart';
-import 'package:allypay_app/widgets/error_message.dart';
-import 'package:allypay_app/widgets/forms/app_password_field.dart';
-import 'package:allypay_app/widgets/forms/app_text_field.dart';
+import "package:allypay_app/app/router.dart";
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/validators.dart";
+import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/widgets/error_message.dart";
+import "package:allypay_app/widgets/forms/app_password_field.dart";
+import "package:allypay_app/widgets/forms/app_text_field.dart";
 
 /// Cadastro: nome, e-mail e senha. Em caso de sucesso o usuário já entra —
 /// quem cuida disso é o [AuthProvider.cadastrar].
@@ -68,7 +68,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } on Exception catch (e) {
       // Não veio da API (um plugin, o secure storage): mensagem genérica na
       // tela e o rastro no log.
-      debugPrint('Erro inesperado no cadastro: $e');
+      debugPrint("Erro inesperado no cadastro: $e");
       if (!mounted) {
         return;
       }
@@ -90,7 +90,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final entrando = context.watch<AuthProvider>().entrando;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Criar conta')),
+      appBar: AppBar(title: const Text("Criar conta")),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -103,17 +103,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Só o essencial para começar a dividir despesas.',
+                      "Só o essencial para começar a dividir despesas.",
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 24),
 
                     AppTextField(
-                      rotulo: 'Nome',
+                      rotulo: "Nome",
                       controller: _nomeCtrl,
                       icone: Icons.person_outline,
                       textCapitalization: TextCapitalization.words,
-                      validator: (v) => Validators.obrigatorio(v, 'Informe seu nome.'),
+                      validator: (v) => Validators.obrigatorio(v, "Informe seu nome."),
                       proximoFoco: _emailFocus,
                     ),
                     const SizedBox(height: 16),
@@ -128,10 +128,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       onPressed: entrando ? null : _cadastrar,
                       child: entrando
                           ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('Criar conta'),
+                          : const Text("Criar conta"),
                     ),
                     const SizedBox(height: 8),
-                    TextButton(onPressed: entrando ? null : _irParaLogin, child: const Text('Já tenho conta')),
+                    TextButton(onPressed: entrando ? null : _irParaLogin, child: const Text("Já tenho conta")),
                   ],
                 ),
               ),

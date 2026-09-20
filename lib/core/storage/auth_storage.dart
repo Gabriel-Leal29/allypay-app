@@ -1,18 +1,18 @@
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import "package:flutter_secure_storage/flutter_secure_storage.dart";
 
-import 'package:allypay_app/model/auth/saved_account.dart';
-import 'package:allypay_app/model/auth/usuario.dart';
+import "package:allypay_app/model/auth/saved_account.dart";
+import "package:allypay_app/model/auth/usuario.dart";
 
 class AuthStorage {
   AuthStorage([FlutterSecureStorage? secure]) : _secure = secure ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _secure;
 
-  static const _kAccess = 'auth_access_token';
-  static const _kRefresh = 'auth_refresh_token';
-  static const _kContaId = 'conta_salva_id';
-  static const _kContaNome = 'conta_salva_nome';
-  static const _kContaEmail = 'conta_salva_email';
+  static const _kAccess = "auth_access_token";
+  static const _kRefresh = "auth_refresh_token";
+  static const _kContaId = "conta_salva_id";
+  static const _kContaNome = "conta_salva_nome";
+  static const _kContaEmail = "conta_salva_email";
 
   String? _accessToken;
   String? _refreshToken;
@@ -82,7 +82,7 @@ class AuthStorage {
     }
 
     final idStr = await _secure.read(key: _kContaId);
-    return SavedAccount(id: int.tryParse(idStr ?? ''), nome: nome, email: email);
+    return SavedAccount(id: int.tryParse(idStr ?? ""), nome: nome, email: email);
   }
 
   Future<void> esquecerConta() async {

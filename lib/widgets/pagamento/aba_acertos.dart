@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/model/pagamento/pagamento.dart';
-import 'package:allypay_app/providers/pagamentos_provider.dart';
-import 'package:allypay_app/widgets/erro_carregamento.dart';
-import 'package:allypay_app/widgets/pagamento/lista_acertos.dart';
-import 'package:allypay_app/widgets/pagamento/nenhum_acerto.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/model/pagamento/pagamento.dart";
+import "package:allypay_app/providers/pagamentos_provider.dart";
+import "package:allypay_app/widgets/erro_carregamento.dart";
+import "package:allypay_app/widgets/pagamento/lista_acertos.dart";
+import "package:allypay_app/widgets/pagamento/nenhum_acerto.dart";
 
 /// Aba "Acertos" do detalhe do grupo: os quatro estados da lista.
 class AbaAcertos extends StatelessWidget {
@@ -37,7 +37,7 @@ class AbaAcertos extends StatelessWidget {
       PagamentosStatus.carregando => const Center(child: CircularProgressIndicator()),
       PagamentosStatus.erro => ErroCarregamento(
         erro: pagamentos.erro!,
-        tituloPadrao: 'Não foi possível carregar os acertos',
+        tituloPadrao: "Não foi possível carregar os acertos",
         aoTentarNovamente: () => context.read<PagamentosProvider>().carregar(),
       ),
       PagamentosStatus.pronto => RefreshIndicator(
@@ -69,7 +69,7 @@ class AbaAcertos extends StatelessWidget {
       }
       _avisar(context, e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao atualizar os acertos: $e');
+      debugPrint("Erro inesperado ao atualizar os acertos: $e");
       if (!context.mounted) {
         return;
       }
@@ -86,7 +86,7 @@ class AbaAcertos extends StatelessWidget {
       }
       _avisar(context, e.message);
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao carregar mais acertos: $e');
+      debugPrint("Erro inesperado ao carregar mais acertos: $e");
       if (!context.mounted) {
         return;
       }

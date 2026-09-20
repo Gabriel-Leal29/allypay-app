@@ -30,6 +30,17 @@ linter:
     always_put_control_body_on_new_line: true
     curly_braces_in_flow_control_structures: true
 
+    # Estilo do projeto: string sempre com aspas duplas. O padrão do Dart é o
+    # contrário, então a regra vem desligada e é ligada aqui.
+    prefer_double_quotes: true
+
+analyzer:
+  # Código gerado não segue o estilo do projeto e é reescrito a cada
+  # build_runner: analisá-lo só produziria aviso que ninguém pode corrigir.
+  exclude:
+    - "**/*.g.dart"
+    - "lib/firebase_options.dart"
+
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
 

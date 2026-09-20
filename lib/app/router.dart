@@ -1,59 +1,59 @@
-import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/widgets.dart";
+import "package:go_router/go_router.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
+import "package:allypay_app/model/auth/usuario_resumo.dart";
 
-import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
-import 'package:allypay_app/providers/auth_provider.dart';
-import 'package:allypay_app/providers/confirmacoes_provider.dart';
-import 'package:allypay_app/providers/dashboard_provider.dart';
-import 'package:allypay_app/providers/despesas_provider.dart';
-import 'package:allypay_app/providers/grupo_detalhe_provider.dart';
-import 'package:allypay_app/providers/grupos_provider.dart';
-import 'package:allypay_app/providers/pagamentos_provider.dart';
-import 'package:allypay_app/providers/resumo_provider.dart';
-import 'package:allypay_app/screens/auth/esqueci_senha_screen.dart';
-import 'package:allypay_app/screens/auth/login_screen.dart';
-import 'package:allypay_app/screens/auth/redefinir_senha_screen.dart';
-import 'package:allypay_app/screens/auth/register_screen.dart';
-import 'package:allypay_app/screens/auth/splash_screen.dart';
-import 'package:allypay_app/screens/dashboard/dashboard_screen.dart';
-import 'package:allypay_app/screens/grupos/grupo_detalhe_screen.dart';
-import 'package:allypay_app/screens/grupos/grupos_screen.dart';
-import 'package:allypay_app/screens/perfil/perfil_screen.dart';
-import 'package:allypay_app/service/dashboard_service.dart';
-import 'package:allypay_app/service/despesa_service.dart';
-import 'package:allypay_app/service/grupo_service.dart';
-import 'package:allypay_app/service/pagamento_service.dart';
-import 'package:allypay_app/service/resumo_service.dart';
-import 'package:allypay_app/widgets/scaffold_with_nav_bar.dart';
+import "package:allypay_app/database/repository/sincronizacao_repository.dart";
+import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/providers/confirmacoes_provider.dart";
+import "package:allypay_app/providers/dashboard_provider.dart";
+import "package:allypay_app/providers/despesas_provider.dart";
+import "package:allypay_app/providers/grupo_detalhe_provider.dart";
+import "package:allypay_app/providers/grupos_provider.dart";
+import "package:allypay_app/providers/pagamentos_provider.dart";
+import "package:allypay_app/providers/resumo_provider.dart";
+import "package:allypay_app/screens/auth/esqueci_senha_screen.dart";
+import "package:allypay_app/screens/auth/login_screen.dart";
+import "package:allypay_app/screens/auth/redefinir_senha_screen.dart";
+import "package:allypay_app/screens/auth/register_screen.dart";
+import "package:allypay_app/screens/auth/splash_screen.dart";
+import "package:allypay_app/screens/dashboard/dashboard_screen.dart";
+import "package:allypay_app/screens/grupos/grupo_detalhe_screen.dart";
+import "package:allypay_app/screens/grupos/grupos_screen.dart";
+import "package:allypay_app/screens/perfil/perfil_screen.dart";
+import "package:allypay_app/service/dashboard_service.dart";
+import "package:allypay_app/service/despesa_service.dart";
+import "package:allypay_app/service/grupo_service.dart";
+import "package:allypay_app/service/pagamento_service.dart";
+import "package:allypay_app/service/resumo_service.dart";
+import "package:allypay_app/widgets/scaffold_with_nav_bar.dart";
 
 abstract final class AppRoutes {
-  static const splash = 'splash';
-  static const splashPath = '/splash';
-  static const login = 'login';
-  static const loginPath = '/login';
-  static const registro = 'registro';
-  static const registroPath = '/registro';
-  static const esqueciSenha = 'esqueci-senha';
-  static const esqueciSenhaPath = '/esqueci-senha';
-  static const redefinirSenha = 'redefinir-senha';
-  static const redefinirSenhaPath = '/redefinir-senha';
+  static const splash = "splash";
+  static const splashPath = "/splash";
+  static const login = "login";
+  static const loginPath = "/login";
+  static const registro = "registro";
+  static const registroPath = "/registro";
+  static const esqueciSenha = "esqueci-senha";
+  static const esqueciSenhaPath = "/esqueci-senha";
+  static const redefinirSenha = "redefinir-senha";
+  static const redefinirSenhaPath = "/redefinir-senha";
 
-  static const inicio = 'inicio';
-  static const grupos = 'grupos';
-  static const perfil = 'perfil';
+  static const inicio = "inicio";
+  static const grupos = "grupos";
+  static const perfil = "perfil";
 
   /// Sub-rota da aba, para a bottom bar continuar visível. O id é o **local**:
   /// grupo criado offline precisa abrir antes de existir no servidor.
-  static const grupoDetalhe = 'grupo-detalhe';
-  static const grupoIdParam = 'grupoId';
+  static const grupoDetalhe = "grupo-detalhe";
+  static const grupoIdParam = "grupoId";
 
   /// `?aba=` do detalhe, para o push abrir direto no que avisou.
-  static const abaParam = 'aba';
-  static const abaDespesas = 'despesas';
-  static const abaAcertos = 'acertos';
+  static const abaParam = "aba";
+  static const abaDespesas = "despesas";
+  static const abaAcertos = "acertos";
 }
 
 /// Telas que existem sem sessão. Deslogado, tudo fora daqui cai no login;
@@ -69,13 +69,13 @@ const _rotasDeEntrada = {
 /// Estas rotas só existem autenticadas, então o fallback nunca é usado.
 UsuarioResumo _autorLogado(BuildContext context) {
   final usuario = context.read<AuthProvider>().usuario;
-  return UsuarioResumo(id: usuario?.id ?? 0, nome: usuario?.nome ?? '');
+  return UsuarioResumo(id: usuario?.id ?? 0, nome: usuario?.nome ?? "");
 }
 
 /// `refreshListenable` reavalia o redirect sempre que o status de auth muda.
 GoRouter createRouter(AuthProvider auth) {
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: "/",
     refreshListenable: auth,
     redirect: (context, state) {
       final status = auth.status;
@@ -90,7 +90,7 @@ GoRouter createRouter(AuthProvider auth) {
           return naEntrada ? null : AppRoutes.loginPath;
         // Logado: tira das telas de entrada.
         case AuthStatus.authenticated:
-          return (noSplash || naEntrada) ? '/' : null;
+          return (noSplash || naEntrada) ? "/" : null;
       }
     },
     routes: [
@@ -146,23 +146,23 @@ GoRouter createRouter(AuthProvider auth) {
         ),
         branches: [
           StatefulShellBranch(
-            routes: [GoRoute(path: '/', name: AppRoutes.inicio, builder: (context, state) => const DashboardScreen())],
+            routes: [GoRoute(path: "/", name: AppRoutes.inicio, builder: (context, state) => const DashboardScreen())],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/grupos',
+                path: "/grupos",
                 name: AppRoutes.grupos,
                 builder: (context, state) => const GruposScreen(),
                 routes: [
                   GoRoute(
-                    path: ':${AppRoutes.grupoIdParam}',
+                    path: ":${AppRoutes.grupoIdParam}",
                     name: AppRoutes.grupoDetalhe,
                     // Um provider por grupo aberto, descartado ao voltar.
                     builder: (context, state) {
                       // Id inválido na URL vira id inexistente no banco: a tela
                       // mostra o erro, sem caminho especial.
-                      final id = int.tryParse(state.pathParameters[AppRoutes.grupoIdParam] ?? '') ?? -1;
+                      final id = int.tryParse(state.pathParameters[AppRoutes.grupoIdParam] ?? "") ?? -1;
                       return MultiProvider(
                         providers: [
                           ChangeNotifierProvider(
@@ -191,7 +191,7 @@ GoRouter createRouter(AuthProvider auth) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/perfil', name: AppRoutes.perfil, builder: (context, state) => const PerfilScreen()),
+              GoRoute(path: "/perfil", name: AppRoutes.perfil, builder: (context, state) => const PerfilScreen()),
             ],
           ),
         ],

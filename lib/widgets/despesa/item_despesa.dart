@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/widgets/selo_pendente.dart';
+import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/widgets/selo_pendente.dart";
 
 class ItemDespesa extends StatelessWidget {
   const ItemDespesa({
@@ -30,7 +30,7 @@ class ItemDespesa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final quemPagou = despesa.pagoPor.id == usuarioId ? 'Você' : despesa.pagoPor.nome;
+    final quemPagou = despesa.pagoPor.id == usuarioId ? "Você" : despesa.pagoPor.nome;
 
     return Card(
       child: InkWell(
@@ -63,7 +63,7 @@ class ItemDespesa extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      mostrarGrupo ? '${despesa.grupoNome} · $quemPagou' : quemPagou,
+                      mostrarGrupo ? "${despesa.grupoNome} · $quemPagou" : quemPagou,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

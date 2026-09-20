@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/service/despesa_service.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/despesa/categoria.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/service/despesa_service.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/despesa/categoria.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
 
 enum DespesasStatus { carregando, pronto, erro }
 
@@ -150,7 +150,7 @@ class DespesasProvider extends ChangeNotifier {
 
   /// Novidade chegou por push e já está no cache. Não vai à rede.
   void atualizarEmSegundoPlano() {
-    _recarregarDoBanco().catchError((Object erro) => debugPrint('Despesas não recarregaram: $erro'));
+    _recarregarDoBanco().catchError((Object erro) => debugPrint("Despesas não recarregaram: $erro"));
   }
 
   Future<void> _recarregarDoBanco() async {

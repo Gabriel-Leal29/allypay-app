@@ -1,8 +1,8 @@
-import 'package:drift/drift.dart';
+import "package:drift/drift.dart";
 
-import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/model/pagamento/status_pagamento.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
+import "package:allypay_app/database/app_database.dart";
+import "package:allypay_app/model/pagamento/status_pagamento.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
 
 /// O que atravessa as tabelas do cache: quanta coisa ainda não subiu e a
 /// limpeza geral.
@@ -17,16 +17,16 @@ class SincronizacaoRepository {
   Stream<int> observarPendentes() {
     return _db
         .customSelect(
-          'SELECT '
-          '(SELECT COUNT(*) FROM grupos WHERE estado_sync != ?1) + '
-          '(SELECT COUNT(*) FROM despesas WHERE estado_sync != ?1) + '
-          '(SELECT COUNT(*) FROM pagamentos WHERE estado_sync != ?1) '
-          'AS total',
+          "SELECT "
+          "(SELECT COUNT(*) FROM grupos WHERE estado_sync != ?1) + "
+          "(SELECT COUNT(*) FROM despesas WHERE estado_sync != ?1) + "
+          "(SELECT COUNT(*) FROM pagamentos WHERE estado_sync != ?1) "
+          "AS total",
           variables: [Variable<String>(EstadoSync.sincronizado.name)],
           readsFrom: {_db.grupos, _db.despesas, _db.pagamentos},
         )
         .watchSingle()
-        .map((linha) => linha.read<int>('total'));
+        .map((linha) => linha.read<int>("total"));
   }
 
   /// Quantos acertos esperam a decisão **deste** usuário, somando os grupos.
@@ -35,13 +35,13 @@ class SincronizacaoRepository {
   Stream<int> observarAguardandoMinhaConfirmacao(int usuarioId) {
     return _db
         .customSelect(
-          'SELECT COUNT(*) AS total FROM pagamentos '
-          'WHERE recebedor_id = ?1 AND status = ?2 AND id_remoto IS NOT NULL',
+          "SELECT COUNT(*) AS total FROM pagamentos "
+          "WHERE recebedor_id = ?1 AND status = ?2 AND id_remoto IS NOT NULL",
           variables: [Variable<int>(usuarioId), Variable<String>(StatusPagamento.aguardandoConfirmacao.name)],
           readsFrom: {_db.pagamentos},
         )
         .watchSingle()
-        .map((linha) => linha.read<int>('total'));
+        .map((linha) => linha.read<int>("total"));
   }
 
   Future<void> apagarCacheDoAparelho() {

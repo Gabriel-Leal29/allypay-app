@@ -1,4 +1,4 @@
-import 'package:allypay_app/model/notificacao/tipo_mensagem_push.dart';
+import "package:allypay_app/model/notificacao/tipo_mensagem_push.dart";
 
 /// Notificação recebida, já sem o tipo do SDK.
 class MensagemPush {
@@ -15,7 +15,7 @@ class MensagemPush {
     return MensagemPush(
       titulo: titulo,
       corpo: corpo,
-      tipo: TipoMensagemPush.deData(data['tipo']),
+      tipo: TipoMensagemPush.deData(data["tipo"]),
       grupoRemoto: int.tryParse('${data['grupoId'] ?? ''}'),
     );
   }

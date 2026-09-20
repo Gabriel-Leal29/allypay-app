@@ -1,10 +1,10 @@
-import 'package:drift/drift.dart';
+import "package:drift/drift.dart";
 
-import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/despesa/categoria.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
+import "package:allypay_app/database/app_database.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/despesa/categoria.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
 
 class DespesaRepository {
   const DespesaRepository(this._db);
@@ -60,7 +60,7 @@ class DespesaRepository {
       return null;
     }
     final grupo = await _grupo(linha.grupoLocal);
-    return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '', await _buscarParticipantes(idLocal));
+    return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? "", await _buscarParticipantes(idLocal));
   }
 
   Future<Set<int>> buscarIdsRemotosDasDespesas(int grupoLocal) async {
@@ -109,7 +109,7 @@ class DespesaRepository {
       categoria: categoria,
       grupoId: grupo?.idRemoto,
       grupoLocal: grupoLocal,
-      grupoNome: grupo?.nomeGrupo ?? '',
+      grupoNome: grupo?.nomeGrupo ?? "",
       pagoPor: autor,
       participantesIds: participantesIds,
       estadoSync: EstadoSync.criacaoPendente,

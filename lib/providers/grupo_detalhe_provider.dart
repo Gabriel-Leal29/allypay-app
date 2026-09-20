@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/service/grupo_service.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/service/grupo_service.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
 
 enum GrupoDetalheStatus { carregando, pronto, erro }
 
@@ -56,7 +56,7 @@ class GrupoDetalheProvider extends ChangeNotifier {
       _status = GrupoDetalheStatus.pronto;
       notifyListeners();
     } on Exception catch (e) {
-      debugPrint('Cache do grupo não pôde ser lido: $e');
+      debugPrint("Cache do grupo não pôde ser lido: $e");
     }
   }
 

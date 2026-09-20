@@ -1,10 +1,10 @@
-import 'package:drift/drift.dart';
+import "package:drift/drift.dart";
 
-import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/pagamento/pagamento.dart';
-import 'package:allypay_app/model/pagamento/status_pagamento.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
+import "package:allypay_app/database/app_database.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/pagamento/pagamento.dart";
+import "package:allypay_app/model/pagamento/status_pagamento.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
 
 class PagamentoRepository {
   const PagamentoRepository(this._db);
@@ -50,7 +50,7 @@ class PagamentoRepository {
       return null;
     }
     final grupo = await _grupo(linha.grupoLocal);
-    return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? '');
+    return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? "");
   }
 
   Future<Set<int>> buscarIdsRemotosDosPagamentos(int grupoLocal) async {
@@ -91,7 +91,7 @@ class PagamentoRepository {
       data: data,
       grupoId: grupo?.idRemoto,
       grupoLocal: grupoLocal,
-      grupoNome: grupo?.nomeGrupo ?? '',
+      grupoNome: grupo?.nomeGrupo ?? "",
       pagador: pagador,
       recebedor: recebedor,
       estadoSync: EstadoSync.criacaoPendente,

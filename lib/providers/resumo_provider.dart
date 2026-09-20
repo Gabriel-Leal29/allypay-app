@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/service/resumo_service.dart';
-import 'package:allypay_app/model/grupo/divida.dart';
-import 'package:allypay_app/model/grupo/resumo_grupo.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/service/resumo_service.dart";
+import "package:allypay_app/model/grupo/divida.dart";
+import "package:allypay_app/model/grupo/resumo_grupo.dart";
 
 enum ResumoStatus { carregando, pronto, erro }
 
@@ -61,7 +61,7 @@ class ResumoProvider extends ChangeNotifier {
   /// no banco local, então refazer a conta em cima dele é instantâneo e —
   /// principalmente — funciona offline, que é quando a despesa fica pendente.
   void atualizarEmSegundoPlano() {
-    _recalcular().catchError((Object erro) => debugPrint('Resumo não recalculou: $erro'));
+    _recalcular().catchError((Object erro) => debugPrint("Resumo não recalculou: $erro"));
   }
 
   Future<void> _recalcular() async {
@@ -84,7 +84,7 @@ class ResumoProvider extends ChangeNotifier {
       _status = ResumoStatus.pronto;
       notifyListeners();
     } on Exception catch (e) {
-      debugPrint('Resumo local não pôde ser calculado: $e');
+      debugPrint("Resumo local não pôde ser calculado: $e");
     }
   }
 

@@ -1,12 +1,12 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/identificador.dart';
-import 'package:allypay_app/database/repository/grupo_repository.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/model/pagina.dart';
-import 'package:allypay_app/service/api/grupo_api.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/identificador.dart";
+import "package:allypay_app/database/repository/grupo_repository.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/model/pagina.dart";
+import "package:allypay_app/service/api/grupo_api.dart";
 
 class GrupoService {
   const GrupoService(this._grupoApi, this._gruposRepository);
@@ -160,7 +160,7 @@ class GrupoService {
         await enviarPendente(pendente);
       } on ApiException catch (e) {
         // Um grupo recusado não pode travar a fila inteira.
-        debugPrint('Grupo ${pendente.idLocal} não subiu: ${e.message}');
+        debugPrint("Grupo ${pendente.idLocal} não subiu: ${e.message}");
       }
     }
   }
@@ -176,7 +176,7 @@ class GrupoService {
   Future<Grupo> _exigirCache(int idLocal) async {
     final grupo = await _gruposRepository.buscarGrupoPorIdLocal(idLocal);
     if (grupo == null) {
-      throw ApiException.inesperada(StateError('Grupo nao esta no cache do aparelho.'));
+      throw ApiException.inesperada(StateError("Grupo nao esta no cache do aparelho."));
     }
     return grupo;
   }
@@ -186,7 +186,7 @@ class GrupoService {
     if (idRemoto == null) {
       throw const ApiException(
         tipo: TipoFalha.semConexao,
-        message: 'Este grupo ainda não subiu. Conecte-se e tente de novo.',
+        message: "Este grupo ainda não subiu. Conecte-se e tente de novo.",
       );
     }
     return idRemoto;

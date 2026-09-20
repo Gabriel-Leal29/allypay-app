@@ -1,4 +1,4 @@
-import 'package:allypay_app/model/auth/usuario.dart';
+import "package:allypay_app/model/auth/usuario.dart";
 
 /// Conta lembrada no aparelho para o card "toque para entrar" da tela de login.
 ///
@@ -18,6 +18,6 @@ class SavedAccount {
   /// Primeira letra do nome para o avatar do card (fallback: "?").
   String get inicial {
     final limpo = nome.trim();
-    return limpo.isEmpty ? '?' : limpo.substring(0, 1).toUpperCase();
+    return limpo.isEmpty ? "?" : limpo.substring(0, 1).toUpperCase();
   }
 }

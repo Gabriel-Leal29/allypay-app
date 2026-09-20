@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 /// Empty state amigável padrão do app: ícone na cor da marca, título e
 /// mensagem de apoio.

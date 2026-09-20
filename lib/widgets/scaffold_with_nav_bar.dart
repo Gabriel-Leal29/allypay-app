@@ -1,14 +1,14 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:go_router/go_router.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/app/notificacoes_push.dart';
-import 'package:allypay_app/providers/confirmacoes_provider.dart';
-import 'package:allypay_app/providers/dashboard_provider.dart';
-import 'package:allypay_app/providers/grupos_provider.dart';
-import 'package:allypay_app/widgets/faixa_conexao.dart';
+import "package:allypay_app/app/notificacoes_push.dart";
+import "package:allypay_app/providers/confirmacoes_provider.dart";
+import "package:allypay_app/providers/dashboard_provider.dart";
+import "package:allypay_app/providers/grupos_provider.dart";
+import "package:allypay_app/widgets/faixa_conexao.dart";
 
 /// Casca com as bottom tabs (Início · Grupos · Perfil) usada pelo
 /// `StatefulShellRoute` do go_router. Cada aba mantém sua própria pilha de
@@ -69,7 +69,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
           initialLocation: index == navigationShell.currentIndex,
         ),
         destinations: [
-          const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Início'),
+          const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: "Início"),
           NavigationDestination(
             icon: Badge.count(
               count: aguardando,
@@ -81,12 +81,12 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
               isLabelVisible: aguardando > 0,
               child: const Icon(Icons.groups),
             ),
-            label: 'Grupos',
+            label: "Grupos",
           ),
           const NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
-            label: 'Perfil',
+            label: "Perfil",
           ),
         ],
       ),

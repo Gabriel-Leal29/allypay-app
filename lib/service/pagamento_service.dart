@@ -1,16 +1,16 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/datas.dart';
-import 'package:allypay_app/core/utils/identificador.dart';
-import 'package:allypay_app/database/repository/grupo_repository.dart';
-import 'package:allypay_app/database/repository/pagamento_repository.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/pagamento/pagamento.dart';
-import 'package:allypay_app/model/pagamento/status_pagamento.dart';
-import 'package:allypay_app/model/pagina.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
-import 'package:allypay_app/service/api/pagamento_api.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/datas.dart";
+import "package:allypay_app/core/utils/identificador.dart";
+import "package:allypay_app/database/repository/grupo_repository.dart";
+import "package:allypay_app/database/repository/pagamento_repository.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/pagamento/pagamento.dart";
+import "package:allypay_app/model/pagamento/status_pagamento.dart";
+import "package:allypay_app/model/pagina.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
+import "package:allypay_app/service/api/pagamento_api.dart";
 
 class PagamentoService {
   const PagamentoService(this._pagamentoApi, this._pagamentosRepository, this._gruposRepository);
@@ -193,7 +193,7 @@ class PagamentoService {
   Future<Pagamento> _decidir(int idLocal, {required bool confirmou}) async {
     final atual = await _pagamentosRepository.buscarPagamentoPorIdLocal(idLocal);
     if (atual == null) {
-      throw ApiException.inesperada(StateError('Acerto nao esta no cache do aparelho.'));
+      throw ApiException.inesperada(StateError("Acerto nao esta no cache do aparelho."));
     }
 
     final decidido = await _pagamentosRepository.salvarDecisaoDoPagamento(atual, confirmou: confirmou);
@@ -224,7 +224,7 @@ class PagamentoService {
         await enviarPendente(pendente);
       } on ApiException catch (e) {
         // Um item recusado não pode travar a fila inteira.
-        debugPrint('Acerto ${pendente.idLocal} não subiu: ${e.message}');
+        debugPrint("Acerto ${pendente.idLocal} não subiu: ${e.message}");
       }
     }
   }

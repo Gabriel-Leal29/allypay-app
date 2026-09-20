@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:image_picker/image_picker.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/validators.dart';
-import 'package:allypay_app/model/auth/usuario.dart';
-import 'package:allypay_app/providers/auth_provider.dart';
-import 'package:allypay_app/providers/conexao_provider.dart';
-import 'package:allypay_app/widgets/form_texto_sheet.dart';
-import 'package:allypay_app/widgets/perfil/acoes_foto_sheet.dart';
-import 'package:allypay_app/widgets/perfil/cabecalho_perfil.dart';
-import 'package:allypay_app/widgets/perfil/excluir_conta_sheet.dart';
-import 'package:allypay_app/widgets/perfil/form_senha_sheet.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/validators.dart";
+import "package:allypay_app/model/auth/usuario.dart";
+import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/providers/conexao_provider.dart";
+import "package:allypay_app/widgets/form_texto_sheet.dart";
+import "package:allypay_app/widgets/perfil/acoes_foto_sheet.dart";
+import "package:allypay_app/widgets/perfil/cabecalho_perfil.dart";
+import "package:allypay_app/widgets/perfil/excluir_conta_sheet.dart";
+import "package:allypay_app/widgets/perfil/form_senha_sheet.dart";
 
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
@@ -30,7 +30,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     if (!context.read<ConexaoProvider>().offline) {
       return false;
     }
-    _avisar('Você precisa de internet para alterar seus dados.');
+    _avisar("Você precisa de internet para alterar seus dados.");
     return true;
   }
 
@@ -42,9 +42,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
     final auth = context.read<AuthProvider>();
     final salvou = await FormTextoSheet.mostrar(
       context,
-      titulo: 'Editar nome',
-      rotulo: 'Seu nome',
-      textoBotao: 'Salvar',
+      titulo: "Editar nome",
+      rotulo: "Seu nome",
+      textoBotao: "Salvar",
       icone: Icons.person_outline,
       valorInicial: usuario.nome,
       validator: Validators.nome,
@@ -53,7 +53,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     );
 
     if (salvou == true && mounted) {
-      _avisar('Nome atualizado.');
+      _avisar("Nome atualizado.");
     }
   }
 
@@ -79,12 +79,12 @@ class _PerfilScreenState extends State<PerfilScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('Senha alterada'),
+        title: const Text("Senha alterada"),
         content: const Text(
-          'Por segurança, todas as sessões foram encerradas. '
-          'Entre novamente com a senha nova.',
+          "Por segurança, todas as sessões foram encerradas. "
+          "Entre novamente com a senha nova.",
         ),
-        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Entendi'))],
+        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text("Entendi"))],
       ),
     );
 
@@ -111,7 +111,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
       if (acao == AcaoFoto.remover) {
         await auth.removerFoto();
         if (mounted) {
-          _avisar('Foto removida.');
+          _avisar("Foto removida.");
         }
         return;
       }
@@ -130,14 +130,14 @@ class _PerfilScreenState extends State<PerfilScreen> {
 
       await auth.enviarFoto(imagem.path);
       if (mounted) {
-        _avisar('Foto atualizada.');
+        _avisar("Foto atualizada.");
       }
     } on ApiException catch (e) {
       if (mounted) {
         _avisar(e.message);
       }
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao alterar a foto: $e');
+      debugPrint("Erro inesperado ao alterar a foto: $e");
       if (mounted) {
         _avisar(ApiException.mensagemPadrao(TipoFalha.desconhecido));
       }
@@ -152,11 +152,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sair da conta?'),
-        content: const Text('Você precisará entrar novamente para usar o app.'),
+        title: const Text("Sair da conta?"),
+        content: const Text("Você precisará entrar novamente para usar o app."),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Sair')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Cancelar")),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text("Sair")),
         ],
       ),
     );
@@ -176,23 +176,23 @@ class _PerfilScreenState extends State<PerfilScreen> {
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Excluir sua conta?'),
+        title: const Text("Excluir sua conta?"),
         content: const Text(
-          'Seus dados pessoais são apagados e esta conta deixa de existir — '
-          'não dá para voltar atrás.\n\n'
-          'As despesas e acertos que você dividiu continuam nos grupos, para '
-          'as contas dos outros participantes não mudarem. Grupos em que você '
-          'era a única pessoa são encerrados.',
+          "Seus dados pessoais são apagados e esta conta deixa de existir — "
+          "não dá para voltar atrás.\n\n"
+          "As despesas e acertos que você dividiu continuam nos grupos, para "
+          "as contas dos outros participantes não mudarem. Grupos em que você "
+          "era a única pessoa são encerrados.",
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Cancelar")),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
-            child: const Text('Continuar'),
+            child: const Text("Continuar"),
           ),
         ],
       ),
@@ -208,7 +208,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
 
     // O redirect do router leva ao login: a sessão morreu junto com a conta.
     if (excluiu == true && mounted) {
-      _avisar('Conta excluída.');
+      _avisar("Conta excluída.");
     }
   }
 
@@ -224,7 +224,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     final usuario = context.watch<AuthProvider>().usuario;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Perfil')),
+      appBar: AppBar(title: const Text("Perfil")),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -235,15 +235,15 @@ class _PerfilScreenState extends State<PerfilScreen> {
             aoTocarNaFoto: usuario == null ? null : () => _alterarFoto(usuario),
           ),
           const SizedBox(height: 24),
-          const _TituloSecao('Conta'),
+          const _TituloSecao("Conta"),
           const SizedBox(height: 8),
           Card(
             child: Column(
               children: [
                 ListTile(
                   leading: const Icon(Icons.person_outline),
-                  title: const Text('Nome'),
-                  subtitle: Text(usuario?.nome ?? '—'),
+                  title: const Text("Nome"),
+                  subtitle: Text(usuario?.nome ?? "—"),
                   trailing: const Icon(Icons.chevron_right),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   onTap: usuario == null ? null : () => _editarNome(usuario),
@@ -251,8 +251,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
                 const Divider(height: 1, indent: 16, endIndent: 16),
                 ListTile(
                   leading: const Icon(Icons.photo_camera_outlined),
-                  title: const Text('Foto de perfil'),
-                  subtitle: Text(usuario?.fotoUrl == null ? 'Nenhuma foto' : 'Foto definida'),
+                  title: const Text("Foto de perfil"),
+                  subtitle: Text(usuario?.fotoUrl == null ? "Nenhuma foto" : "Foto definida"),
                   trailing: const Icon(Icons.chevron_right),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   onTap: usuario == null ? null : () => _alterarFoto(usuario),
@@ -260,8 +260,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
                 const Divider(height: 1, indent: 16, endIndent: 16),
                 ListTile(
                   leading: const Icon(Icons.lock_outline),
-                  title: const Text('Senha'),
-                  subtitle: const Text('Alterar a senha de acesso'),
+                  title: const Text("Senha"),
+                  subtitle: const Text("Alterar a senha de acesso"),
                   trailing: const Icon(Icons.chevron_right),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   onTap: _trocarSenha,
@@ -273,7 +273,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           FilledButton.tonalIcon(
             onPressed: _sair,
             icon: const Icon(Icons.logout),
-            label: const Text('Sair da conta'),
+            label: const Text("Sair da conta"),
             style: FilledButton.styleFrom(
               backgroundColor: theme.colorScheme.error.withValues(alpha: 0.12),
               foregroundColor: theme.colorScheme.error,
@@ -285,12 +285,12 @@ class _PerfilScreenState extends State<PerfilScreen> {
           TextButton.icon(
             onPressed: _excluirConta,
             icon: const Icon(Icons.delete_forever_outlined, size: 20),
-            label: const Text('Excluir conta'),
+            label: const Text("Excluir conta"),
             style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
           ),
           const SizedBox(height: 12),
           Text(
-            'AllyPay App',
+            "AllyPay App",
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),

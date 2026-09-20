@@ -1,12 +1,12 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/core/push/mensageria_push.dart';
-import 'package:allypay_app/model/notificacao/mensagem_push.dart';
-import 'package:allypay_app/model/notificacao/tipo_mensagem_push.dart';
-import 'package:allypay_app/service/api/dispositivo_api.dart';
-import 'package:allypay_app/service/despesa_service.dart';
-import 'package:allypay_app/service/grupo_service.dart';
-import 'package:allypay_app/service/pagamento_service.dart';
+import "package:allypay_app/core/push/mensageria_push.dart";
+import "package:allypay_app/model/notificacao/mensagem_push.dart";
+import "package:allypay_app/model/notificacao/tipo_mensagem_push.dart";
+import "package:allypay_app/service/api/dispositivo_api.dart";
+import "package:allypay_app/service/despesa_service.dart";
+import "package:allypay_app/service/grupo_service.dart";
+import "package:allypay_app/service/pagamento_service.dart";
 
 /// Quando o aparelho entra e sai da lista de envio do backend, e como uma
 /// notificação vira um grupo do cache.
@@ -35,7 +35,7 @@ class NotificacaoService {
   }
 
   Future<void> registrarTokenRenovado(String token) {
-    final plataforma = defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
+    final plataforma = defaultTargetPlatform == TargetPlatform.iOS ? "ios" : "android";
     return _dispositivoApi.enviarRegistroDeDispositivo(token, plataforma: plataforma);
   }
 

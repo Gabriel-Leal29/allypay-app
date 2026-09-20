@@ -1,17 +1,17 @@
-import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
-import 'package:flutter_test/flutter_test.dart';
+import "package:dio/dio.dart";
+import "package:drift/drift.dart" show Value;
+import "package:drift/native.dart";
+import "package:flutter_test/flutter_test.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/database/repository/despesa_repository.dart';
-import 'package:allypay_app/database/repository/grupo_repository.dart';
-import 'package:allypay_app/database/repository/pagamento_repository.dart';
-import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
-import 'package:allypay_app/service/api/usuario_api.dart';
-import 'package:allypay_app/service/perfil_service.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/database/app_database.dart";
+import "package:allypay_app/database/repository/despesa_repository.dart";
+import "package:allypay_app/database/repository/grupo_repository.dart";
+import "package:allypay_app/database/repository/pagamento_repository.dart";
+import "package:allypay_app/database/repository/sincronizacao_repository.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
+import "package:allypay_app/service/api/usuario_api.dart";
+import "package:allypay_app/service/perfil_service.dart";
 
 class _UsuarioApiFake extends UsuarioApi {
   _UsuarioApiFake() : super(Dio());
@@ -50,7 +50,7 @@ void main() {
     final grupoLocal = await db
         .into(db.grupos)
         .insert(
-          GruposCompanion.insert(idRemoto: const Value(10), nomeGrupo: 'Viagem', estadoSync: EstadoSync.sincronizado),
+          GruposCompanion.insert(idRemoto: const Value(10), nomeGrupo: "Viagem", estadoSync: EstadoSync.sincronizado),
         );
 
     await db
@@ -58,31 +58,31 @@ void main() {
         .insert(
           DespesasCompanion.insert(
             grupoLocal: grupoLocal,
-            descricao: 'Gasolina',
+            descricao: "Gasolina",
             valor: 80,
             data: DateTime(2026, 9, 20),
             pagoPorId: 7,
-            pagoPorNome: 'Gabriel',
+            pagoPorNome: "Gabriel",
             estadoSync: EstadoSync.sincronizado,
           ),
         );
   }
 
-  test('conta excluída leva o cache do aparelho junto', () async {
+  test("conta excluída leva o cache do aparelho junto", () async {
     await cadastrarGrupoComDespesa();
 
-    await service.excluirConta('senha123');
+    await service.excluirConta("senha123");
 
-    expect(api.senhaRecebida, 'senha123');
+    expect(api.senhaRecebida, "senha123");
     expect(await db.select(db.grupos).get(), isEmpty);
     expect(await db.select(db.despesas).get(), isEmpty);
   });
 
-  test('senha errada não apaga nada', () async {
+  test("senha errada não apaga nada", () async {
     await cadastrarGrupoComDespesa();
-    api.falha = const ApiException(tipo: TipoFalha.dadoInvalido, message: 'Senha incorreta.', statusCode: 400);
+    api.falha = const ApiException(tipo: TipoFalha.dadoInvalido, message: "Senha incorreta.", statusCode: 400);
 
-    await expectLater(service.excluirConta('errada'), throwsA(isA<ApiException>()));
+    await expectLater(service.excluirConta("errada"), throwsA(isA<ApiException>()));
 
     expect(await db.select(db.grupos).get(), hasLength(1));
     expect(await db.select(db.despesas).get(), hasLength(1));

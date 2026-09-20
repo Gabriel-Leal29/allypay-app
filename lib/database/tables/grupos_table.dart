@@ -1,8 +1,8 @@
-import 'package:drift/drift.dart';
+import "package:drift/drift.dart";
 
-import 'package:allypay_app/model/sync/estado_sync.dart';
+import "package:allypay_app/model/sync/estado_sync.dart";
 
-@DataClassName('GrupoLinha')
+@DataClassName("GrupoLinha")
 class Grupos extends Table {
   IntColumn get idLocal => integer().autoIncrement()();
   IntColumn get idRemoto => integer().nullable().unique()();

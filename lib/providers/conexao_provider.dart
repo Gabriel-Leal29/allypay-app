@@ -1,8 +1,8 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
+import "package:allypay_app/database/repository/sincronizacao_repository.dart";
 
 /// Estado global do offline: se a API respondeu da última vez e quantos itens
 /// ainda esperam para subir.

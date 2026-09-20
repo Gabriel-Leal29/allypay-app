@@ -1,8 +1,8 @@
-import 'package:dio/dio.dart';
+import "package:dio/dio.dart";
 
-import 'package:allypay_app/core/config/api_config.dart';
-import 'package:allypay_app/core/storage/auth_storage.dart';
-import 'package:allypay_app/model/auth/usuario.dart';
+import "package:allypay_app/core/config/api_config.dart";
+import "package:allypay_app/core/storage/auth_storage.dart";
+import "package:allypay_app/model/auth/usuario.dart";
 
 enum ResultadoRefresh {
   sucesso,
@@ -45,16 +45,16 @@ class AuthInterceptor extends Interceptor {
 
   Future<ResultadoRefresh>? _refreshEmAndamento;
 
-  static const _extraJaTentado = 'auth_retry';
+  static const _extraJaTentado = "auth_retry";
 
-  bool _ehRotaAuth(String path) => path.contains('/auth/');
+  bool _ehRotaAuth(String path) => path.contains("/auth/");
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (!_ehRotaAuth(options.path)) {
       final token = storage.accessToken;
       if (token != null) {
-        options.headers['Authorization'] = 'Bearer $token';
+        options.headers["Authorization"] = "Bearer $token";
       }
     }
     handler.next(options);
@@ -84,7 +84,7 @@ class AuthInterceptor extends Interceptor {
 
     try {
       requisicao.extra[_extraJaTentado] = true;
-      requisicao.headers['Authorization'] = 'Bearer ${storage.accessToken}';
+      requisicao.headers["Authorization"] = "Bearer ${storage.accessToken}";
       final resposta = await _refreshDio.fetch<dynamic>(requisicao);
       return handler.resolve(resposta);
     } on DioException catch (e) {
@@ -106,15 +106,15 @@ class AuthInterceptor extends Interceptor {
 
     try {
       final resposta = await _refreshDio.post<Map<String, dynamic>>(
-        '/auth/refresh',
-        data: {'refreshToken': refreshToken},
+        "/auth/refresh",
+        data: {"refreshToken": refreshToken},
       );
       final data = resposta.data!;
-      await storage.atualizarTokens(access: data['token'] as String, refresh: data['refreshToken'] as String);
+      await storage.atualizarTokens(access: data["token"] as String, refresh: data["refreshToken"] as String);
 
       // O `usuario` da resposta traz uma `fotoUrl` recém-assinada. Descartá-lo
       // deixaria a URL em memória expirar junto com o token antigo.
-      final usuario = data['usuario'];
+      final usuario = data["usuario"];
       if (usuario is Map<String, dynamic>) {
         onSessionRenewed?.call(Usuario.fromJson(usuario));
       }

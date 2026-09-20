@@ -1,17 +1,17 @@
-import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
-import 'package:flutter_test/flutter_test.dart';
+import "package:dio/dio.dart";
+import "package:drift/drift.dart" show Value;
+import "package:drift/native.dart";
+import "package:flutter_test/flutter_test.dart";
 
-import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/database/repository/pagamento_repository.dart';
-import 'package:allypay_app/database/repository/grupo_repository.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/pagamento/pagamento.dart';
-import 'package:allypay_app/model/pagina.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
-import 'package:allypay_app/service/pagamento_service.dart';
-import 'package:allypay_app/service/api/pagamento_api.dart';
+import "package:allypay_app/database/app_database.dart";
+import "package:allypay_app/database/repository/pagamento_repository.dart";
+import "package:allypay_app/database/repository/grupo_repository.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/pagamento/pagamento.dart";
+import "package:allypay_app/model/pagina.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
+import "package:allypay_app/service/pagamento_service.dart";
+import "package:allypay_app/service/api/pagamento_api.dart";
 
 const _grupoRemoto = 10;
 
@@ -46,9 +46,9 @@ Pagamento _pagamento(int id, {double valor = 8.50}) {
     valor: valor,
     data: DateTime(2026, 8, 2),
     grupoId: _grupoRemoto,
-    grupoNome: 'Viagem',
-    pagador: const UsuarioResumo(id: 8, nome: 'Bruna'),
-    recebedor: const UsuarioResumo(id: 7, nome: 'Gabriel'),
+    grupoNome: "Viagem",
+    pagador: const UsuarioResumo(id: 8, nome: "Bruna"),
+    recebedor: const UsuarioResumo(id: 7, nome: "Gabriel"),
   );
 }
 
@@ -73,13 +73,13 @@ void main() {
         .insert(
           GruposCompanion.insert(
             idRemoto: const Value(_grupoRemoto),
-            nomeGrupo: 'Viagem',
+            nomeGrupo: "Viagem",
             estadoSync: EstadoSync.sincronizado,
           ),
         );
   }
 
-  test('sincronizar grava os acertos com pagador e recebedor', () async {
+  test("sincronizar grava os acertos com pagador e recebedor", () async {
     grupoLocal = await cadastrarGrupo();
     api.resposta = [_pagamento(1)];
 
@@ -88,12 +88,12 @@ void main() {
 
     expect(cache, hasLength(1));
     expect(cache.single.valor, 8.50);
-    expect(cache.single.pagador.nome, 'Bruna');
-    expect(cache.single.recebedor.nome, 'Gabriel');
-    expect(cache.single.grupoNome, 'Viagem');
+    expect(cache.single.pagador.nome, "Bruna");
+    expect(cache.single.recebedor.nome, "Gabriel");
+    expect(cache.single.grupoNome, "Viagem");
   });
 
-  test('acerto estornado no servidor sai do cache', () async {
+  test("acerto estornado no servidor sai do cache", () async {
     grupoLocal = await cadastrarGrupo();
     api.resposta = [_pagamento(1), _pagamento(2)];
     await service.sincronizar(grupoLocal);
@@ -105,7 +105,7 @@ void main() {
     expect(cache.map((p) => p.id), [1]);
   });
 
-  test('acerto pendente de envio sobrevive à sincronização', () async {
+  test("acerto pendente de envio sobrevive à sincronização", () async {
     grupoLocal = await cadastrarGrupo();
     await db
         .into(db.pagamentos)
@@ -115,9 +115,9 @@ void main() {
             valor: 30,
             data: DateTime(2026, 8, 3),
             pagadorId: 7,
-            pagadorNome: 'Gabriel',
+            pagadorNome: "Gabriel",
             recebedorId: 8,
-            recebedorNome: 'Bruna',
+            recebedorNome: "Bruna",
             estadoSync: EstadoSync.criacaoPendente,
           ),
         );
@@ -128,8 +128,8 @@ void main() {
     expect(await db.select(db.pagamentos).get(), hasLength(2));
   });
 
-  group('lista em várias páginas', () {
-    test('sincronizar só a primeira página não apaga os acertos das outras', () async {
+  group("lista em várias páginas", () {
+    test("sincronizar só a primeira página não apaga os acertos das outras", () async {
       grupoLocal = await cadastrarGrupo();
       api.resposta = [_pagamento(1), _pagamento(2)];
       await service.sincronizar(grupoLocal);
@@ -143,7 +143,7 @@ void main() {
       expect((await service.lerCache(grupoLocal)).map((p) => p.id), unorderedEquals([1, 2]));
     });
 
-    test('sincronizarTudo apaga o acerto estornado só depois da última página', () async {
+    test("sincronizarTudo apaga o acerto estornado só depois da última página", () async {
       grupoLocal = await cadastrarGrupo();
       api.resposta = [_pagamento(1), _pagamento(2), _pagamento(3)];
       await service.sincronizar(grupoLocal);

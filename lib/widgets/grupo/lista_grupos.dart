@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/widgets/grupo/item_grupo.dart';
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/widgets/grupo/item_grupo.dart";
 
 /// Lista paginada de grupos. O último item vira o botão "Carregar mais" quando
 /// ainda há página seguinte.
@@ -41,7 +41,7 @@ class ListaGrupos extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: carregandoMais
                 ? const Center(child: CircularProgressIndicator())
-                : OutlinedButton(onPressed: aoCarregarMais, child: const Text('Carregar mais')),
+                : OutlinedButton(onPressed: aoCarregarMais, child: const Text("Carregar mais")),
           );
         }
         final grupo = grupos[index];

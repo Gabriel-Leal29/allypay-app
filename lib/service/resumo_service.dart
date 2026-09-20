@@ -1,9 +1,9 @@
-import 'package:allypay_app/model/grupo/calculadora_resumo.dart';
-import 'package:allypay_app/model/grupo/divida.dart';
-import 'package:allypay_app/model/grupo/resumo_grupo.dart';
-import 'package:allypay_app/service/despesa_service.dart';
-import 'package:allypay_app/service/grupo_service.dart';
-import 'package:allypay_app/service/pagamento_service.dart';
+import "package:allypay_app/model/grupo/calculadora_resumo.dart";
+import "package:allypay_app/model/grupo/divida.dart";
+import "package:allypay_app/model/grupo/resumo_grupo.dart";
+import "package:allypay_app/service/despesa_service.dart";
+import "package:allypay_app/service/grupo_service.dart";
+import "package:allypay_app/service/pagamento_service.dart";
 
 typedef Fechamento = ({ResumoGrupo resumo, List<Divida> dividas});
 
@@ -58,7 +58,7 @@ class ResumoService {
 
     final fechamento = await lerCache(idGrupoLocal);
     if (fechamento == null) {
-      throw StateError('Grupo $idGrupoLocal sumiu do cache na sincronização.');
+      throw StateError("Grupo $idGrupoLocal sumiu do cache na sincronização.");
     }
     return fechamento;
   }

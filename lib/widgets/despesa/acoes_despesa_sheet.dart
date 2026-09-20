@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
+import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
 
 enum AcaoDespesa { editar, excluir }
 
@@ -66,8 +66,8 @@ class AcoesDespesaSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${despesa.pagoPor.nome} · '
-                        '${Formatters.dataCompleta(despesa.data)}',
+                        "${despesa.pagoPor.nome} · "
+                        "${Formatters.dataCompleta(despesa.data)}",
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -87,12 +87,12 @@ class AcoesDespesaSheet extends StatelessWidget {
           if (podeEditar) ...[
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: const Text('Editar despesa'),
+              title: const Text("Editar despesa"),
               onTap: () => Navigator.pop(context, AcaoDespesa.editar),
             ),
             ListTile(
               leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
-              title: Text('Excluir despesa', style: TextStyle(color: theme.colorScheme.error)),
+              title: Text("Excluir despesa", style: TextStyle(color: theme.colorScheme.error)),
               onTap: () => Navigator.pop(context, AcaoDespesa.excluir),
             ),
           ] else
@@ -104,7 +104,7 @@ class AcoesDespesaSheet extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Só quem pagou pode editar ou excluir esta despesa.',
+                      "Só quem pagou pode editar ou excluir esta despesa.",
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ),

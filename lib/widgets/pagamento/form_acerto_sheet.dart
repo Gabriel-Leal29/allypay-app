@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/formatters.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/widgets/error_message.dart';
-import 'package:allypay_app/widgets/forms/app_text_field.dart';
-import 'package:allypay_app/widgets/forms/campo_data.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/widgets/error_message.dart";
+import "package:allypay_app/widgets/forms/app_text_field.dart";
+import "package:allypay_app/widgets/forms/campo_data.dart";
 
 /// O que o formulário devolve pronto para o service.
 typedef DadosAcerto = ({UsuarioResumo recebedor, double valor, DateTime? data});
@@ -142,7 +142,7 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
         _salvando = false;
       });
     } on Exception catch (e) {
-      debugPrint('Erro inesperado no formulário de acerto: $e');
+      debugPrint("Erro inesperado no formulário de acerto: $e");
       if (!mounted) {
         return;
       }
@@ -178,23 +178,23 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('Registrar acerto', style: theme.textTheme.titleLarge),
+                Text("Registrar acerto", style: theme.textTheme.titleLarge),
                 const SizedBox(height: 4),
                 Text(
-                  'Quem paga é você. Registre o que já saiu da sua mão.',
+                  "Quem paga é você. Registre o que já saiu da sua mão.",
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 16),
 
                 DropdownButtonFormField<UsuarioResumo>(
                   initialValue: _recebedor,
-                  decoration: const InputDecoration(labelText: 'Quem recebeu', prefixIcon: Icon(Icons.person_outline)),
+                  decoration: const InputDecoration(labelText: "Quem recebeu", prefixIcon: Icon(Icons.person_outline)),
                   items: [
                     for (final candidato in widget.candidatos)
                       DropdownMenuItem(value: candidato, child: Text(candidato.nome)),
                   ],
                   onChanged: (escolhido) => setState(() => _recebedor = escolhido),
-                  validator: (v) => v == null ? 'Escolha quem recebeu.' : null,
+                  validator: (v) => v == null ? "Escolha quem recebeu." : null,
                 ),
                 // Sem ninguém para confirmar do outro lado, o servidor registra
                 // o acerto já confirmado — é assim que a dívida com quem saiu
@@ -218,7 +218,7 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
                   onPressed: _salvando ? null : _confirmar,
                   child: _salvando
                       ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Registrar'),
+                      : const Text("Registrar"),
                 ),
               ],
             ),
@@ -252,7 +252,7 @@ class _AvisoContaExcluida extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Esta pessoa saiu do AllyPay. O acerto entra já confirmado, sem esperar resposta.',
+              "Esta pessoa saiu do AllyPay. O acerto entra já confirmado, sem esperar resposta.",
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),
             ),
           ),
