@@ -66,7 +66,11 @@ class CardSaldo extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(explicacao, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(
+              explicacao,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              textAlign: TextAlign.justify,
+            ),
           ],
         ),
       ),

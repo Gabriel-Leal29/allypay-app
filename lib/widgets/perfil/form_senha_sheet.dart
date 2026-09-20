@@ -138,6 +138,7 @@ class _FormSenhaSheetState extends State<FormSenhaSheet> {
               Text(
                 "Ao trocar a senha, você sairá deste e dos outros aparelhos.",
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                textAlign: TextAlign.justify,
               ),
               const SizedBox(height: 16),
               AppPasswordField(

@@ -83,6 +83,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
         content: const Text(
           "Por segurança, todas as sessões foram encerradas. "
           "Entre novamente com a senha nova.",
+          textAlign: TextAlign.justify,
         ),
         actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text("Entendi"))],
       ),
@@ -153,7 +154,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("Sair da conta?"),
-        content: const Text("Você precisará entrar novamente para usar o app."),
+        content: const Text("Você precisará entrar novamente para usar o app.", textAlign: TextAlign.justify),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Cancelar")),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text("Sair")),
@@ -183,6 +184,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
           "As despesas e acertos que você dividiu continuam nos grupos, para "
           "as contas dos outros participantes não mudarem. Grupos em que você "
           "era a única pessoa são encerrados.",
+          textAlign: TextAlign.justify,
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Cancelar")),

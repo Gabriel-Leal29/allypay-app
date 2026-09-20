@@ -106,6 +106,7 @@ class AcoesDespesaSheet extends StatelessWidget {
                     child: Text(
                       "Só quem pagou pode editar ou excluir esta despesa.",
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      textAlign: TextAlign.justify,
                     ),
                   ),
                 ],

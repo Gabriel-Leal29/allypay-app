@@ -105,6 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Text(
                       "Só o essencial para começar a dividir despesas.",
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      textAlign: TextAlign.justify,
                     ),
                     const SizedBox(height: 24),
 

@@ -141,6 +141,7 @@ class _Conteudo extends StatelessWidget {
           Text(
             "O caminho mais curto para zerar o grupo.",
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            textAlign: TextAlign.justify,
           ),
           const SizedBox(height: 8),
           for (final divida in dividas) ...[
@@ -170,7 +171,13 @@ class _TudoQuitado extends StatelessWidget {
           children: [
             Icon(Icons.check_circle_outline, color: theme.colorScheme.primary, size: 22),
             const SizedBox(width: 12),
-            Expanded(child: Text("Ninguém deve nada. O grupo está quitado.", style: theme.textTheme.bodyMedium)),
+            Expanded(
+              child: Text(
+                "Ninguém deve nada. O grupo está quitado.",
+                style: theme.textTheme.bodyMedium,
+                textAlign: TextAlign.justify,
+              ),
+            ),
           ],
         ),
       ),
@@ -237,6 +244,7 @@ class _AvisoNaoContabilizados extends StatelessWidget {
             child: Text(
               "$quantidade $plural nos saldos — falta o recebedor confirmar.",
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),
+              textAlign: TextAlign.justify,
             ),
           ),
         ],

@@ -183,6 +183,7 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
                 Text(
                   "Quem paga é você. Registre o que já saiu da sua mão.",
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  textAlign: TextAlign.justify,
                 ),
                 const SizedBox(height: 16),
 
@@ -254,6 +255,7 @@ class _AvisoContaExcluida extends StatelessWidget {
             child: Text(
               "Esta pessoa saiu do AllyPay. O acerto entra já confirmado, sem esperar resposta.",
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),
+              textAlign: TextAlign.justify,
             ),
           ),
         ],

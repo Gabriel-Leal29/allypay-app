@@ -107,6 +107,7 @@ class _ExcluirContaSheetState extends State<ExcluirContaSheet> {
               Text(
                 "Depois disso a conta é excluída e não há como voltar atrás.",
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                textAlign: TextAlign.justify,
               ),
               const SizedBox(height: 16),
               AppPasswordField(
