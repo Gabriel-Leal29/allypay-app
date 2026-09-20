@@ -1,6 +1,7 @@
 import 'package:allypay_app/database/repository/despesa_repository.dart';
 import 'package:allypay_app/database/repository/grupo_repository.dart';
 import 'package:allypay_app/database/repository/pagamento_repository.dart';
+import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
 import 'package:allypay_app/model/auth/usuario.dart';
 import 'package:allypay_app/service/api/usuario_api.dart';
 
@@ -11,18 +12,20 @@ import 'package:allypay_app/service/api/usuario_api.dart';
 /// Por isso aqui a API vem primeiro e o banco depois — o inverso do resto do
 /// app, onde grava-se local e sobe-se depois.
 class PerfilService {
-  const PerfilService(this._usuarioApi, this._gruposRepository, this._despesasRepository, this._pagamentosRepository);
+  const PerfilService(
+    this._usuarioApi,
+    this._gruposRepository,
+    this._despesasRepository,
+    this._pagamentosRepository,
+    this._sincronizacaoRepository,
+  );
 
   final UsuarioApi _usuarioApi;
   final GrupoRepository _gruposRepository;
   final DespesaRepository _despesasRepository;
   final PagamentoRepository _pagamentosRepository;
+  final SincronizacaoRepository _sincronizacaoRepository;
 
-  /// O nome do usuário está copiado em quatro tabelas do cache (participantes,
-  /// dono do grupo, "pago por" da despesa e os dois lados do acerto). A
-  /// sincronização reescreveria todas elas, mas só quando cada tela sincroniza:
-  /// atualizar aqui evita o nome antigo aparecer nesse intervalo — e cobre o
-  /// caso de o usuário renomear e perder a rede logo em seguida.
   Future<Usuario> editarNome(String nome) async {
     final atualizado = await _usuarioApi.enviarEdicaoDePerfil(nome.trim());
 
@@ -48,5 +51,10 @@ class PerfilService {
   /// então aqui é só o repasse — quem avisa e desloga é a tela.
   Future<void> alterarSenha({required String senhaAtual, required String senhaNova}) {
     return _usuarioApi.enviarTrocaDeSenha(senhaAtual: senhaAtual, senhaNova: senhaNova);
+  }
+
+  Future<void> excluirConta(String senha) async {
+    await _usuarioApi.enviarExclusaoDaConta(senha);
+    await _sincronizacaoRepository.apagarCacheDoAparelho();
   }
 }
