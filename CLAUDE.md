@@ -10,7 +10,7 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 - Responder em **português**. O usuário commita manualmente (não commitar sem pedido).
 - Mudança grande vai **em fatias pequenas**, uma de cada vez, para ele avaliar cada passo.
 - Sempre **compilar/rodar para verificar** antes de dar a etapa por concluída: `flutter analyze`, `flutter test` e, quando fizer sentido, o app no emulador.
-- **Lint**: `if`/`for`/`while` sempre com chaves, mesmo de uma linha (`always_put_control_body_on_new_line` + `curly_braces_in_flow_control_structures` no `analysis_options.yaml`). Formatação com `page_width: 120`.
+- **Lint**: `if`/`for`/`while` sempre com chaves, mesmo de uma linha (`always_put_control_body_on_new_line` + `curly_braces_in_flow_control_structures`); string sempre com **aspas duplas** (`prefer_double_quotes`). Formatação com `page_width: 120`. Os arquivos gerados (`**/*.g.dart`, `firebase_options.dart`) ficam fora da análise (`analyzer: exclude`), porque o `build_runner` os reescreve fora do estilo do projeto.
 - Commit que só reformata o projeto em massa entra no `.git-blame-ignore-revs`.
 
 ## Backend — como rodar e acessar
