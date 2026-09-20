@@ -1,10 +1,10 @@
-import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
-import 'package:flutter_test/flutter_test.dart';
+import "package:drift/drift.dart" show Value;
+import "package:drift/native.dart";
+import "package:flutter_test/flutter_test.dart";
 
-import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
+import "package:allypay_app/database/app_database.dart";
+import "package:allypay_app/database/repository/sincronizacao_repository.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
 
 void main() {
   late AppDatabase db;
@@ -21,23 +21,23 @@ void main() {
     final grupoLocal = await db
         .into(db.grupos)
         .insert(
-          GruposCompanion.insert(idRemoto: const Value(10), nomeGrupo: 'Viagem', estadoSync: EstadoSync.sincronizado),
+          GruposCompanion.insert(idRemoto: const Value(10), nomeGrupo: "Viagem", estadoSync: EstadoSync.sincronizado),
         );
 
     await db
         .into(db.participantes)
-        .insert(ParticipantesCompanion.insert(grupoLocal: grupoLocal, usuarioId: 7, nome: 'Gabriel'));
+        .insert(ParticipantesCompanion.insert(grupoLocal: grupoLocal, usuarioId: 7, nome: "Gabriel"));
 
     final despesaLocal = await db
         .into(db.despesas)
         .insert(
           DespesasCompanion.insert(
             grupoLocal: grupoLocal,
-            descricao: 'Gasolina',
+            descricao: "Gasolina",
             valor: 80,
             data: DateTime(2026, 9, 20),
             pagoPorId: 7,
-            pagoPorNome: 'Gabriel',
+            pagoPorNome: "Gabriel",
             estadoSync: estadoDaDespesa,
           ),
         );
@@ -54,9 +54,9 @@ void main() {
             valor: 40,
             data: DateTime(2026, 9, 20),
             pagadorId: 8,
-            pagadorNome: 'Bruna',
+            pagadorNome: "Bruna",
             recebedorId: 7,
-            recebedorNome: 'Gabriel',
+            recebedorNome: "Gabriel",
             estadoSync: EstadoSync.sincronizado,
           ),
         );
@@ -70,7 +70,7 @@ void main() {
     expect(await db.select(db.pagamentos).get(), isEmpty);
   }
 
-  test('apagar o cache esvazia as cinco tabelas', () async {
+  test("apagar o cache esvazia as cinco tabelas", () async {
     await encherOCache(estadoDaDespesa: EstadoSync.sincronizado);
 
     await repository.apagarCacheDoAparelho();
@@ -78,7 +78,7 @@ void main() {
     await esperarCacheVazio();
   });
 
-  test('o que está pendente também sai: é do usuário que saiu', () async {
+  test("o que está pendente também sai: é do usuário que saiu", () async {
     await encherOCache(estadoDaDespesa: EstadoSync.criacaoPendente);
 
     await repository.apagarCacheDoAparelho();
@@ -86,7 +86,7 @@ void main() {
     await esperarCacheVazio();
   });
 
-  test('apagar o cache vazio não quebra', () async {
+  test("apagar o cache vazio não quebra", () async {
     await repository.apagarCacheDoAparelho();
 
     await esperarCacheVazio();

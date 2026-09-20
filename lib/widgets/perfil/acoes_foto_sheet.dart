@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 enum AcaoFoto { camera, galeria, remover }
 
@@ -31,18 +31,18 @@ class AcoesFotoSheet extends StatelessWidget {
           const SizedBox(height: 16),
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Tirar foto'),
+            title: const Text("Tirar foto"),
             onTap: () => Navigator.pop(context, AcaoFoto.camera),
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Escolher da galeria'),
+            title: const Text("Escolher da galeria"),
             onTap: () => Navigator.pop(context, AcaoFoto.galeria),
           ),
           if (temFoto)
             ListTile(
               leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
-              title: Text('Remover foto', style: TextStyle(color: theme.colorScheme.error)),
+              title: Text("Remover foto", style: TextStyle(color: theme.colorScheme.error)),
               onTap: () => Navigator.pop(context, AcaoFoto.remover),
             ),
           const SizedBox(height: 8),

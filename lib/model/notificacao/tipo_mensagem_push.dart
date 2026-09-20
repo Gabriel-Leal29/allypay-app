@@ -4,8 +4,8 @@ enum TipoMensagemPush {
   desconhecido;
 
   static TipoMensagemPush deData(Object? valor) => switch (valor) {
-    'despesa' => despesa,
-    'pagamento' => pagamento,
+    "despesa" => despesa,
+    "pagamento" => pagamento,
     _ => desconhecido,
   };
 }

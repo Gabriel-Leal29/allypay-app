@@ -1,8 +1,8 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/database/repository/sincronizacao_repository.dart';
+import "package:allypay_app/database/repository/sincronizacao_repository.dart";
 
 class ConfirmacoesProvider extends ChangeNotifier {
   ConfirmacoesProvider(this._sincronizacaoRepository, this.usuarioId) {

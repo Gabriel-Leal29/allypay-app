@@ -1,24 +1,24 @@
-import 'package:dio/dio.dart';
-import 'package:drift/native.dart';
-import 'package:flutter_test/flutter_test.dart';
+import "package:dio/dio.dart";
+import "package:drift/native.dart";
+import "package:flutter_test/flutter_test.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/database/repository/despesa_repository.dart';
-import 'package:allypay_app/database/repository/grupo_repository.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
-import 'package:allypay_app/model/pagina.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
-import 'package:allypay_app/service/api/despesa_api.dart';
-import 'package:allypay_app/service/api/grupo_api.dart';
-import 'package:allypay_app/service/despesa_service.dart';
-import 'package:allypay_app/service/grupo_service.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/database/app_database.dart";
+import "package:allypay_app/database/repository/despesa_repository.dart";
+import "package:allypay_app/database/repository/grupo_repository.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
+import "package:allypay_app/model/pagina.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
+import "package:allypay_app/service/api/despesa_api.dart";
+import "package:allypay_app/service/api/grupo_api.dart";
+import "package:allypay_app/service/despesa_service.dart";
+import "package:allypay_app/service/grupo_service.dart";
 
-const _dono = UsuarioResumo(id: 7, nome: 'Gabriel');
+const _dono = UsuarioResumo(id: 7, nome: "Gabriel");
 
-const _semRede = ApiException(tipo: TipoFalha.semConexao, message: 'Sem conexão com o servidor.');
+const _semRede = ApiException(tipo: TipoFalha.semConexao, message: "Sem conexão com o servidor.");
 
 class _GrupoApiFake extends GrupoApi {
   _GrupoApiFake() : super(Dio());
@@ -69,7 +69,7 @@ class _DespesaApiFake extends DespesaApi {
       data: data ?? DateTime(2026, 8, 2),
       categoria: null,
       grupoId: grupoId,
-      grupoNome: 'Viagem',
+      grupoNome: "Viagem",
       pagoPor: _dono,
       participantesIds: [_dono.id],
     );
@@ -93,50 +93,50 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('online: o grupo sobe na hora', () async {
-    final grupo = await grupos.criar('Viagem', dono: _dono);
+  test("online: o grupo sobe na hora", () async {
+    final grupo = await grupos.criar("Viagem", dono: _dono);
 
     expect(grupo.id, 50);
     expect(grupo.pendente, isFalse);
-    expect(grupo.participantes.single.nome, 'Gabriel');
+    expect(grupo.participantes.single.nome, "Gabriel");
   });
 
-  test('offline: o grupo existe no aparelho, com você dentro', () async {
+  test("offline: o grupo existe no aparelho, com você dentro", () async {
     grupoApi.falhaAoCriar = _semRede;
 
-    final grupo = await grupos.criar('Viagem', dono: _dono);
+    final grupo = await grupos.criar("Viagem", dono: _dono);
 
     expect(grupo.id, isNull);
     expect(grupo.idLocal, isNotNull);
     expect(grupo.pendente, isTrue);
     expect(grupo.ehDono(_dono.id), isTrue);
     expect(grupo.participantes.single.id, _dono.id);
-    expect((await grupos.lerCache()).single.nomeGrupo, 'Viagem');
+    expect((await grupos.lerCache()).single.nomeGrupo, "Viagem");
   });
 
-  test('convidar alguém não é oferecido enquanto ele não sobe', () async {
+  test("convidar alguém não é oferecido enquanto ele não sobe", () async {
     grupoApi.falhaAoCriar = _semRede;
-    final grupo = await grupos.criar('Viagem', dono: _dono);
+    final grupo = await grupos.criar("Viagem", dono: _dono);
 
     expect(grupo.podeGerenciar(_dono.id), isTrue);
     expect(grupo.podeConvidar(_dono.id), isFalse);
   });
 
-  test('despesa em grupo pendente espera o grupo subir', () async {
+  test("despesa em grupo pendente espera o grupo subir", () async {
     grupoApi.falhaAoCriar = _semRede;
-    final grupo = await grupos.criar('Viagem', dono: _dono);
+    final grupo = await grupos.criar("Viagem", dono: _dono);
 
-    final despesa = await despesas.criar(grupo.idLocal!, autor: _dono, descricao: 'Gasolina', valor: 30);
+    final despesa = await despesas.criar(grupo.idLocal!, autor: _dono, descricao: "Gasolina", valor: 30);
 
     // Nem tentou: sem id remoto do grupo, não há URL para onde mandar.
     expect(despesaApi.criadasNoGrupo, isEmpty);
     expect(despesa.pendente, isTrue);
   });
 
-  test('quando o grupo sobe, a despesa dele encontra o caminho', () async {
+  test("quando o grupo sobe, a despesa dele encontra o caminho", () async {
     grupoApi.falhaAoCriar = _semRede;
-    final grupo = await grupos.criar('Viagem', dono: _dono);
-    await despesas.criar(grupo.idLocal!, autor: _dono, descricao: 'Gasolina', valor: 30);
+    final grupo = await grupos.criar("Viagem", dono: _dono);
+    await despesas.criar(grupo.idLocal!, autor: _dono, descricao: "Gasolina", valor: 30);
 
     grupoApi.falhaAoCriar = null;
     await grupos.enviarPendentes();
@@ -150,9 +150,9 @@ void main() {
     expect(linha.idRemoto, 901);
   });
 
-  test('o idLocal do grupo não muda quando ele sobe', () async {
+  test("o idLocal do grupo não muda quando ele sobe", () async {
     grupoApi.falhaAoCriar = _semRede;
-    final grupo = await grupos.criar('Viagem', dono: _dono);
+    final grupo = await grupos.criar("Viagem", dono: _dono);
     final idLocalAntes = grupo.idLocal;
 
     grupoApi.falhaAoCriar = null;
@@ -163,10 +163,10 @@ void main() {
     expect(depois.id, 50);
   });
 
-  test('excluir grupo pendente leva as despesas dele junto', () async {
+  test("excluir grupo pendente leva as despesas dele junto", () async {
     grupoApi.falhaAoCriar = _semRede;
-    final grupo = await grupos.criar('Viagem', dono: _dono);
-    await despesas.criar(grupo.idLocal!, autor: _dono, descricao: 'Gasolina', valor: 30);
+    final grupo = await grupos.criar("Viagem", dono: _dono);
+    await despesas.criar(grupo.idLocal!, autor: _dono, descricao: "Gasolina", valor: 30);
 
     await grupos.excluir(grupo.idLocal!);
 

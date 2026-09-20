@@ -1,4 +1,4 @@
-import 'package:allypay_app/model/auth/usuario.dart';
+import "package:allypay_app/model/auth/usuario.dart";
 
 /// Resposta de `/auth/login` e `/auth/refresh`:
 /// `{token, refreshToken, usuario:{id,nome,email}}`.
@@ -14,9 +14,9 @@ class AuthSession {
 
   factory AuthSession.fromJson(Map<String, dynamic> json) {
     return AuthSession(
-      token: json['token'] as String,
-      refreshToken: json['refreshToken'] as String,
-      usuario: Usuario.fromJson(json['usuario'] as Map<String, dynamic>),
+      token: json["token"] as String,
+      refreshToken: json["refreshToken"] as String,
+      usuario: Usuario.fromJson(json["usuario"] as Map<String, dynamic>),
     );
   }
 }

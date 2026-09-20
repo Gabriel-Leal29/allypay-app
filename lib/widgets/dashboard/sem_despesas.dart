@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 /// Tem grupo, mas nenhuma despesa lançada ainda.
 class SemDespesas extends StatelessWidget {
@@ -16,7 +16,7 @@ class SemDespesas extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Nenhuma despesa lançada ainda.',
+                "Nenhuma despesa lançada ainda.",
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),

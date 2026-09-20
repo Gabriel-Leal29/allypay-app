@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+import "package:dio/dio.dart";
 
 class ConexaoInterceptor extends Interceptor {
   void Function(bool apiRespondeu)? aoMudar;

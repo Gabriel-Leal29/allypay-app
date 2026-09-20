@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/validators.dart';
-import 'package:allypay_app/widgets/error_message.dart';
-import 'package:allypay_app/widgets/forms/app_password_field.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/validators.dart";
+import "package:allypay_app/widgets/error_message.dart";
+import "package:allypay_app/widgets/forms/app_password_field.dart";
 
 class ExcluirContaSheet extends StatefulWidget {
   const ExcluirContaSheet({super.key, required this.aoConfirmar});
@@ -67,7 +67,7 @@ class _ExcluirContaSheetState extends State<ExcluirContaSheet> {
         _excluindo = false;
       });
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao excluir a conta: $e');
+      debugPrint("Erro inesperado ao excluir a conta: $e");
       if (!mounted) {
         return;
       }
@@ -102,15 +102,15 @@ class _ExcluirContaSheetState extends State<ExcluirContaSheet> {
                 ),
               ),
               const SizedBox(height: 20),
-              Text('Confirme sua senha', style: theme.textTheme.titleLarge),
+              Text("Confirme sua senha", style: theme.textTheme.titleLarge),
               const SizedBox(height: 8),
               Text(
-                'Depois disso a conta é excluída e não há como voltar atrás.',
+                "Depois disso a conta é excluída e não há como voltar atrás.",
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               AppPasswordField(
-                rotulo: 'Senha atual',
+                rotulo: "Senha atual",
                 controller: _senhaController,
                 validator: Validators.senhaAtual,
                 aoEnviar: _confirmar,
@@ -126,12 +126,12 @@ class _ExcluirContaSheetState extends State<ExcluirContaSheet> {
                 ),
                 child: _excluindo
                     ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Excluir minha conta'),
+                    : const Text("Excluir minha conta"),
               ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: _excluindo ? null : () => Navigator.of(context).pop(false),
-                child: const Text('Cancelar'),
+                child: const Text("Cancelar"),
               ),
             ],
           ),

@@ -1,14 +1,14 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import "package:flutter/material.dart";
+import "package:go_router/go_router.dart";
 
-import 'package:allypay_app/app/router.dart';
-import 'package:allypay_app/core/push/mensageria_push.dart';
-import 'package:allypay_app/model/notificacao/mensagem_push.dart';
-import 'package:allypay_app/model/notificacao/tipo_mensagem_push.dart';
-import 'package:allypay_app/providers/auth_provider.dart';
-import 'package:allypay_app/service/notificacao_service.dart';
+import "package:allypay_app/app/router.dart";
+import "package:allypay_app/core/push/mensageria_push.dart";
+import "package:allypay_app/model/notificacao/mensagem_push.dart";
+import "package:allypay_app/model/notificacao/tipo_mensagem_push.dart";
+import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/service/notificacao_service.dart";
 
 /// Liga os eventos do FCM à tela: aviso com o app aberto, navegação pelo toque
 /// e reenvio do token renovado. Fica em `app/` porque precisa do router e do
@@ -72,7 +72,7 @@ class NotificacoesPush {
     try {
       await _notificacaoService.registrarTokenRenovado(token);
     } on Exception catch (e) {
-      debugPrint('Push: não registrou o token renovado: $e');
+      debugPrint("Push: não registrou o token renovado: $e");
     }
   }
 
@@ -92,7 +92,7 @@ class NotificacoesPush {
     try {
       return await _notificacaoService.sincronizarGrupoDaMensagem(mensagem);
     } on Exception catch (e) {
-      debugPrint('Push: o grupo ${mensagem.grupoRemoto} não foi encontrado: $e');
+      debugPrint("Push: o grupo ${mensagem.grupoRemoto} não foi encontrado: $e");
       return null;
     }
   }
@@ -105,7 +105,7 @@ class NotificacoesPush {
         _gruposAtualizados.add(idLocal);
       }
     } on Exception catch (e) {
-      debugPrint('Push: não sincronizou o grupo da notificação: $e');
+      debugPrint("Push: não sincronizou o grupo da notificação: $e");
     }
   }
 
@@ -122,13 +122,13 @@ class NotificacoesPush {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(mensagem.titulo ?? 'Novidade em um grupo', style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(mensagem.titulo ?? "Novidade em um grupo", style: const TextStyle(fontWeight: FontWeight.w600)),
               if (corpo != null) Text(corpo),
             ],
           ),
           action: mensagem.grupoRemoto == null
               ? null
-              : SnackBarAction(label: 'Ver', onPressed: () => unawaited(_abrir(mensagem))),
+              : SnackBarAction(label: "Ver", onPressed: () => unawaited(_abrir(mensagem))),
         ),
       );
   }
@@ -163,7 +163,7 @@ class NotificacoesPush {
     final aba = _abaDo(mensagem.tipo);
     _router.goNamed(
       AppRoutes.grupoDetalhe,
-      pathParameters: {AppRoutes.grupoIdParam: '$idLocal'},
+      pathParameters: {AppRoutes.grupoIdParam: "$idLocal"},
       queryParameters: {AppRoutes.abaParam: ?aba},
     );
 

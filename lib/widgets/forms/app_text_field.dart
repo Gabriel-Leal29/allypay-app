@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/core/utils/validators.dart';
-import 'package:flutter/services.dart';
+import "package:allypay_app/core/utils/validators.dart";
+import "package:flutter/services.dart";
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -30,7 +30,7 @@ class AppTextField extends StatelessWidget {
   const AppTextField.email({
     super.key,
     this.controller,
-    this.rotulo = 'E-mail',
+    this.rotulo = "E-mail",
     this.dica,
     this.ajuda,
     this.validator = Validators.email,
@@ -52,7 +52,7 @@ class AppTextField extends StatelessWidget {
   AppTextField.dinheiro({
     super.key,
     this.controller,
-    this.rotulo = 'Valor',
+    this.rotulo = "Valor",
     this.ajuda,
     this.focusNode,
     this.proximoFoco,
@@ -61,7 +61,7 @@ class AppTextField extends StatelessWidget {
     this.autovalidateMode = AutovalidateMode.onUnfocus,
     this.autofocus = false,
   }) : icone = Icons.attach_money,
-       dica = '0,00',
+       dica = "0,00",
        sufixo = null,
        validator = Validators.valorMonetario,
        keyboardType = const TextInputType.numberWithOptions(decimal: true),
@@ -69,7 +69,7 @@ class AppTextField extends StatelessWidget {
        autocorrect = false,
        obscureText = false,
        maxLength = null,
-       textInputFormatter = <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp(r'[\d.,]'))];
+       textInputFormatter = <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp(r"[\d.,]"))];
 
   final String rotulo;
 

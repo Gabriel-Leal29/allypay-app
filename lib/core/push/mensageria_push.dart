@@ -1,4 +1,4 @@
-import 'package:allypay_app/model/notificacao/mensagem_push.dart';
+import "package:allypay_app/model/notificacao/mensagem_push.dart";
 
 /// O que o app usa do FCM. Fica atrás desta interface para o service não
 /// conhecer o SDK, como acontece com Dio e drift.

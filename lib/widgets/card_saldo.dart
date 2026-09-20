@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import 'package:allypay_app/app/theme/app_colors.dart';
-import 'package:allypay_app/core/utils/formatters.dart';
+import "package:allypay_app/app/theme/app_colors.dart";
+import "package:allypay_app/core/utils/formatters.dart";
 
 /// Cartão de destaque do dashboard: o saldo somado de todos os grupos.
 class CardSaldo extends StatelessWidget {
@@ -21,10 +21,10 @@ class CardSaldo extends StatelessWidget {
     final cor = quitado ? theme.colorScheme.onSurface : (aReceber ? semanticas.aReceber : semanticas.aPagar);
 
     final explicacao = quitado
-        ? 'Ninguém te deve e você não deve a ninguém.'
+        ? "Ninguém te deve e você não deve a ninguém."
         : (aReceber
-              ? 'No azul — você tem mais a receber do que a pagar.'
-              : 'No vermelho — você deve mais do que tem a receber.');
+              ? "No azul — você tem mais a receber do que a pagar."
+              : "No vermelho — você deve mais do que tem a receber.");
 
     return Card(
       child: Padding(
@@ -42,7 +42,7 @@ class CardSaldo extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Saldo geral · todos os grupos'.toUpperCase(),
+                    "Saldo geral · todos os grupos".toUpperCase(),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       letterSpacing: 0.8,

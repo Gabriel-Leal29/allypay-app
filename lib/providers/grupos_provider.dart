@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/service/grupo_service.dart';
-import 'package:allypay_app/service/resumo_service.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/grupo/grupo.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/service/grupo_service.dart";
+import "package:allypay_app/service/resumo_service.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/grupo/grupo.dart";
 
 enum GruposStatus { carregando, pronto, erro }
 
@@ -137,7 +137,7 @@ class GruposProvider extends ChangeNotifier {
   /// Despesa nova chegou por push e já está no cache: o chip de saldo muda, e o
   /// grupo pode ser novo no aparelho. Não vai à rede.
   void atualizarEmSegundoPlano() {
-    _recarregarDoBanco().catchError((Object erro) => debugPrint('Grupos não recarregaram: $erro'));
+    _recarregarDoBanco().catchError((Object erro) => debugPrint("Grupos não recarregaram: $erro"));
   }
 
   Future<void> _recarregarDoBanco() async {

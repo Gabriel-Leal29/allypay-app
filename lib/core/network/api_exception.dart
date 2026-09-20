@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+import "package:dio/dio.dart";
 
 /// O que deu errado — é por aqui que a UI e o cache offline decidem o que
 /// fazer, sem depender do texto da mensagem.
@@ -65,7 +65,7 @@ class ApiException implements Exception {
           };
 
     final data = resposta?.data;
-    final mensagemDaApi = (data is Map && data['message'] is String) ? data['message'] as String : null;
+    final mensagemDaApi = (data is Map && data["message"] is String) ? data["message"] as String : null;
 
     return ApiException(tipo: tipo, message: mensagemDaApi ?? mensagemPadrao(tipo), statusCode: status, causa: erro);
   }
@@ -76,16 +76,16 @@ class ApiException implements Exception {
       ApiException(tipo: TipoFalha.desconhecido, message: mensagemPadrao(TipoFalha.desconhecido), causa: erro);
 
   static String mensagemPadrao(TipoFalha tipo) => switch (tipo) {
-    TipoFalha.semConexao => 'Não foi possível falar com o servidor. Verifique sua conexão.',
-    TipoFalha.tempoEsgotado => 'O servidor demorou para responder. Tente novamente.',
-    TipoFalha.naoAutenticado => 'Sua sessão expirou. Entre novamente.',
-    TipoFalha.semPermissao => 'Você não tem permissão para fazer isso.',
-    TipoFalha.naoEncontrado => 'Não encontramos o que você procura.',
-    TipoFalha.dadoInvalido => 'Confira os dados e tente novamente.',
-    TipoFalha.servidor => 'O servidor teve um problema. Tente de novo em instantes.',
-    TipoFalha.desconhecido => 'Algo deu errado. Tente novamente.',
+    TipoFalha.semConexao => "Não foi possível falar com o servidor. Verifique sua conexão.",
+    TipoFalha.tempoEsgotado => "O servidor demorou para responder. Tente novamente.",
+    TipoFalha.naoAutenticado => "Sua sessão expirou. Entre novamente.",
+    TipoFalha.semPermissao => "Você não tem permissão para fazer isso.",
+    TipoFalha.naoEncontrado => "Não encontramos o que você procura.",
+    TipoFalha.dadoInvalido => "Confira os dados e tente novamente.",
+    TipoFalha.servidor => "O servidor teve um problema. Tente de novo em instantes.",
+    TipoFalha.desconhecido => "Algo deu errado. Tente novamente.",
   };
 
   @override
-  String toString() => 'ApiException(${tipo.name}, $statusCode): $message';
+  String toString() => "ApiException(${tipo.name}, $statusCode): $message";
 }

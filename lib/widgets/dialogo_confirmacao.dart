@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 /// Pergunta antes de uma ação que não dá para desfazer.
 /// Devolve `false` também quando o usuário fecha o diálogo por fora.
@@ -17,7 +17,7 @@ Future<bool> confirmarAcao(
       title: Text(titulo),
       content: Text(mensagem),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Cancelar")),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
           style: perigoso

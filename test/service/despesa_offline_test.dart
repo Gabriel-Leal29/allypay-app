@@ -1,27 +1,27 @@
-import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
-import 'package:flutter_test/flutter_test.dart';
+import "package:dio/dio.dart";
+import "package:drift/drift.dart" show Value;
+import "package:drift/native.dart";
+import "package:flutter_test/flutter_test.dart";
 
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/database/app_database.dart';
-import 'package:allypay_app/database/repository/despesa_repository.dart';
-import 'package:allypay_app/database/repository/grupo_repository.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/despesa/categoria.dart';
-import 'package:allypay_app/model/despesa/despesa.dart';
-import 'package:allypay_app/model/pagina.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
-import 'package:allypay_app/service/api/despesa_api.dart';
-import 'package:allypay_app/service/despesa_service.dart';
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/database/app_database.dart";
+import "package:allypay_app/database/repository/despesa_repository.dart";
+import "package:allypay_app/database/repository/grupo_repository.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/despesa/categoria.dart";
+import "package:allypay_app/model/despesa/despesa.dart";
+import "package:allypay_app/model/pagina.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
+import "package:allypay_app/service/api/despesa_api.dart";
+import "package:allypay_app/service/despesa_service.dart";
 
 const _grupoRemoto = 10;
-const _autor = UsuarioResumo(id: 7, nome: 'Gabriel');
+const _autor = UsuarioResumo(id: 7, nome: "Gabriel");
 
-const _semRede = ApiException(tipo: TipoFalha.semConexao, message: 'Sem conexão com o servidor.');
+const _semRede = ApiException(tipo: TipoFalha.semConexao, message: "Sem conexão com o servidor.");
 const _valorInvalido = ApiException(
   tipo: TipoFalha.dadoInvalido,
-  message: 'O valor deve ser maior que zero.',
+  message: "O valor deve ser maior que zero.",
   statusCode: 400,
 );
 
@@ -75,7 +75,7 @@ class _DespesaApiFake extends DespesaApi {
       data: data ?? DateTime(2026, 8, 2),
       categoria: categoria,
       grupoId: grupoId,
-      grupoNome: 'Viagem',
+      grupoNome: "Viagem",
       pagoPor: _autor,
       participantesIds: const [7],
     );
@@ -109,7 +109,7 @@ class _DespesaApiFake extends DespesaApi {
       data: data ?? DateTime(2026, 8, 2),
       categoria: categoria,
       grupoId: grupoId,
-      grupoNome: 'Viagem',
+      grupoNome: "Viagem",
       pagoPor: _autor,
       participantesIds: participantesDoServidor,
     );
@@ -131,7 +131,7 @@ void main() {
         .insert(
           GruposCompanion.insert(
             idRemoto: const Value(_grupoRemoto),
-            nomeGrupo: 'Viagem',
+            nomeGrupo: "Viagem",
             estadoSync: EstadoSync.sincronizado,
           ),
         );
@@ -142,14 +142,14 @@ void main() {
     return service.criar(
       grupoLocal,
       autor: _autor,
-      descricao: 'Gasolina',
+      descricao: "Gasolina",
       valor: valor,
       data: DateTime(2026, 8, 2),
       categoria: Categoria.transporte,
     );
   }
 
-  test('online: sobe na hora e nasce sincronizada', () async {
+  test("online: sobe na hora e nasce sincronizada", () async {
     final despesa = await lancar();
 
     expect(despesa.id, 100);
@@ -157,7 +157,7 @@ void main() {
     expect(despesa.estadoSync, EstadoSync.sincronizado);
   });
 
-  test('offline: fica pendente e já aparece na lista', () async {
+  test("offline: fica pendente e já aparece na lista", () async {
     api.falhaAoCriar = _semRede;
 
     final despesa = await lancar();
@@ -165,13 +165,13 @@ void main() {
     expect(despesa.id, isNull);
     expect(despesa.idLocal, isNotNull);
     expect(despesa.pendente, isTrue);
-    expect(despesa.pagoPor.nome, 'Gabriel');
+    expect(despesa.pagoPor.nome, "Gabriel");
 
     final lista = await service.lerCache(grupoLocal);
-    expect(lista.map((d) => d.descricao), ['Gasolina']);
+    expect(lista.map((d) => d.descricao), ["Gasolina"]);
   });
 
-  test('offline: a linha guarda a chave de idempotência', () async {
+  test("offline: a linha guarda a chave de idempotência", () async {
     api.falhaAoCriar = _semRede;
     await lancar();
 
@@ -184,19 +184,19 @@ void main() {
     return db.batch((batch) {
       batch.insertAll(db.participantes, [
         for (final id in usuariosIds)
-          ParticipantesCompanion.insert(grupoLocal: grupoLocal, usuarioId: id, nome: 'Membro $id'),
+          ParticipantesCompanion.insert(grupoLocal: grupoLocal, usuarioId: id, nome: "Membro $id"),
         for (final id in excluidos)
           ParticipantesCompanion.insert(
             grupoLocal: grupoLocal,
             usuarioId: id,
-            nome: 'Usuário excluído',
+            nome: "Usuário excluído",
             ativo: const Value(false),
           ),
       ]);
     });
   }
 
-  test('offline: quem divide é quem está no grupo agora', () async {
+  test("offline: quem divide é quem está no grupo agora", () async {
     await colocarNoGrupo([7, 8, 9]);
     api.falhaAoCriar = _semRede;
 
@@ -207,7 +207,7 @@ void main() {
     expect((await service.lerCache(grupoLocal)).single.participantesIds, unorderedEquals([7, 8, 9]));
   });
 
-  test('offline: conta excluída não entra na divisão da despesa nova', () async {
+  test("offline: conta excluída não entra na divisão da despesa nova", () async {
     await colocarNoGrupo([7, 8], excluidos: [9]);
     api.falhaAoCriar = _semRede;
 
@@ -217,7 +217,7 @@ void main() {
     expect(despesa.participantesIds, unorderedEquals([7, 8]));
   });
 
-  test('offline: quem paga divide mesmo fora do cache do grupo', () async {
+  test("offline: quem paga divide mesmo fora do cache do grupo", () async {
     await colocarNoGrupo([8, 9]);
     api.falhaAoCriar = _semRede;
 
@@ -226,7 +226,7 @@ void main() {
     expect(despesa.participantesIds, unorderedEquals([7, 8, 9]));
   });
 
-  test('ao subir, adota quem divide segundo o servidor', () async {
+  test("ao subir, adota quem divide segundo o servidor", () async {
     // O cache ainda não sabe do 9, que entrou no grupo pelo servidor.
     await colocarNoGrupo([7, 8]);
     api.participantesDoServidor = const [7, 8, 9];
@@ -237,7 +237,7 @@ void main() {
     expect((await service.lerCache(grupoLocal)).single.participantesIds, unorderedEquals([7, 8, 9]));
   });
 
-  test('API recusa o conteúdo: não deixa rascunho para trás', () async {
+  test("API recusa o conteúdo: não deixa rascunho para trás", () async {
     api.falhaAoCriar = _valorInvalido;
 
     await expectLater(lancar(), throwsA(isA<ApiException>()));
@@ -245,7 +245,7 @@ void main() {
     expect(await db.select(db.despesas).get(), isEmpty);
   });
 
-  test('reenvio manda a mesma chave e marca como sincronizada', () async {
+  test("reenvio manda a mesma chave e marca como sincronizada", () async {
     api.falhaAoCriar = _semRede;
     final pendente = await lancar();
     final chaveNoPrimeiroEnvio = api.chavesRecebidas.single;
@@ -261,7 +261,7 @@ void main() {
     expect(linha.estadoSync, EstadoSync.sincronizado);
   });
 
-  test('enviarPendentes sobe a fila na ordem de criação', () async {
+  test("enviarPendentes sobe a fila na ordem de criação", () async {
     api.falhaAoCriar = _semRede;
     await lancar(valor: 10);
     await lancar(valor: 20);
@@ -275,7 +275,7 @@ void main() {
     expect(linhas.every((d) => d.estadoSync == EstadoSync.sincronizado), true);
   });
 
-  test('falha no envio sobe o erro e mantém a despesa pendente', () async {
+  test("falha no envio sobe o erro e mantém a despesa pendente", () async {
     api.falhaAoCriar = _semRede;
     final pendente = await lancar();
 
@@ -285,7 +285,7 @@ void main() {
     expect(linha.estadoSync, EstadoSync.criacaoPendente);
   });
 
-  test('sincronizar não apaga a despesa que ainda não subiu', () async {
+  test("sincronizar não apaga a despesa que ainda não subiu", () async {
     api.falhaAoCriar = _semRede;
     await lancar();
 
@@ -295,33 +295,33 @@ void main() {
     expect(await db.select(db.despesas).get(), hasLength(1));
   });
 
-  group('editar', () {
-    test('offline: guarda o valor novo como edição pendente', () async {
+  group("editar", () {
+    test("offline: guarda o valor novo como edição pendente", () async {
       final despesa = await lancar(); // sobe: fica sincronizada
       api.falhaAoEditar = _semRede;
 
-      final editada = await service.editar(despesa.idLocal!, descricao: 'Gasolina (ida e volta)', valor: 45);
+      final editada = await service.editar(despesa.idLocal!, descricao: "Gasolina (ida e volta)", valor: 45);
 
-      expect(editada.descricao, 'Gasolina (ida e volta)');
+      expect(editada.descricao, "Gasolina (ida e volta)");
       expect(editada.valor, 45);
       expect(editada.estadoSync, EstadoSync.edicaoPendente);
-      expect(editada.id, 100, reason: 'continua apontando para o servidor');
+      expect(editada.id, 100, reason: "continua apontando para o servidor");
     });
 
-    test('editar o que nunca subiu continua sendo criação', () async {
+    test("editar o que nunca subiu continua sendo criação", () async {
       api.falhaAoCriar = _semRede;
       final pendente = await lancar();
 
-      final editada = await service.editar(pendente.idLocal!, descricao: 'Outro nome', valor: 99);
+      final editada = await service.editar(pendente.idLocal!, descricao: "Outro nome", valor: 99);
 
       expect(editada.estadoSync, EstadoSync.criacaoPendente);
       expect(editada.id, isNull);
     });
 
-    test('a edição pendente sobe como PUT no reenvio', () async {
+    test("a edição pendente sobe como PUT no reenvio", () async {
       final despesa = await lancar();
       api.falhaAoEditar = _semRede;
-      await service.editar(despesa.idLocal!, descricao: 'Corrigida', valor: 45);
+      await service.editar(despesa.idLocal!, descricao: "Corrigida", valor: 45);
 
       api.falhaAoEditar = null;
       await service.enviarPendentePorId(despesa.idLocal!);
@@ -332,8 +332,8 @@ void main() {
     });
   });
 
-  group('excluir', () {
-    test('o que nunca subiu morre no aparelho, sem DELETE', () async {
+  group("excluir", () {
+    test("o que nunca subiu morre no aparelho, sem DELETE", () async {
       api.falhaAoCriar = _semRede;
       final pendente = await lancar();
 
@@ -343,7 +343,7 @@ void main() {
       expect(api.excluidos, isEmpty);
     });
 
-    test('offline: some da lista e fica marcada para exclusão', () async {
+    test("offline: some da lista e fica marcada para exclusão", () async {
       final despesa = await lancar();
       api.falhaAoExcluir = _semRede;
 
@@ -354,7 +354,7 @@ void main() {
       expect(linha.estadoSync, EstadoSync.exclusaoPendente);
     });
 
-    test('o DELETE pendente sobe e aí sim a linha some', () async {
+    test("o DELETE pendente sobe e aí sim a linha some", () async {
       final despesa = await lancar();
       api.falhaAoExcluir = _semRede;
       await service.excluir(despesa.idLocal!);
@@ -366,14 +366,14 @@ void main() {
       expect(await db.select(db.despesas).get(), isEmpty);
     });
 
-    test('404 no DELETE é sucesso: já não existia lá', () async {
+    test("404 no DELETE é sucesso: já não existia lá", () async {
       final despesa = await lancar();
       api.falhaAoExcluir = _semRede;
       await service.excluir(despesa.idLocal!);
 
       api.falhaAoExcluir = const ApiException(
         tipo: TipoFalha.naoEncontrado,
-        message: 'Despesa não encontrada.',
+        message: "Despesa não encontrada.",
         statusCode: 404,
       );
       await service.enviarPendentePorId(despesa.idLocal!);
@@ -382,21 +382,21 @@ void main() {
     });
   });
 
-  test('o servidor não sobrescreve a edição que ainda não subiu', () async {
+  test("o servidor não sobrescreve a edição que ainda não subiu", () async {
     final despesa = await lancar();
     api.falhaAoEditar = _semRede;
-    await service.editar(despesa.idLocal!, descricao: 'Valor que eu corrigi', valor: 45);
+    await service.editar(despesa.idLocal!, descricao: "Valor que eu corrigi", valor: 45);
 
     // A listagem traz a versão antiga, que ainda é o que existe no servidor.
     api.naListagem = [
       Despesa(
         id: 100,
-        descricao: 'Gasolina',
+        descricao: "Gasolina",
         valor: 30,
         data: DateTime(2026, 8, 2),
         categoria: Categoria.transporte,
         grupoId: _grupoRemoto,
-        grupoNome: 'Viagem',
+        grupoNome: "Viagem",
         pagoPor: _autor,
         participantesIds: const [7],
       ),
@@ -404,7 +404,7 @@ void main() {
     await service.sincronizar(grupoLocal);
 
     final linha = await db.select(db.despesas).getSingle();
-    expect(linha.descricao, 'Valor que eu corrigi');
+    expect(linha.descricao, "Valor que eu corrigi");
     expect(linha.valor, 45);
     expect(linha.estadoSync, EstadoSync.edicaoPendente);
   });

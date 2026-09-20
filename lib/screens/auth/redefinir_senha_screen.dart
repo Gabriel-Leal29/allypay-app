@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:go_router/go_router.dart";
+import "package:provider/provider.dart";
 
-import 'package:allypay_app/app/router.dart';
-import 'package:allypay_app/core/network/api_exception.dart';
-import 'package:allypay_app/core/utils/validators.dart';
-import 'package:allypay_app/providers/auth_provider.dart';
-import 'package:allypay_app/widgets/error_message.dart';
-import 'package:allypay_app/widgets/forms/app_password_field.dart';
-import 'package:allypay_app/widgets/forms/app_text_field.dart';
+import "package:allypay_app/app/router.dart";
+import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/validators.dart";
+import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/widgets/error_message.dart";
+import "package:allypay_app/widgets/forms/app_password_field.dart";
+import "package:allypay_app/widgets/forms/app_text_field.dart";
 
 class RedefinirSenhaScreen extends StatefulWidget {
   const RedefinirSenhaScreen({super.key, required this.email});
@@ -60,7 +60,7 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
         codigo: _codigoController.text.trim(),
         senhaNova: _senhaController.text,
       );
-      messenger.showSnackBar(const SnackBar(content: Text('Senha redefinida, entre novamente.')));
+      messenger.showSnackBar(const SnackBar(content: Text("Senha redefinida, entre novamente.")));
 
       router.goNamed(AppRoutes.login);
     } on ApiException catch (e) {
@@ -73,7 +73,7 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
         setState(() => _erro = e.message);
       }
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao redefinir a senha: $e');
+      debugPrint("Erro inesperado ao redefinir a senha: $e");
       if (!mounted) {
         return;
       }
@@ -99,7 +99,7 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
         return;
       }
       _codigoController.clear();
-      messenger.showSnackBar(const SnackBar(content: Text('Enviamos um código novo.')));
+      messenger.showSnackBar(const SnackBar(content: Text("Enviamos um código novo.")));
     } on ApiException catch (e) {
       if (!mounted) {
         return;
@@ -110,7 +110,7 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
         setState(() => _erro = e.message);
       }
     } on Exception catch (e) {
-      debugPrint('Erro inesperado ao reenviar o código: $e');
+      debugPrint("Erro inesperado ao reenviar o código: $e");
       if (!mounted) {
         return;
       }
@@ -127,7 +127,7 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Redefinir senha')),
+      appBar: AppBar(title: const Text("Redefinir senha")),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -141,16 +141,16 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
                   children: [
                     // Neutro de propósito: não confirmamos que a conta existe.
                     Text(
-                      'Se houver uma conta com ${widget.email}, enviamos um código de 6 dígitos para esse e-mail.',
+                      "Se houver uma conta com ${widget.email}, enviamos um código de 6 dígitos para esse e-mail.",
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 24),
 
                     AppTextField(
-                      rotulo: 'Código',
+                      rotulo: "Código",
                       controller: _codigoController,
                       icone: Icons.pin_outlined,
-                      ajuda: 'O código vale por 8 minutos.',
+                      ajuda: "O código vale por 8 minutos.",
                       keyboardType: TextInputType.number,
                       textCapitalization: TextCapitalization.none,
                       autocorrect: false,
@@ -164,7 +164,7 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
                     const SizedBox(height: 16),
 
                     AppPasswordField.nova(
-                      rotulo: 'Nova senha',
+                      rotulo: "Nova senha",
                       controller: _senhaController,
                       focusNode: _senhaFocus,
                       enabled: !_ocupado,
@@ -178,14 +178,14 @@ class _RedefinirSenhaScreenState extends State<RedefinirSenhaScreen> {
                       onPressed: _ocupado ? null : _redefinir,
                       child: _redefinindo
                           ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('Redefinir senha'),
+                          : const Text("Redefinir senha"),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: _ocupado ? null : _reenviar,
                       child: _reenviando
                           ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('Reenviar código'),
+                          : const Text("Reenviar código"),
                     ),
                   ],
                 ),

@@ -1,6 +1,6 @@
-import 'package:allypay_app/core/utils/json_parse.dart';
-import 'package:allypay_app/model/auth/usuario_resumo.dart';
-import 'package:allypay_app/model/sync/estado_sync.dart';
+import "package:allypay_app/core/utils/json_parse.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
+import "package:allypay_app/model/sync/estado_sync.dart";
 
 /// Sentinela do [Grupo.copyWith]: separa "não passei" de "passei null".
 const Object _naoInformado = Object();
@@ -69,11 +69,11 @@ class Grupo {
   }
 
   factory Grupo.fromJson(Map<String, dynamic> json) {
-    final lista = json['participantes'] as List<dynamic>? ?? const [];
-    final dono = json['dono'];
+    final lista = json["participantes"] as List<dynamic>? ?? const [];
+    final dono = json["dono"];
     return Grupo(
-      id: JsonParse.inteiro(json['id']),
-      nomeGrupo: json['nomeGrupo'] as String? ?? '',
+      id: JsonParse.inteiro(json["id"]),
+      nomeGrupo: json["nomeGrupo"] as String? ?? "",
       dono: dono == null ? null : UsuarioResumo.fromJson(dono as Map<String, dynamic>),
       participantes: lista.map((e) => UsuarioResumo.fromJson(e as Map<String, dynamic>)).toList(),
     );
