@@ -35,4 +35,9 @@ class UsuarioApi {
   Future<void> enviarTrocaDeSenha({required String senhaAtual, required String senhaNova}) {
     return chamarApi(() => _dio.put<void>('/me/senha', data: {'senhaAtual': senhaAtual, 'senhaNova': senhaNova}));
   }
+
+  /// Senha errada vem como 400, e o servidor já revoga as sessões e os tokens de push.
+  Future<void> enviarExclusaoDaConta(String senha) {
+    return chamarApi(() => _dio.delete<void>('/me', data: {'senha': senha}));
+  }
 }

@@ -76,6 +76,8 @@ class _AllyPayAppState extends State<AllyPayApp> {
     final gruposRepository = GrupoRepository(_db);
     final despesasRepository = DespesaRepository(_db);
     final pagamentosRepository = PagamentoRepository(_db);
+    // Guardado num campo porque o badge de confirmações também precisa dele.
+    _sincronizacaoRepository = SincronizacaoRepository(_db);
 
     _grupoService = GrupoService(GrupoApi(dio), gruposRepository);
     _despesaService = DespesaService(DespesaApi(dio), despesasRepository, gruposRepository);
@@ -94,12 +96,16 @@ class _AllyPayAppState extends State<AllyPayApp> {
 
     _auth = AuthProvider(
       api: AuthApi(dio),
-      perfilService: PerfilService(UsuarioApi(dio), gruposRepository, despesasRepository, pagamentosRepository),
+      perfilService: PerfilService(
+        UsuarioApi(dio),
+        gruposRepository,
+        despesasRepository,
+        pagamentosRepository,
+        _sincronizacaoRepository,
+      ),
       notificacaoService: notificacaoService,
       storage: storage,
     );
-    // Guardado num campo porque o badge de confirmações também precisa dele.
-    _sincronizacaoRepository = SincronizacaoRepository(_db);
     _conexao = ConexaoProvider(_sincronizacaoRepository);
 
     conexaoInterceptor.aoMudar = (apiRespondeu) => _conexao.registrar(apiRespondeu: apiRespondeu);

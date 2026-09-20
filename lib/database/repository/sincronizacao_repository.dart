@@ -4,7 +4,8 @@ import 'package:allypay_app/database/app_database.dart';
 import 'package:allypay_app/model/pagamento/status_pagamento.dart';
 import 'package:allypay_app/model/sync/estado_sync.dart';
 
-/// Quanta coisa ainda não subiu, somando grupos, despesas e acertos.
+/// O que atravessa as tabelas do cache: quanta coisa ainda não subiu e a
+/// limpeza geral.
 class SincronizacaoRepository {
   const SincronizacaoRepository(this._db);
 
@@ -41,5 +42,16 @@ class SincronizacaoRepository {
         )
         .watchSingle()
         .map((linha) => linha.read<int>('total'));
+  }
+
+  Future<void> apagarCacheDoAparelho() {
+    // apaga tudo ao deletar uma conta
+    return _db.transaction(() async {
+      await _db.delete(_db.despesaParticipantes).go();
+      await _db.delete(_db.despesas).go();
+      await _db.delete(_db.pagamentos).go();
+      await _db.delete(_db.participantes).go();
+      await _db.delete(_db.grupos).go();
+    });
   }
 }

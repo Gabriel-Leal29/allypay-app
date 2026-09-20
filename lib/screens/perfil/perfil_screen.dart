@@ -10,6 +10,7 @@ import 'package:allypay_app/providers/conexao_provider.dart';
 import 'package:allypay_app/widgets/form_texto_sheet.dart';
 import 'package:allypay_app/widgets/perfil/acoes_foto_sheet.dart';
 import 'package:allypay_app/widgets/perfil/cabecalho_perfil.dart';
+import 'package:allypay_app/widgets/perfil/excluir_conta_sheet.dart';
 import 'package:allypay_app/widgets/perfil/form_senha_sheet.dart';
 
 class PerfilScreen extends StatefulWidget {
@@ -167,6 +168,50 @@ class _PerfilScreenState extends State<PerfilScreen> {
     await context.read<AuthProvider>().logout();
   }
 
+  Future<void> _excluirConta() async {
+    if (_bloqueadoOffline()) {
+      return;
+    }
+
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Excluir sua conta?'),
+        content: const Text(
+          'Seus dados pessoais são apagados e esta conta deixa de existir — '
+          'não dá para voltar atrás.\n\n'
+          'As despesas e acertos que você dividiu continuam nos grupos, para '
+          'as contas dos outros participantes não mudarem. Grupos em que você '
+          'era a única pessoa são encerrados.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            child: const Text('Continuar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar != true || !mounted) {
+      return;
+    }
+
+    final auth = context.read<AuthProvider>();
+    // O sheet mostra o erro inline e só fecha quando a API aceita.
+    final excluiu = await ExcluirContaSheet.mostrar(context, aoConfirmar: auth.excluirConta);
+
+    // O redirect do router leva ao login: a sessão morreu junto com a conta.
+    if (excluiu == true && mounted) {
+      _avisar('Conta excluída.');
+    }
+  }
+
   void _avisar(String mensagem) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -236,9 +281,16 @@ class _PerfilScreenState extends State<PerfilScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: _excluirConta,
+            icon: const Icon(Icons.delete_forever_outlined, size: 20),
+            label: const Text('Excluir conta'),
+            style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+          ),
+          const SizedBox(height: 12),
           Text(
-            'AllyPay · TCC',
+            'AllyPay App',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),

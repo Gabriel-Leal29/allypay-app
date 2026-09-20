@@ -215,6 +215,11 @@ class AuthProvider extends ChangeNotifier {
     _definirStatus(AuthStatus.unauthenticated);
   }
 
+  Future<void> excluirConta(String senha) async {
+    await _perfilService.excluirConta(senha);
+    await esquecerConta();
+  }
+
   Future<void> esquecerConta() async {
     unawaited(_semBloquear('esquecer o aparelho', _notificacaoService.esquecerAparelho));
     await _storage.esquecerConta();
