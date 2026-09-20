@@ -42,6 +42,7 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 
 ### Endpoints (todos exigem `Authorization: Bearer <token>`, exceto /auth)
 - **Perfil (`/me`)**: `GET /me` (o app não usa: o login já traz o usuário) · `PUT /me` `{nome}` → perfil (e-mail é imutável) · `PUT /me/senha` `{senhaAtual, senhaNova}` (revoga as sessões) · `POST /me/foto` multipart no campo `foto` (JPEG/PNG, até 8 MB, o servidor redimensiona para 256x256 e guarda no S3) → perfil com `fotoUrl` · `DELETE /me/foto` → 204 (idempotente).
+- **Excluir conta**: `DELETE /me` `{senha}` → 204; senha errada → 400 (e o usuário continua logado). É **soft delete + anonimização**: a conta vira "Usuário excluído" (`ativo: false`, `fotoUrl` null) e o **id continua o mesmo**, para o histórico e o rateio dos outros não mudarem. O servidor já revoga as sessões e apaga os tokens de push; se o excluído era dono de um grupo, a posse passa ao membro ativo mais antigo, e grupo que fica sem ninguém é encerrado. No app: `PerfilService.excluirConta` limpa **todo** o banco local depois do 204, e `AuthProvider` esquece tokens e conta salva.
 - **Push (`/me/dispositivos`)**: `POST` `{token, plataforma: android|ios}` (upsert pelo token) · `DELETE` `{token}` (corpo no DELETE) — chamado no logout.
 - `GET /grupos` (paginado, **ordenado por `nomeGrupo` por padrão**, size 20) · `POST /grupos` `{nomeGrupo}` → **201 com o Grupo criado** (quem cria já entra como participante) · `GET /grupos/{id}` · `PUT /grupos/{id}` (dono) → 200 com o Grupo · `DELETE /grupos/{id}` (dono) → 204.
 - `POST /grupos/{id}/participantes` `{email}` (dono) · `DELETE /grupos/{id}/participantes/{usuarioId}` — **ambos devolvem 200 com o Grupo já atualizado**, então a tela não precisa recarregar depois. Dono remove qualquer um; membro só remove **a si mesmo** (= sair do grupo); dono não pode sair (400); bloqueado se o alvo tem despesas/pagamentos no grupo (400); 404 se não existe usuário com o e-mail.
@@ -50,11 +51,13 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
   - Todo acerto nasce `AGUARDANDO_CONFIRMACAO` e **só abate dívida quando `CONFIRMADO`**.
   - `POST /{pagamentoId}/confirmar` e `POST /{pagamentoId}/rejeitar`: só o recebedor (403), idempotentes; confirmar um rejeitado → 400.
   - `DELETE /{pagamentoId}`: só o pagador; acerto já confirmado não pode ser estornado (400).
+  - **Recebedor com conta excluída** (`ativo: false`): o acerto **nasce `CONFIRMADO`** e não dispara push — ninguém pode confirmar, e sem isso a dívida com quem saiu nunca fecharia. Os que ficaram pendentes viram `CONFIRMADO` na hora da exclusão. Por isso o app **mantém** o "Acertar" com quem saiu (é o jeito de quitar) e só avisa no formulário.
 - **Idempotência**: os `POST` de grupo, despesa e pagamento aceitam o header `Idempotency-Key` (UUID v4). Reenvio com a mesma chave devolve **200 com o original** em vez de criar de novo — é o que deixa a fila offline reenviar sem duplicar.
 - `GET /dashboard`, `GET /grupos/{id}/resumo` e `GET /grupos/{id}/dividas` existem, mas **o app não chama**: calcula tudo local, sobre o cache (`CalculadoraDashboard`, `CalculadoraResumo`), para funcionar offline. Por isso as contas locais têm de bater com as do backend.
 
 ### Shapes importantes
-- **Grupo**: `{id, nomeGrupo, dono:{id,nome}|null, participantes:[{id,nome,fotoUrl}]}` — `dono == usuario.id` controla a UI (editar/excluir grupo, gerir participantes). `dono` pode ser null em grupos antigos (tratar como "todos podem").
+- **Usuário resumido** (`dono`/`participantes` do grupo, `pagoPor` da despesa, `pagador`/`recebedor` do acerto): `{id, nome, fotoUrl, ativo}` — `ativo: false` é conta excluída, que vem com nome "Usuário excluído" e continua na lista de participantes. Campo ausente = ativo.
+- **Grupo**: `{id, nomeGrupo, dono:{id,nome}|null, participantes:[{id,nome,fotoUrl,ativo}]}` — `dono == usuario.id` controla a UI (editar/excluir grupo, gerir participantes). `dono` pode ser null em grupos antigos (tratar como "todos podem").
 - **Despesa**: `{id, descricao, valor, data:"YYYY-MM-DD", categoria|null, grupoId, grupoNome, pagoPor:{id,nome}, participantesIds:[int]}` — `participantesIds` é **quem divide a despesa**: os participantes do grupo no momento da criação, congelado (quem entra depois não paga o que já existia; editar não muda).
 - **Pagamento**: `{id, valor, data, grupoId, grupoNome, pagador:{id,nome}, recebedor:{id,nome}, status: AGUARDANDO_CONFIRMACAO|CONFIRMADO|REJEITADO}`.
 - **Paginação** (`GET /grupos`, despesas, pagamentos): `{content:[...], page, size, totalElements, totalPages, first, last}`; params `?page=&size=&sort=campo,asc|desc`.
@@ -63,6 +66,7 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 
 ### Regra do rateio (a mesma no back e no `CalculadoraResumo`)
 - Cada despesa é dividida **só entre os seus `participantesIds`**; a fatia é arredondada **por despesa** (HALF_UP, 2 casas).
+- Despesa nova divide só entre os participantes **ativos** — no app isso mora no `buscarIdsDosParticipantesDoGrupo`, para o palpite offline bater com o que o servidor devolve. Quem foi excluído continua nas despesas antigas que já dividia.
 - `saldo = pagou − Σ fatias das despesas em que participa + acertos CONFIRMADOS que fez − acertos CONFIRMADOS que recebeu` (positivo = a receber, negativo = deve).
 - O resumo lista só os participantes **atuais** do grupo. `valorPorPessoa` é só a média para exibir ("Média por pessoa"), não entra na conta.
 
@@ -86,7 +90,8 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 - `EstadoSync` marca a fila: `sincronizado`, `criacaoPendente`, `edicaoPendente`, `exclusaoPendente`, `confirmacaoPendente`, `rejeicaoPendente`. **Linha suja nunca é sobrescrita nem apagada pela sincronização**: o que o usuário fez offline vence e sobe no `enviarPendente(s)`.
 - Sincronização paginada: `sincronizar(page)` serve à lista que carrega aos poucos; `sincronizarTudo` baixa todas as páginas (resumo, dashboard, push).
 - **Só apaga do cache o que sumiu no servidor com a lista inteira vista**: página única, ou todas as páginas do `sincronizarTudo`. O que se compara é um retrato dos ids tirado *antes* de baixar, para não apagar o que chegou no meio. Se a rede cair no meio, nada some.
-- Tabelas (schema v5, migrações no `app_database.dart`): `grupos`, `participantes`, `despesas`, `despesa_participantes` (quem divide cada despesa, FK com cascade), `pagamentos`. Despesas e acertos não têm FK para o grupo, de propósito: a limpeza é explícita no `apagarGrupoComFilhos`.
+- Tabelas (schema v6, migrações no `app_database.dart`): `grupos`, `participantes` (com `ativo`), `despesas`, `despesa_participantes` (quem divide cada despesa, FK com cascade), `pagamentos`. Despesas e acertos não têm FK para o grupo, de propósito: a limpeza é explícita no `apagarGrupoComFilhos`.
+- `SincronizacaoRepository.apagarCacheDoAparelho()` zera as cinco tabelas, inclusive o que está pendente. Só a exclusão de conta usa: o logout **não** limpa (decisão do Gabriel — perderia o que ficou na fila).
 
 ## Estrutura do projeto (`lib/`) — organizada por camada, não por feature
 ```

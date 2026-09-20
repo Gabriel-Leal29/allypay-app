@@ -196,6 +196,10 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
                   onChanged: (escolhido) => setState(() => _recebedor = escolhido),
                   validator: (v) => v == null ? 'Escolha quem recebeu.' : null,
                 ),
+                // Sem ninguém para confirmar do outro lado, o servidor registra
+                // o acerto já confirmado — é assim que a dívida com quem saiu
+                // consegue ser quitada.
+                if (_recebedor?.ativo == false) ...[const SizedBox(height: 12), const _AvisoContaExcluida()],
                 const SizedBox(height: 16),
 
                 AppTextField.dinheiro(
@@ -220,6 +224,39 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Acerto com quem saiu do app: não há do outro lado quem confirme, então o
+/// servidor já registra como confirmado.
+class _AvisoContaExcluida extends StatelessWidget {
+  const _AvisoContaExcluida();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cor = theme.colorScheme.primary;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cor.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cor.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, size: 18, color: cor),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Esta pessoa saiu do AllyPay. O acerto entra já confirmado, sem esperar resposta.',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),
+            ),
+          ),
+        ],
       ),
     );
   }
