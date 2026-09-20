@@ -17,8 +17,8 @@ void main() {
         .insert(GruposCompanion.insert(idRemoto: Value(idRemoto), nomeGrupo: 'Viagem', estadoSync: estado));
   }
 
-  test('abre no schema v5 com as cinco tabelas vazias', () async {
-    expect(db.schemaVersion, 5);
+  test('abre no schema v6 com as cinco tabelas vazias', () async {
+    expect(db.schemaVersion, 6);
 
     expect(await db.select(db.grupos).get(), isEmpty);
     expect(await db.select(db.participantes).get(), isEmpty);

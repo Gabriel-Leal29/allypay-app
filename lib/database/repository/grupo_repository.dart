@@ -64,7 +64,9 @@ class GrupoRepository {
   Future<int?> buscarIdRemotoDoGrupo(int idLocal) async => (await _linha(idLocal))?.idRemoto;
 
   Future<List<int>> buscarIdsDosParticipantesDoGrupo(int grupoLocal) async {
-    final linhas = await (_db.select(_db.participantes)..where((p) => p.grupoLocal.equals(grupoLocal))).get();
+    final linhas = await (_db.select(
+      _db.participantes,
+    )..where((p) => p.grupoLocal.equals(grupoLocal) & p.ativo.equals(true))).get();
     return [for (final linha in linhas) linha.usuarioId];
   }
 
@@ -276,6 +278,7 @@ class GrupoRepository {
             usuarioId: participante.id,
             nome: participante.nome,
             fotoUrl: Value(participante.fotoUrl),
+            ativo: Value(participante.ativo),
           ),
       ]);
     });
@@ -291,7 +294,7 @@ class GrupoRepository {
   }
 
   UsuarioResumo _participanteNaLinha(ParticipanteLinha linha) {
-    return UsuarioResumo(id: linha.usuarioId, nome: linha.nome, fotoUrl: linha.fotoUrl);
+    return UsuarioResumo(id: linha.usuarioId, nome: linha.nome, fotoUrl: linha.fotoUrl, ativo: linha.ativo);
   }
 
   Grupo _paraModelo(GrupoLinha linha, List<UsuarioResumo> participantes) {

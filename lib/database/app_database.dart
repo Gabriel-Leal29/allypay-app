@@ -19,7 +19,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraTeste(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -32,6 +32,8 @@ class AppDatabase extends _$AppDatabase {
     // inicial) e o primeiro sync do grupo preenche.
     // v5: `despesa_participantes` guarda quem divide cada despesa; nasce vazia
     // e o primeiro sync do grupo preenche.
+    // v6: `ativo` entrou em `participantes`; o default `true` no SQL cobre quem
+    // já estava gravado, e o sync corrige quem foi excluído.
     onUpgrade: (m, de, para) async {
       if (de < 2) {
         await m.alterTable(TableMigration(grupos));
@@ -46,6 +48,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (de < 5) {
         await m.createTable(despesaParticipantes);
+      }
+      if (de < 6) {
+        await m.addColumn(participantes, participantes.ativo);
       }
     },
     beforeOpen: (details) async {
