@@ -54,8 +54,12 @@ class Pagamento {
   bool podeDecidirRecebimento(int? usuarioId) =>
       id != null && usuarioId != null && recebedor.id == usuarioId && status == StatusPagamento.aguardandoConfirmacao;
 
-  bool podeEstornar(int? usuarioId) =>
-      idLocal != null && usuarioId != null && pagador.id == usuarioId && status != StatusPagamento.confirmado;
+  bool podeEstornar(int? usuarioId, {bool recebedorInativo = false}) {
+    if (idLocal == null || usuarioId == null || pagador.id != usuarioId) {
+      return false;
+    }
+    return status != StatusPagamento.confirmado || recebedorInativo;
+  }
 
   Pagamento copyWith({int? id, double? valor, DateTime? data, StatusPagamento? status, EstadoSync? estadoSync}) {
     return Pagamento(

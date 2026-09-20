@@ -316,10 +316,23 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
       return;
     }
 
+    // Quem saiu do app só aparece se houver dívida com ele: o servidor recusa
+    // um acerto sem dívida, e não há ninguém do outro lado para contestar.
+    final devoPara = {
+      for (final divida in context.read<ResumoProvider>().dividas)
+        if (divida.euPago(usuarioId)) divida.credor.id,
+    };
+
     // Pagar a si mesmo é 400 na API: o usuário logado fica fora da lista.
-    final candidatos = grupo.participantes.where((p) => p.id != usuarioId).toList();
+    final candidatos = grupo.participantes
+        .where((p) => p.id != usuarioId && (p.ativo || devoPara.contains(p.id)))
+        .toList();
     if (candidatos.isEmpty) {
-      _avisar('Você é o único participante — não há para quem pagar.');
+      _avisar(
+        grupo.participantes.length <= 1
+            ? 'Você é o único participante — não há para quem pagar.'
+            : 'Não há para quem registrar um acerto agora.',
+      );
       return;
     }
 
@@ -404,9 +417,17 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     }
   }
 
+  bool _saiuDoApp(int usuarioId) {
+    final grupo = context.read<GrupoDetalheProvider>().grupo;
+    if (grupo == null) {
+      return false;
+    }
+    return grupo.participantes.any((p) => p.id == usuarioId && !p.ativo);
+  }
+
   Future<void> _estornarAcerto(Pagamento pagamento) async {
     final usuarioId = context.read<AuthProvider>().usuario?.id;
-    if (!pagamento.podeEstornar(usuarioId)) {
+    if (!pagamento.podeEstornar(usuarioId, recebedorInativo: _saiuDoApp(pagamento.recebedor.id))) {
       // Dois motivos possíveis, e a mensagem certa muda o que o usuário faz.
       _avisar(
         pagamento.status == StatusPagamento.confirmado
