@@ -8,9 +8,7 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $GruposTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idLocalMeta = const VerificationMeta(
-    'idLocal',
-  );
+  static const VerificationMeta _idLocalMeta = const VerificationMeta('idLocal');
   @override
   late final GeneratedColumn<int> idLocal = GeneratedColumn<int>(
     'id_local',
@@ -19,13 +17,9 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _idRemotoMeta = const VerificationMeta(
-    'idRemoto',
-  );
+  static const VerificationMeta _idRemotoMeta = const VerificationMeta('idRemoto');
   @override
   late final GeneratedColumn<int> idRemoto = GeneratedColumn<int>(
     'id_remoto',
@@ -35,9 +29,7 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _nomeGrupoMeta = const VerificationMeta(
-    'nomeGrupo',
-  );
+  static const VerificationMeta _nomeGrupoMeta = const VerificationMeta('nomeGrupo');
   @override
   late final GeneratedColumn<String> nomeGrupo = GeneratedColumn<String>(
     'nome_grupo',
@@ -55,9 +47,7 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _donoNomeMeta = const VerificationMeta(
-    'donoNome',
-  );
+  static const VerificationMeta _donoNomeMeta = const VerificationMeta('donoNome');
   @override
   late final GeneratedColumn<String> donoNome = GeneratedColumn<String>(
     'dono_nome',
@@ -67,87 +57,54 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
     requiredDuringInsert: false,
   );
   @override
-  late final GeneratedColumnWithTypeConverter<EstadoSync, String> estadoSync =
-      GeneratedColumn<String>(
-        'estado_sync',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<EstadoSync>($GruposTable.$converterestadoSync);
-  static const VerificationMeta _chaveIdempotenciaMeta = const VerificationMeta(
-    'chaveIdempotencia',
+  late final GeneratedColumnWithTypeConverter<EstadoSync, String> estadoSync = GeneratedColumn<String>(
+    'estado_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<EstadoSync>($GruposTable.$converterestadoSync);
+  static const VerificationMeta _chaveIdempotenciaMeta = const VerificationMeta('chaveIdempotencia');
+  @override
+  late final GeneratedColumn<String> chaveIdempotencia = GeneratedColumn<String>(
+    'chave_idempotencia',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   @override
-  late final GeneratedColumn<String> chaveIdempotencia =
-      GeneratedColumn<String>(
-        'chave_idempotencia',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
-  @override
-  List<GeneratedColumn> get $columns => [
-    idLocal,
-    idRemoto,
-    nomeGrupo,
-    donoId,
-    donoNome,
-    estadoSync,
-    chaveIdempotencia,
-  ];
+  List<GeneratedColumn> get $columns => [idLocal, idRemoto, nomeGrupo, donoId, donoNome, estadoSync, chaveIdempotencia];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'grupos';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<GrupoLinha> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<GrupoLinha> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id_local')) {
-      context.handle(
-        _idLocalMeta,
-        idLocal.isAcceptableOrUnknown(data['id_local']!, _idLocalMeta),
-      );
+      context.handle(_idLocalMeta, idLocal.isAcceptableOrUnknown(data['id_local']!, _idLocalMeta));
     }
     if (data.containsKey('id_remoto')) {
-      context.handle(
-        _idRemotoMeta,
-        idRemoto.isAcceptableOrUnknown(data['id_remoto']!, _idRemotoMeta),
-      );
+      context.handle(_idRemotoMeta, idRemoto.isAcceptableOrUnknown(data['id_remoto']!, _idRemotoMeta));
     }
     if (data.containsKey('nome_grupo')) {
-      context.handle(
-        _nomeGrupoMeta,
-        nomeGrupo.isAcceptableOrUnknown(data['nome_grupo']!, _nomeGrupoMeta),
-      );
+      context.handle(_nomeGrupoMeta, nomeGrupo.isAcceptableOrUnknown(data['nome_grupo']!, _nomeGrupoMeta));
     } else if (isInserting) {
       context.missing(_nomeGrupoMeta);
     }
     if (data.containsKey('dono_id')) {
-      context.handle(
-        _donoIdMeta,
-        donoId.isAcceptableOrUnknown(data['dono_id']!, _donoIdMeta),
-      );
+      context.handle(_donoIdMeta, donoId.isAcceptableOrUnknown(data['dono_id']!, _donoIdMeta));
     }
     if (data.containsKey('dono_nome')) {
-      context.handle(
-        _donoNomeMeta,
-        donoNome.isAcceptableOrUnknown(data['dono_nome']!, _donoNomeMeta),
-      );
+      context.handle(_donoNomeMeta, donoNome.isAcceptableOrUnknown(data['dono_nome']!, _donoNomeMeta));
     }
     if (data.containsKey('chave_idempotencia')) {
       context.handle(
         _chaveIdempotenciaMeta,
-        chaveIdempotencia.isAcceptableOrUnknown(
-          data['chave_idempotencia']!,
-          _chaveIdempotenciaMeta,
-        ),
+        chaveIdempotencia.isAcceptableOrUnknown(data['chave_idempotencia']!, _chaveIdempotenciaMeta),
       );
     }
     return context;
@@ -159,31 +116,13 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
   GrupoLinha map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return GrupoLinha(
-      idLocal: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id_local'],
-      )!,
-      idRemoto: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id_remoto'],
-      ),
-      nomeGrupo: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nome_grupo'],
-      )!,
-      donoId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}dono_id'],
-      ),
-      donoNome: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dono_nome'],
-      ),
+      idLocal: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id_local'])!,
+      idRemoto: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id_remoto']),
+      nomeGrupo: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nome_grupo'])!,
+      donoId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}dono_id']),
+      donoNome: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}dono_nome']),
       estadoSync: $GruposTable.$converterestadoSync.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}estado_sync'],
-        )!,
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}estado_sync'])!,
       ),
       chaveIdempotencia: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -197,8 +136,9 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
     return $GruposTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<EstadoSync, String, String> $converterestadoSync =
-      const EnumNameConverter<EstadoSync>(EstadoSync.values);
+  static JsonTypeConverter2<EstadoSync, String, String> $converterestadoSync = const EnumNameConverter<EstadoSync>(
+    EstadoSync.values,
+  );
 }
 
 class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
@@ -233,9 +173,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
       map['dono_nome'] = Variable<String>(donoNome);
     }
     {
-      map['estado_sync'] = Variable<String>(
-        $GruposTable.$converterestadoSync.toSql(estadoSync),
-      );
+      map['estado_sync'] = Variable<String>($GruposTable.$converterestadoSync.toSql(estadoSync));
     }
     if (!nullToAbsent || chaveIdempotencia != null) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia);
@@ -246,27 +184,16 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
   GruposCompanion toCompanion(bool nullToAbsent) {
     return GruposCompanion(
       idLocal: Value(idLocal),
-      idRemoto: idRemoto == null && nullToAbsent
-          ? const Value.absent()
-          : Value(idRemoto),
+      idRemoto: idRemoto == null && nullToAbsent ? const Value.absent() : Value(idRemoto),
       nomeGrupo: Value(nomeGrupo),
-      donoId: donoId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(donoId),
-      donoNome: donoNome == null && nullToAbsent
-          ? const Value.absent()
-          : Value(donoNome),
+      donoId: donoId == null && nullToAbsent ? const Value.absent() : Value(donoId),
+      donoNome: donoNome == null && nullToAbsent ? const Value.absent() : Value(donoNome),
       estadoSync: Value(estadoSync),
-      chaveIdempotencia: chaveIdempotencia == null && nullToAbsent
-          ? const Value.absent()
-          : Value(chaveIdempotencia),
+      chaveIdempotencia: chaveIdempotencia == null && nullToAbsent ? const Value.absent() : Value(chaveIdempotencia),
     );
   }
 
-  factory GrupoLinha.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory GrupoLinha.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return GrupoLinha(
       idLocal: serializer.fromJson<int>(json['idLocal']),
@@ -274,12 +201,8 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
       nomeGrupo: serializer.fromJson<String>(json['nomeGrupo']),
       donoId: serializer.fromJson<int?>(json['donoId']),
       donoNome: serializer.fromJson<String?>(json['donoNome']),
-      estadoSync: $GruposTable.$converterestadoSync.fromJson(
-        serializer.fromJson<String>(json['estadoSync']),
-      ),
-      chaveIdempotencia: serializer.fromJson<String?>(
-        json['chaveIdempotencia'],
-      ),
+      estadoSync: $GruposTable.$converterestadoSync.fromJson(serializer.fromJson<String>(json['estadoSync'])),
+      chaveIdempotencia: serializer.fromJson<String?>(json['chaveIdempotencia']),
     );
   }
   @override
@@ -291,9 +214,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
       'nomeGrupo': serializer.toJson<String>(nomeGrupo),
       'donoId': serializer.toJson<int?>(donoId),
       'donoNome': serializer.toJson<String?>(donoNome),
-      'estadoSync': serializer.toJson<String>(
-        $GruposTable.$converterestadoSync.toJson(estadoSync),
-      ),
+      'estadoSync': serializer.toJson<String>($GruposTable.$converterestadoSync.toJson(estadoSync)),
       'chaveIdempotencia': serializer.toJson<String?>(chaveIdempotencia),
     };
   }
@@ -313,9 +234,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     donoId: donoId.present ? donoId.value : this.donoId,
     donoNome: donoNome.present ? donoNome.value : this.donoNome,
     estadoSync: estadoSync ?? this.estadoSync,
-    chaveIdempotencia: chaveIdempotencia.present
-        ? chaveIdempotencia.value
-        : this.chaveIdempotencia,
+    chaveIdempotencia: chaveIdempotencia.present ? chaveIdempotencia.value : this.chaveIdempotencia,
   );
   GrupoLinha copyWithCompanion(GruposCompanion data) {
     return GrupoLinha(
@@ -324,12 +243,8 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
       nomeGrupo: data.nomeGrupo.present ? data.nomeGrupo.value : this.nomeGrupo,
       donoId: data.donoId.present ? data.donoId.value : this.donoId,
       donoNome: data.donoNome.present ? data.donoNome.value : this.donoNome,
-      estadoSync: data.estadoSync.present
-          ? data.estadoSync.value
-          : this.estadoSync,
-      chaveIdempotencia: data.chaveIdempotencia.present
-          ? data.chaveIdempotencia.value
-          : this.chaveIdempotencia,
+      estadoSync: data.estadoSync.present ? data.estadoSync.value : this.estadoSync,
+      chaveIdempotencia: data.chaveIdempotencia.present ? data.chaveIdempotencia.value : this.chaveIdempotencia,
     );
   }
 
@@ -348,15 +263,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    idLocal,
-    idRemoto,
-    nomeGrupo,
-    donoId,
-    donoNome,
-    estadoSync,
-    chaveIdempotencia,
-  );
+  int get hashCode => Object.hash(idLocal, idRemoto, nomeGrupo, donoId, donoNome, estadoSync, chaveIdempotencia);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -456,9 +363,7 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
       map['dono_nome'] = Variable<String>(donoNome.value);
     }
     if (estadoSync.present) {
-      map['estado_sync'] = Variable<String>(
-        $GruposTable.$converterestadoSync.toSql(estadoSync.value),
-      );
+      map['estado_sync'] = Variable<String>($GruposTable.$converterestadoSync.toSql(estadoSync.value));
     }
     if (chaveIdempotencia.present) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia.value);
@@ -481,15 +386,12 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
   }
 }
 
-class $ParticipantesTable extends Participantes
-    with TableInfo<$ParticipantesTable, ParticipanteLinha> {
+class $ParticipantesTable extends Participantes with TableInfo<$ParticipantesTable, ParticipanteLinha> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ParticipantesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _grupoLocalMeta = const VerificationMeta(
-    'grupoLocal',
-  );
+  static const VerificationMeta _grupoLocalMeta = const VerificationMeta('grupoLocal');
   @override
   late final GeneratedColumn<int> grupoLocal = GeneratedColumn<int>(
     'grupo_local',
@@ -497,13 +399,9 @@ class $ParticipantesTable extends Participantes
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES grupos (id_local) ON DELETE CASCADE',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES grupos (id_local) ON DELETE CASCADE'),
   );
-  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
-    'usuarioId',
-  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta('usuarioId');
   @override
   late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
     'usuario_id',
@@ -521,9 +419,7 @@ class $ParticipantesTable extends Participantes
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _fotoUrlMeta = const VerificationMeta(
-    'fotoUrl',
-  );
+  static const VerificationMeta _fotoUrlMeta = const VerificationMeta('fotoUrl');
   @override
   late final GeneratedColumn<String> fotoUrl = GeneratedColumn<String>(
     'foto_url',
@@ -532,49 +428,48 @@ class $ParticipantesTable extends Participantes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _ativoMeta = const VerificationMeta('ativo');
   @override
-  List<GeneratedColumn> get $columns => [grupoLocal, usuarioId, nome, fotoUrl];
+  late final GeneratedColumn<bool> ativo = GeneratedColumn<bool>(
+    'ativo',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("ativo" IN (0, 1))'),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [grupoLocal, usuarioId, nome, fotoUrl, ativo];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'participantes';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<ParticipanteLinha> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<ParticipanteLinha> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('grupo_local')) {
-      context.handle(
-        _grupoLocalMeta,
-        grupoLocal.isAcceptableOrUnknown(data['grupo_local']!, _grupoLocalMeta),
-      );
+      context.handle(_grupoLocalMeta, grupoLocal.isAcceptableOrUnknown(data['grupo_local']!, _grupoLocalMeta));
     } else if (isInserting) {
       context.missing(_grupoLocalMeta);
     }
     if (data.containsKey('usuario_id')) {
-      context.handle(
-        _usuarioIdMeta,
-        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
-      );
+      context.handle(_usuarioIdMeta, usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta));
     } else if (isInserting) {
       context.missing(_usuarioIdMeta);
     }
     if (data.containsKey('nome')) {
-      context.handle(
-        _nomeMeta,
-        nome.isAcceptableOrUnknown(data['nome']!, _nomeMeta),
-      );
+      context.handle(_nomeMeta, nome.isAcceptableOrUnknown(data['nome']!, _nomeMeta));
     } else if (isInserting) {
       context.missing(_nomeMeta);
     }
     if (data.containsKey('foto_url')) {
-      context.handle(
-        _fotoUrlMeta,
-        fotoUrl.isAcceptableOrUnknown(data['foto_url']!, _fotoUrlMeta),
-      );
+      context.handle(_fotoUrlMeta, fotoUrl.isAcceptableOrUnknown(data['foto_url']!, _fotoUrlMeta));
+    }
+    if (data.containsKey('ativo')) {
+      context.handle(_ativoMeta, ativo.isAcceptableOrUnknown(data['ativo']!, _ativoMeta));
     }
     return context;
   }
@@ -585,22 +480,11 @@ class $ParticipantesTable extends Participantes
   ParticipanteLinha map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ParticipanteLinha(
-      grupoLocal: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}grupo_local'],
-      )!,
-      usuarioId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}usuario_id'],
-      )!,
-      nome: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nome'],
-      )!,
-      fotoUrl: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}foto_url'],
-      ),
+      grupoLocal: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}grupo_local'])!,
+      usuarioId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}usuario_id'])!,
+      nome: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nome'])!,
+      fotoUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}foto_url']),
+      ativo: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}ativo'])!,
     );
   }
 
@@ -610,17 +494,18 @@ class $ParticipantesTable extends Participantes
   }
 }
 
-class ParticipanteLinha extends DataClass
-    implements Insertable<ParticipanteLinha> {
+class ParticipanteLinha extends DataClass implements Insertable<ParticipanteLinha> {
   final int grupoLocal;
   final int usuarioId;
   final String nome;
   final String? fotoUrl;
+  final bool ativo;
   const ParticipanteLinha({
     required this.grupoLocal,
     required this.usuarioId,
     required this.nome,
     this.fotoUrl,
+    required this.ativo,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -631,6 +516,7 @@ class ParticipanteLinha extends DataClass
     if (!nullToAbsent || fotoUrl != null) {
       map['foto_url'] = Variable<String>(fotoUrl);
     }
+    map['ativo'] = Variable<bool>(ativo);
     return map;
   }
 
@@ -639,22 +525,19 @@ class ParticipanteLinha extends DataClass
       grupoLocal: Value(grupoLocal),
       usuarioId: Value(usuarioId),
       nome: Value(nome),
-      fotoUrl: fotoUrl == null && nullToAbsent
-          ? const Value.absent()
-          : Value(fotoUrl),
+      fotoUrl: fotoUrl == null && nullToAbsent ? const Value.absent() : Value(fotoUrl),
+      ativo: Value(ativo),
     );
   }
 
-  factory ParticipanteLinha.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory ParticipanteLinha.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ParticipanteLinha(
       grupoLocal: serializer.fromJson<int>(json['grupoLocal']),
       usuarioId: serializer.fromJson<int>(json['usuarioId']),
       nome: serializer.fromJson<String>(json['nome']),
       fotoUrl: serializer.fromJson<String?>(json['fotoUrl']),
+      ativo: serializer.fromJson<bool>(json['ativo']),
     );
   }
   @override
@@ -665,6 +548,7 @@ class ParticipanteLinha extends DataClass
       'usuarioId': serializer.toJson<int>(usuarioId),
       'nome': serializer.toJson<String>(nome),
       'fotoUrl': serializer.toJson<String?>(fotoUrl),
+      'ativo': serializer.toJson<bool>(ativo),
     };
   }
 
@@ -673,20 +557,21 @@ class ParticipanteLinha extends DataClass
     int? usuarioId,
     String? nome,
     Value<String?> fotoUrl = const Value.absent(),
+    bool? ativo,
   }) => ParticipanteLinha(
     grupoLocal: grupoLocal ?? this.grupoLocal,
     usuarioId: usuarioId ?? this.usuarioId,
     nome: nome ?? this.nome,
     fotoUrl: fotoUrl.present ? fotoUrl.value : this.fotoUrl,
+    ativo: ativo ?? this.ativo,
   );
   ParticipanteLinha copyWithCompanion(ParticipantesCompanion data) {
     return ParticipanteLinha(
-      grupoLocal: data.grupoLocal.present
-          ? data.grupoLocal.value
-          : this.grupoLocal,
+      grupoLocal: data.grupoLocal.present ? data.grupoLocal.value : this.grupoLocal,
       usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
       nome: data.nome.present ? data.nome.value : this.nome,
       fotoUrl: data.fotoUrl.present ? data.fotoUrl.value : this.fotoUrl,
+      ativo: data.ativo.present ? data.ativo.value : this.ativo,
     );
   }
 
@@ -696,13 +581,14 @@ class ParticipanteLinha extends DataClass
           ..write('grupoLocal: $grupoLocal, ')
           ..write('usuarioId: $usuarioId, ')
           ..write('nome: $nome, ')
-          ..write('fotoUrl: $fotoUrl')
+          ..write('fotoUrl: $fotoUrl, ')
+          ..write('ativo: $ativo')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(grupoLocal, usuarioId, nome, fotoUrl);
+  int get hashCode => Object.hash(grupoLocal, usuarioId, nome, fotoUrl, ativo);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -710,7 +596,8 @@ class ParticipanteLinha extends DataClass
           other.grupoLocal == this.grupoLocal &&
           other.usuarioId == this.usuarioId &&
           other.nome == this.nome &&
-          other.fotoUrl == this.fotoUrl);
+          other.fotoUrl == this.fotoUrl &&
+          other.ativo == this.ativo);
 }
 
 class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
@@ -718,12 +605,14 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
   final Value<int> usuarioId;
   final Value<String> nome;
   final Value<String?> fotoUrl;
+  final Value<bool> ativo;
   final Value<int> rowid;
   const ParticipantesCompanion({
     this.grupoLocal = const Value.absent(),
     this.usuarioId = const Value.absent(),
     this.nome = const Value.absent(),
     this.fotoUrl = const Value.absent(),
+    this.ativo = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ParticipantesCompanion.insert({
@@ -731,6 +620,7 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
     required int usuarioId,
     required String nome,
     this.fotoUrl = const Value.absent(),
+    this.ativo = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : grupoLocal = Value(grupoLocal),
        usuarioId = Value(usuarioId),
@@ -740,6 +630,7 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
     Expression<int>? usuarioId,
     Expression<String>? nome,
     Expression<String>? fotoUrl,
+    Expression<bool>? ativo,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -747,6 +638,7 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
       if (usuarioId != null) 'usuario_id': usuarioId,
       if (nome != null) 'nome': nome,
       if (fotoUrl != null) 'foto_url': fotoUrl,
+      if (ativo != null) 'ativo': ativo,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -756,6 +648,7 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
     Value<int>? usuarioId,
     Value<String>? nome,
     Value<String?>? fotoUrl,
+    Value<bool>? ativo,
     Value<int>? rowid,
   }) {
     return ParticipantesCompanion(
@@ -763,6 +656,7 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
       usuarioId: usuarioId ?? this.usuarioId,
       nome: nome ?? this.nome,
       fotoUrl: fotoUrl ?? this.fotoUrl,
+      ativo: ativo ?? this.ativo,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -782,6 +676,9 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
     if (fotoUrl.present) {
       map['foto_url'] = Variable<String>(fotoUrl.value);
     }
+    if (ativo.present) {
+      map['ativo'] = Variable<bool>(ativo.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -795,21 +692,19 @@ class ParticipantesCompanion extends UpdateCompanion<ParticipanteLinha> {
           ..write('usuarioId: $usuarioId, ')
           ..write('nome: $nome, ')
           ..write('fotoUrl: $fotoUrl, ')
+          ..write('ativo: $ativo, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class $DespesasTable extends Despesas
-    with TableInfo<$DespesasTable, DespesaLinha> {
+class $DespesasTable extends Despesas with TableInfo<$DespesasTable, DespesaLinha> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $DespesasTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idLocalMeta = const VerificationMeta(
-    'idLocal',
-  );
+  static const VerificationMeta _idLocalMeta = const VerificationMeta('idLocal');
   @override
   late final GeneratedColumn<int> idLocal = GeneratedColumn<int>(
     'id_local',
@@ -818,13 +713,9 @@ class $DespesasTable extends Despesas
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _idRemotoMeta = const VerificationMeta(
-    'idRemoto',
-  );
+  static const VerificationMeta _idRemotoMeta = const VerificationMeta('idRemoto');
   @override
   late final GeneratedColumn<int> idRemoto = GeneratedColumn<int>(
     'id_remoto',
@@ -834,9 +725,7 @@ class $DespesasTable extends Despesas
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _grupoLocalMeta = const VerificationMeta(
-    'grupoLocal',
-  );
+  static const VerificationMeta _grupoLocalMeta = const VerificationMeta('grupoLocal');
   @override
   late final GeneratedColumn<int> grupoLocal = GeneratedColumn<int>(
     'grupo_local',
@@ -845,9 +734,7 @@ class $DespesasTable extends Despesas
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _descricaoMeta = const VerificationMeta(
-    'descricao',
-  );
+  static const VerificationMeta _descricaoMeta = const VerificationMeta('descricao');
   @override
   late final GeneratedColumn<String> descricao = GeneratedColumn<String>(
     'descricao',
@@ -874,9 +761,7 @@ class $DespesasTable extends Despesas
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _categoriaMeta = const VerificationMeta(
-    'categoria',
-  );
+  static const VerificationMeta _categoriaMeta = const VerificationMeta('categoria');
   @override
   late final GeneratedColumn<String> categoria = GeneratedColumn<String>(
     'categoria',
@@ -885,9 +770,7 @@ class $DespesasTable extends Despesas
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _pagoPorIdMeta = const VerificationMeta(
-    'pagoPorId',
-  );
+  static const VerificationMeta _pagoPorIdMeta = const VerificationMeta('pagoPorId');
   @override
   late final GeneratedColumn<int> pagoPorId = GeneratedColumn<int>(
     'pago_por_id',
@@ -896,9 +779,7 @@ class $DespesasTable extends Despesas
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pagoPorNomeMeta = const VerificationMeta(
-    'pagoPorNome',
-  );
+  static const VerificationMeta _pagoPorNomeMeta = const VerificationMeta('pagoPorNome');
   @override
   late final GeneratedColumn<String> pagoPorNome = GeneratedColumn<String>(
     'pago_por_nome',
@@ -908,26 +789,22 @@ class $DespesasTable extends Despesas
     requiredDuringInsert: true,
   );
   @override
-  late final GeneratedColumnWithTypeConverter<EstadoSync, String> estadoSync =
-      GeneratedColumn<String>(
-        'estado_sync',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<EstadoSync>($DespesasTable.$converterestadoSync);
-  static const VerificationMeta _chaveIdempotenciaMeta = const VerificationMeta(
-    'chaveIdempotencia',
-  );
+  late final GeneratedColumnWithTypeConverter<EstadoSync, String> estadoSync = GeneratedColumn<String>(
+    'estado_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<EstadoSync>($DespesasTable.$converterestadoSync);
+  static const VerificationMeta _chaveIdempotenciaMeta = const VerificationMeta('chaveIdempotencia');
   @override
-  late final GeneratedColumn<String> chaveIdempotencia =
-      GeneratedColumn<String>(
-        'chave_idempotencia',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<String> chaveIdempotencia = GeneratedColumn<String>(
+    'chave_idempotencia',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     idLocal,
@@ -948,88 +825,52 @@ class $DespesasTable extends Despesas
   String get actualTableName => $name;
   static const String $name = 'despesas';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<DespesaLinha> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<DespesaLinha> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id_local')) {
-      context.handle(
-        _idLocalMeta,
-        idLocal.isAcceptableOrUnknown(data['id_local']!, _idLocalMeta),
-      );
+      context.handle(_idLocalMeta, idLocal.isAcceptableOrUnknown(data['id_local']!, _idLocalMeta));
     }
     if (data.containsKey('id_remoto')) {
-      context.handle(
-        _idRemotoMeta,
-        idRemoto.isAcceptableOrUnknown(data['id_remoto']!, _idRemotoMeta),
-      );
+      context.handle(_idRemotoMeta, idRemoto.isAcceptableOrUnknown(data['id_remoto']!, _idRemotoMeta));
     }
     if (data.containsKey('grupo_local')) {
-      context.handle(
-        _grupoLocalMeta,
-        grupoLocal.isAcceptableOrUnknown(data['grupo_local']!, _grupoLocalMeta),
-      );
+      context.handle(_grupoLocalMeta, grupoLocal.isAcceptableOrUnknown(data['grupo_local']!, _grupoLocalMeta));
     } else if (isInserting) {
       context.missing(_grupoLocalMeta);
     }
     if (data.containsKey('descricao')) {
-      context.handle(
-        _descricaoMeta,
-        descricao.isAcceptableOrUnknown(data['descricao']!, _descricaoMeta),
-      );
+      context.handle(_descricaoMeta, descricao.isAcceptableOrUnknown(data['descricao']!, _descricaoMeta));
     } else if (isInserting) {
       context.missing(_descricaoMeta);
     }
     if (data.containsKey('valor')) {
-      context.handle(
-        _valorMeta,
-        valor.isAcceptableOrUnknown(data['valor']!, _valorMeta),
-      );
+      context.handle(_valorMeta, valor.isAcceptableOrUnknown(data['valor']!, _valorMeta));
     } else if (isInserting) {
       context.missing(_valorMeta);
     }
     if (data.containsKey('data')) {
-      context.handle(
-        _dataMeta,
-        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
-      );
+      context.handle(_dataMeta, this.data.isAcceptableOrUnknown(data['data']!, _dataMeta));
     } else if (isInserting) {
       context.missing(_dataMeta);
     }
     if (data.containsKey('categoria')) {
-      context.handle(
-        _categoriaMeta,
-        categoria.isAcceptableOrUnknown(data['categoria']!, _categoriaMeta),
-      );
+      context.handle(_categoriaMeta, categoria.isAcceptableOrUnknown(data['categoria']!, _categoriaMeta));
     }
     if (data.containsKey('pago_por_id')) {
-      context.handle(
-        _pagoPorIdMeta,
-        pagoPorId.isAcceptableOrUnknown(data['pago_por_id']!, _pagoPorIdMeta),
-      );
+      context.handle(_pagoPorIdMeta, pagoPorId.isAcceptableOrUnknown(data['pago_por_id']!, _pagoPorIdMeta));
     } else if (isInserting) {
       context.missing(_pagoPorIdMeta);
     }
     if (data.containsKey('pago_por_nome')) {
-      context.handle(
-        _pagoPorNomeMeta,
-        pagoPorNome.isAcceptableOrUnknown(
-          data['pago_por_nome']!,
-          _pagoPorNomeMeta,
-        ),
-      );
+      context.handle(_pagoPorNomeMeta, pagoPorNome.isAcceptableOrUnknown(data['pago_por_nome']!, _pagoPorNomeMeta));
     } else if (isInserting) {
       context.missing(_pagoPorNomeMeta);
     }
     if (data.containsKey('chave_idempotencia')) {
       context.handle(
         _chaveIdempotenciaMeta,
-        chaveIdempotencia.isAcceptableOrUnknown(
-          data['chave_idempotencia']!,
-          _chaveIdempotenciaMeta,
-        ),
+        chaveIdempotencia.isAcceptableOrUnknown(data['chave_idempotencia']!, _chaveIdempotenciaMeta),
       );
     }
     return context;
@@ -1041,47 +882,17 @@ class $DespesasTable extends Despesas
   DespesaLinha map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DespesaLinha(
-      idLocal: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id_local'],
-      )!,
-      idRemoto: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id_remoto'],
-      ),
-      grupoLocal: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}grupo_local'],
-      )!,
-      descricao: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}descricao'],
-      )!,
-      valor: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}valor'],
-      )!,
-      data: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}data'],
-      )!,
-      categoria: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}categoria'],
-      ),
-      pagoPorId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}pago_por_id'],
-      )!,
-      pagoPorNome: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pago_por_nome'],
-      )!,
+      idLocal: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id_local'])!,
+      idRemoto: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id_remoto']),
+      grupoLocal: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}grupo_local'])!,
+      descricao: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}descricao'])!,
+      valor: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}valor'])!,
+      data: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}data'])!,
+      categoria: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}categoria']),
+      pagoPorId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}pago_por_id'])!,
+      pagoPorNome: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}pago_por_nome'])!,
       estadoSync: $DespesasTable.$converterestadoSync.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}estado_sync'],
-        )!,
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}estado_sync'])!,
       ),
       chaveIdempotencia: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1095,8 +906,9 @@ class $DespesasTable extends Despesas
     return $DespesasTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<EstadoSync, String, String> $converterestadoSync =
-      const EnumNameConverter<EstadoSync>(EstadoSync.values);
+  static JsonTypeConverter2<EstadoSync, String, String> $converterestadoSync = const EnumNameConverter<EstadoSync>(
+    EstadoSync.values,
+  );
 }
 
 class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
@@ -1141,9 +953,7 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
     map['pago_por_id'] = Variable<int>(pagoPorId);
     map['pago_por_nome'] = Variable<String>(pagoPorNome);
     {
-      map['estado_sync'] = Variable<String>(
-        $DespesasTable.$converterestadoSync.toSql(estadoSync),
-      );
+      map['estado_sync'] = Variable<String>($DespesasTable.$converterestadoSync.toSql(estadoSync));
     }
     if (!nullToAbsent || chaveIdempotencia != null) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia);
@@ -1154,29 +964,20 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
   DespesasCompanion toCompanion(bool nullToAbsent) {
     return DespesasCompanion(
       idLocal: Value(idLocal),
-      idRemoto: idRemoto == null && nullToAbsent
-          ? const Value.absent()
-          : Value(idRemoto),
+      idRemoto: idRemoto == null && nullToAbsent ? const Value.absent() : Value(idRemoto),
       grupoLocal: Value(grupoLocal),
       descricao: Value(descricao),
       valor: Value(valor),
       data: Value(data),
-      categoria: categoria == null && nullToAbsent
-          ? const Value.absent()
-          : Value(categoria),
+      categoria: categoria == null && nullToAbsent ? const Value.absent() : Value(categoria),
       pagoPorId: Value(pagoPorId),
       pagoPorNome: Value(pagoPorNome),
       estadoSync: Value(estadoSync),
-      chaveIdempotencia: chaveIdempotencia == null && nullToAbsent
-          ? const Value.absent()
-          : Value(chaveIdempotencia),
+      chaveIdempotencia: chaveIdempotencia == null && nullToAbsent ? const Value.absent() : Value(chaveIdempotencia),
     );
   }
 
-  factory DespesaLinha.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory DespesaLinha.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DespesaLinha(
       idLocal: serializer.fromJson<int>(json['idLocal']),
@@ -1188,12 +989,8 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
       categoria: serializer.fromJson<String?>(json['categoria']),
       pagoPorId: serializer.fromJson<int>(json['pagoPorId']),
       pagoPorNome: serializer.fromJson<String>(json['pagoPorNome']),
-      estadoSync: $DespesasTable.$converterestadoSync.fromJson(
-        serializer.fromJson<String>(json['estadoSync']),
-      ),
-      chaveIdempotencia: serializer.fromJson<String?>(
-        json['chaveIdempotencia'],
-      ),
+      estadoSync: $DespesasTable.$converterestadoSync.fromJson(serializer.fromJson<String>(json['estadoSync'])),
+      chaveIdempotencia: serializer.fromJson<String?>(json['chaveIdempotencia']),
     );
   }
   @override
@@ -1209,9 +1006,7 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
       'categoria': serializer.toJson<String?>(categoria),
       'pagoPorId': serializer.toJson<int>(pagoPorId),
       'pagoPorNome': serializer.toJson<String>(pagoPorNome),
-      'estadoSync': serializer.toJson<String>(
-        $DespesasTable.$converterestadoSync.toJson(estadoSync),
-      ),
+      'estadoSync': serializer.toJson<String>($DespesasTable.$converterestadoSync.toJson(estadoSync)),
       'chaveIdempotencia': serializer.toJson<String?>(chaveIdempotencia),
     };
   }
@@ -1239,31 +1034,21 @@ class DespesaLinha extends DataClass implements Insertable<DespesaLinha> {
     pagoPorId: pagoPorId ?? this.pagoPorId,
     pagoPorNome: pagoPorNome ?? this.pagoPorNome,
     estadoSync: estadoSync ?? this.estadoSync,
-    chaveIdempotencia: chaveIdempotencia.present
-        ? chaveIdempotencia.value
-        : this.chaveIdempotencia,
+    chaveIdempotencia: chaveIdempotencia.present ? chaveIdempotencia.value : this.chaveIdempotencia,
   );
   DespesaLinha copyWithCompanion(DespesasCompanion data) {
     return DespesaLinha(
       idLocal: data.idLocal.present ? data.idLocal.value : this.idLocal,
       idRemoto: data.idRemoto.present ? data.idRemoto.value : this.idRemoto,
-      grupoLocal: data.grupoLocal.present
-          ? data.grupoLocal.value
-          : this.grupoLocal,
+      grupoLocal: data.grupoLocal.present ? data.grupoLocal.value : this.grupoLocal,
       descricao: data.descricao.present ? data.descricao.value : this.descricao,
       valor: data.valor.present ? data.valor.value : this.valor,
       data: data.data.present ? data.data.value : this.data,
       categoria: data.categoria.present ? data.categoria.value : this.categoria,
       pagoPorId: data.pagoPorId.present ? data.pagoPorId.value : this.pagoPorId,
-      pagoPorNome: data.pagoPorNome.present
-          ? data.pagoPorNome.value
-          : this.pagoPorNome,
-      estadoSync: data.estadoSync.present
-          ? data.estadoSync.value
-          : this.estadoSync,
-      chaveIdempotencia: data.chaveIdempotencia.present
-          ? data.chaveIdempotencia.value
-          : this.chaveIdempotencia,
+      pagoPorNome: data.pagoPorNome.present ? data.pagoPorNome.value : this.pagoPorNome,
+      estadoSync: data.estadoSync.present ? data.estadoSync.value : this.estadoSync,
+      chaveIdempotencia: data.chaveIdempotencia.present ? data.chaveIdempotencia.value : this.chaveIdempotencia,
     );
   }
 
@@ -1447,9 +1232,7 @@ class DespesasCompanion extends UpdateCompanion<DespesaLinha> {
       map['pago_por_nome'] = Variable<String>(pagoPorNome.value);
     }
     if (estadoSync.present) {
-      map['estado_sync'] = Variable<String>(
-        $DespesasTable.$converterestadoSync.toSql(estadoSync.value),
-      );
+      map['estado_sync'] = Variable<String>($DespesasTable.$converterestadoSync.toSql(estadoSync.value));
     }
     if (chaveIdempotencia.present) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia.value);
@@ -1482,9 +1265,7 @@ class $DespesaParticipantesTable extends DespesaParticipantes
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $DespesaParticipantesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idDespesaLocalMeta = const VerificationMeta(
-    'idDespesaLocal',
-  );
+  static const VerificationMeta _idDespesaLocalMeta = const VerificationMeta('idDespesaLocal');
   @override
   late final GeneratedColumn<int> idDespesaLocal = GeneratedColumn<int>(
     'id_despesa_local',
@@ -1492,13 +1273,9 @@ class $DespesaParticipantesTable extends DespesaParticipantes
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES despesas (id_local) ON DELETE CASCADE',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES despesas (id_local) ON DELETE CASCADE'),
   );
-  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
-    'usuarioId',
-  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta('usuarioId');
   @override
   late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
     'usuario_id',
@@ -1515,28 +1292,19 @@ class $DespesaParticipantesTable extends DespesaParticipantes
   String get actualTableName => $name;
   static const String $name = 'despesa_participantes';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<DespesaParticipanteLinha> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<DespesaParticipanteLinha> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id_despesa_local')) {
       context.handle(
         _idDespesaLocalMeta,
-        idDespesaLocal.isAcceptableOrUnknown(
-          data['id_despesa_local']!,
-          _idDespesaLocalMeta,
-        ),
+        idDespesaLocal.isAcceptableOrUnknown(data['id_despesa_local']!, _idDespesaLocalMeta),
       );
     } else if (isInserting) {
       context.missing(_idDespesaLocalMeta);
     }
     if (data.containsKey('usuario_id')) {
-      context.handle(
-        _usuarioIdMeta,
-        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
-      );
+      context.handle(_usuarioIdMeta, usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta));
     } else if (isInserting) {
       context.missing(_usuarioIdMeta);
     }
@@ -1546,20 +1314,11 @@ class $DespesaParticipantesTable extends DespesaParticipantes
   @override
   Set<GeneratedColumn> get $primaryKey => {idDespesaLocal, usuarioId};
   @override
-  DespesaParticipanteLinha map(
-    Map<String, dynamic> data, {
-    String? tablePrefix,
-  }) {
+  DespesaParticipanteLinha map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DespesaParticipanteLinha(
-      idDespesaLocal: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id_despesa_local'],
-      )!,
-      usuarioId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}usuario_id'],
-      )!,
+      idDespesaLocal: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id_despesa_local'])!,
+      usuarioId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}usuario_id'])!,
     );
   }
 
@@ -1569,14 +1328,10 @@ class $DespesaParticipantesTable extends DespesaParticipantes
   }
 }
 
-class DespesaParticipanteLinha extends DataClass
-    implements Insertable<DespesaParticipanteLinha> {
+class DespesaParticipanteLinha extends DataClass implements Insertable<DespesaParticipanteLinha> {
   final int idDespesaLocal;
   final int usuarioId;
-  const DespesaParticipanteLinha({
-    required this.idDespesaLocal,
-    required this.usuarioId,
-  });
+  const DespesaParticipanteLinha({required this.idDespesaLocal, required this.usuarioId});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1586,16 +1341,10 @@ class DespesaParticipanteLinha extends DataClass
   }
 
   DespesaParticipantesCompanion toCompanion(bool nullToAbsent) {
-    return DespesaParticipantesCompanion(
-      idDespesaLocal: Value(idDespesaLocal),
-      usuarioId: Value(usuarioId),
-    );
+    return DespesaParticipantesCompanion(idDespesaLocal: Value(idDespesaLocal), usuarioId: Value(usuarioId));
   }
 
-  factory DespesaParticipanteLinha.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory DespesaParticipanteLinha.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DespesaParticipanteLinha(
       idDespesaLocal: serializer.fromJson<int>(json['idDespesaLocal']),
@@ -1611,18 +1360,13 @@ class DespesaParticipanteLinha extends DataClass
     };
   }
 
-  DespesaParticipanteLinha copyWith({int? idDespesaLocal, int? usuarioId}) =>
-      DespesaParticipanteLinha(
-        idDespesaLocal: idDespesaLocal ?? this.idDespesaLocal,
-        usuarioId: usuarioId ?? this.usuarioId,
-      );
-  DespesaParticipanteLinha copyWithCompanion(
-    DespesaParticipantesCompanion data,
-  ) {
+  DespesaParticipanteLinha copyWith({int? idDespesaLocal, int? usuarioId}) => DespesaParticipanteLinha(
+    idDespesaLocal: idDespesaLocal ?? this.idDespesaLocal,
+    usuarioId: usuarioId ?? this.usuarioId,
+  );
+  DespesaParticipanteLinha copyWithCompanion(DespesaParticipantesCompanion data) {
     return DespesaParticipanteLinha(
-      idDespesaLocal: data.idDespesaLocal.present
-          ? data.idDespesaLocal.value
-          : this.idDespesaLocal,
+      idDespesaLocal: data.idDespesaLocal.present ? data.idDespesaLocal.value : this.idDespesaLocal,
       usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
     );
   }
@@ -1646,8 +1390,7 @@ class DespesaParticipanteLinha extends DataClass
           other.usuarioId == this.usuarioId);
 }
 
-class DespesaParticipantesCompanion
-    extends UpdateCompanion<DespesaParticipanteLinha> {
+class DespesaParticipantesCompanion extends UpdateCompanion<DespesaParticipanteLinha> {
   final Value<int> idDespesaLocal;
   final Value<int> usuarioId;
   final Value<int> rowid;
@@ -1674,11 +1417,7 @@ class DespesaParticipantesCompanion
     });
   }
 
-  DespesaParticipantesCompanion copyWith({
-    Value<int>? idDespesaLocal,
-    Value<int>? usuarioId,
-    Value<int>? rowid,
-  }) {
+  DespesaParticipantesCompanion copyWith({Value<int>? idDespesaLocal, Value<int>? usuarioId, Value<int>? rowid}) {
     return DespesaParticipantesCompanion(
       idDespesaLocal: idDespesaLocal ?? this.idDespesaLocal,
       usuarioId: usuarioId ?? this.usuarioId,
@@ -1712,15 +1451,12 @@ class DespesaParticipantesCompanion
   }
 }
 
-class $PagamentosTable extends Pagamentos
-    with TableInfo<$PagamentosTable, PagamentoLinha> {
+class $PagamentosTable extends Pagamentos with TableInfo<$PagamentosTable, PagamentoLinha> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $PagamentosTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idLocalMeta = const VerificationMeta(
-    'idLocal',
-  );
+  static const VerificationMeta _idLocalMeta = const VerificationMeta('idLocal');
   @override
   late final GeneratedColumn<int> idLocal = GeneratedColumn<int>(
     'id_local',
@@ -1729,13 +1465,9 @@ class $PagamentosTable extends Pagamentos
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _idRemotoMeta = const VerificationMeta(
-    'idRemoto',
-  );
+  static const VerificationMeta _idRemotoMeta = const VerificationMeta('idRemoto');
   @override
   late final GeneratedColumn<int> idRemoto = GeneratedColumn<int>(
     'id_remoto',
@@ -1745,9 +1477,7 @@ class $PagamentosTable extends Pagamentos
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _grupoLocalMeta = const VerificationMeta(
-    'grupoLocal',
-  );
+  static const VerificationMeta _grupoLocalMeta = const VerificationMeta('grupoLocal');
   @override
   late final GeneratedColumn<int> grupoLocal = GeneratedColumn<int>(
     'grupo_local',
@@ -1774,9 +1504,7 @@ class $PagamentosTable extends Pagamentos
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pagadorIdMeta = const VerificationMeta(
-    'pagadorId',
-  );
+  static const VerificationMeta _pagadorIdMeta = const VerificationMeta('pagadorId');
   @override
   late final GeneratedColumn<int> pagadorId = GeneratedColumn<int>(
     'pagador_id',
@@ -1785,9 +1513,7 @@ class $PagamentosTable extends Pagamentos
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _pagadorNomeMeta = const VerificationMeta(
-    'pagadorNome',
-  );
+  static const VerificationMeta _pagadorNomeMeta = const VerificationMeta('pagadorNome');
   @override
   late final GeneratedColumn<String> pagadorNome = GeneratedColumn<String>(
     'pagador_nome',
@@ -1796,9 +1522,7 @@ class $PagamentosTable extends Pagamentos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _recebedorIdMeta = const VerificationMeta(
-    'recebedorId',
-  );
+  static const VerificationMeta _recebedorIdMeta = const VerificationMeta('recebedorId');
   @override
   late final GeneratedColumn<int> recebedorId = GeneratedColumn<int>(
     'recebedor_id',
@@ -1807,9 +1531,7 @@ class $PagamentosTable extends Pagamentos
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _recebedorNomeMeta = const VerificationMeta(
-    'recebedorNome',
-  );
+  static const VerificationMeta _recebedorNomeMeta = const VerificationMeta('recebedorNome');
   @override
   late final GeneratedColumn<String> recebedorNome = GeneratedColumn<String>(
     'recebedor_nome',
@@ -1819,36 +1541,31 @@ class $PagamentosTable extends Pagamentos
     requiredDuringInsert: true,
   );
   @override
-  late final GeneratedColumnWithTypeConverter<StatusPagamento, String> status =
-      GeneratedColumn<String>(
-        'status',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('aguardandoConfirmacao'),
-      ).withConverter<StatusPagamento>($PagamentosTable.$converterstatus);
+  late final GeneratedColumnWithTypeConverter<StatusPagamento, String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('aguardandoConfirmacao'),
+  ).withConverter<StatusPagamento>($PagamentosTable.$converterstatus);
   @override
-  late final GeneratedColumnWithTypeConverter<EstadoSync, String> estadoSync =
-      GeneratedColumn<String>(
-        'estado_sync',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<EstadoSync>($PagamentosTable.$converterestadoSync);
-  static const VerificationMeta _chaveIdempotenciaMeta = const VerificationMeta(
-    'chaveIdempotencia',
+  late final GeneratedColumnWithTypeConverter<EstadoSync, String> estadoSync = GeneratedColumn<String>(
+    'estado_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<EstadoSync>($PagamentosTable.$converterestadoSync);
+  static const VerificationMeta _chaveIdempotenciaMeta = const VerificationMeta('chaveIdempotencia');
+  @override
+  late final GeneratedColumn<String> chaveIdempotencia = GeneratedColumn<String>(
+    'chave_idempotencia',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
-  @override
-  late final GeneratedColumn<String> chaveIdempotencia =
-      GeneratedColumn<String>(
-        'chave_idempotencia',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
   @override
   List<GeneratedColumn> get $columns => [
     idLocal,
@@ -1870,85 +1587,49 @@ class $PagamentosTable extends Pagamentos
   String get actualTableName => $name;
   static const String $name = 'pagamentos';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<PagamentoLinha> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<PagamentoLinha> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id_local')) {
-      context.handle(
-        _idLocalMeta,
-        idLocal.isAcceptableOrUnknown(data['id_local']!, _idLocalMeta),
-      );
+      context.handle(_idLocalMeta, idLocal.isAcceptableOrUnknown(data['id_local']!, _idLocalMeta));
     }
     if (data.containsKey('id_remoto')) {
-      context.handle(
-        _idRemotoMeta,
-        idRemoto.isAcceptableOrUnknown(data['id_remoto']!, _idRemotoMeta),
-      );
+      context.handle(_idRemotoMeta, idRemoto.isAcceptableOrUnknown(data['id_remoto']!, _idRemotoMeta));
     }
     if (data.containsKey('grupo_local')) {
-      context.handle(
-        _grupoLocalMeta,
-        grupoLocal.isAcceptableOrUnknown(data['grupo_local']!, _grupoLocalMeta),
-      );
+      context.handle(_grupoLocalMeta, grupoLocal.isAcceptableOrUnknown(data['grupo_local']!, _grupoLocalMeta));
     } else if (isInserting) {
       context.missing(_grupoLocalMeta);
     }
     if (data.containsKey('valor')) {
-      context.handle(
-        _valorMeta,
-        valor.isAcceptableOrUnknown(data['valor']!, _valorMeta),
-      );
+      context.handle(_valorMeta, valor.isAcceptableOrUnknown(data['valor']!, _valorMeta));
     } else if (isInserting) {
       context.missing(_valorMeta);
     }
     if (data.containsKey('data')) {
-      context.handle(
-        _dataMeta,
-        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
-      );
+      context.handle(_dataMeta, this.data.isAcceptableOrUnknown(data['data']!, _dataMeta));
     } else if (isInserting) {
       context.missing(_dataMeta);
     }
     if (data.containsKey('pagador_id')) {
-      context.handle(
-        _pagadorIdMeta,
-        pagadorId.isAcceptableOrUnknown(data['pagador_id']!, _pagadorIdMeta),
-      );
+      context.handle(_pagadorIdMeta, pagadorId.isAcceptableOrUnknown(data['pagador_id']!, _pagadorIdMeta));
     } else if (isInserting) {
       context.missing(_pagadorIdMeta);
     }
     if (data.containsKey('pagador_nome')) {
-      context.handle(
-        _pagadorNomeMeta,
-        pagadorNome.isAcceptableOrUnknown(
-          data['pagador_nome']!,
-          _pagadorNomeMeta,
-        ),
-      );
+      context.handle(_pagadorNomeMeta, pagadorNome.isAcceptableOrUnknown(data['pagador_nome']!, _pagadorNomeMeta));
     } else if (isInserting) {
       context.missing(_pagadorNomeMeta);
     }
     if (data.containsKey('recebedor_id')) {
-      context.handle(
-        _recebedorIdMeta,
-        recebedorId.isAcceptableOrUnknown(
-          data['recebedor_id']!,
-          _recebedorIdMeta,
-        ),
-      );
+      context.handle(_recebedorIdMeta, recebedorId.isAcceptableOrUnknown(data['recebedor_id']!, _recebedorIdMeta));
     } else if (isInserting) {
       context.missing(_recebedorIdMeta);
     }
     if (data.containsKey('recebedor_nome')) {
       context.handle(
         _recebedorNomeMeta,
-        recebedorNome.isAcceptableOrUnknown(
-          data['recebedor_nome']!,
-          _recebedorNomeMeta,
-        ),
+        recebedorNome.isAcceptableOrUnknown(data['recebedor_nome']!, _recebedorNomeMeta),
       );
     } else if (isInserting) {
       context.missing(_recebedorNomeMeta);
@@ -1956,10 +1637,7 @@ class $PagamentosTable extends Pagamentos
     if (data.containsKey('chave_idempotencia')) {
       context.handle(
         _chaveIdempotenciaMeta,
-        chaveIdempotencia.isAcceptableOrUnknown(
-          data['chave_idempotencia']!,
-          _chaveIdempotenciaMeta,
-        ),
+        chaveIdempotencia.isAcceptableOrUnknown(data['chave_idempotencia']!, _chaveIdempotenciaMeta),
       );
     }
     return context;
@@ -1971,53 +1649,20 @@ class $PagamentosTable extends Pagamentos
   PagamentoLinha map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PagamentoLinha(
-      idLocal: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id_local'],
-      )!,
-      idRemoto: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id_remoto'],
-      ),
-      grupoLocal: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}grupo_local'],
-      )!,
-      valor: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}valor'],
-      )!,
-      data: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}data'],
-      )!,
-      pagadorId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}pagador_id'],
-      )!,
-      pagadorNome: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pagador_nome'],
-      )!,
-      recebedorId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}recebedor_id'],
-      )!,
-      recebedorNome: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}recebedor_nome'],
-      )!,
+      idLocal: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id_local'])!,
+      idRemoto: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id_remoto']),
+      grupoLocal: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}grupo_local'])!,
+      valor: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}valor'])!,
+      data: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}data'])!,
+      pagadorId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}pagador_id'])!,
+      pagadorNome: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}pagador_nome'])!,
+      recebedorId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}recebedor_id'])!,
+      recebedorNome: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}recebedor_nome'])!,
       status: $PagamentosTable.$converterstatus.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}status'],
-        )!,
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       ),
       estadoSync: $PagamentosTable.$converterestadoSync.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}estado_sync'],
-        )!,
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}estado_sync'])!,
       ),
       chaveIdempotencia: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -2033,8 +1678,9 @@ class $PagamentosTable extends Pagamentos
 
   static JsonTypeConverter2<StatusPagamento, String, String> $converterstatus =
       const EnumNameConverter<StatusPagamento>(StatusPagamento.values);
-  static JsonTypeConverter2<EstadoSync, String, String> $converterestadoSync =
-      const EnumNameConverter<EstadoSync>(EstadoSync.values);
+  static JsonTypeConverter2<EstadoSync, String, String> $converterestadoSync = const EnumNameConverter<EstadoSync>(
+    EstadoSync.values,
+  );
 }
 
 class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
@@ -2079,14 +1725,10 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     map['recebedor_id'] = Variable<int>(recebedorId);
     map['recebedor_nome'] = Variable<String>(recebedorNome);
     {
-      map['status'] = Variable<String>(
-        $PagamentosTable.$converterstatus.toSql(status),
-      );
+      map['status'] = Variable<String>($PagamentosTable.$converterstatus.toSql(status));
     }
     {
-      map['estado_sync'] = Variable<String>(
-        $PagamentosTable.$converterestadoSync.toSql(estadoSync),
-      );
+      map['estado_sync'] = Variable<String>($PagamentosTable.$converterestadoSync.toSql(estadoSync));
     }
     if (!nullToAbsent || chaveIdempotencia != null) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia);
@@ -2097,9 +1739,7 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
   PagamentosCompanion toCompanion(bool nullToAbsent) {
     return PagamentosCompanion(
       idLocal: Value(idLocal),
-      idRemoto: idRemoto == null && nullToAbsent
-          ? const Value.absent()
-          : Value(idRemoto),
+      idRemoto: idRemoto == null && nullToAbsent ? const Value.absent() : Value(idRemoto),
       grupoLocal: Value(grupoLocal),
       valor: Value(valor),
       data: Value(data),
@@ -2109,16 +1749,11 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
       recebedorNome: Value(recebedorNome),
       status: Value(status),
       estadoSync: Value(estadoSync),
-      chaveIdempotencia: chaveIdempotencia == null && nullToAbsent
-          ? const Value.absent()
-          : Value(chaveIdempotencia),
+      chaveIdempotencia: chaveIdempotencia == null && nullToAbsent ? const Value.absent() : Value(chaveIdempotencia),
     );
   }
 
-  factory PagamentoLinha.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory PagamentoLinha.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PagamentoLinha(
       idLocal: serializer.fromJson<int>(json['idLocal']),
@@ -2130,15 +1765,9 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
       pagadorNome: serializer.fromJson<String>(json['pagadorNome']),
       recebedorId: serializer.fromJson<int>(json['recebedorId']),
       recebedorNome: serializer.fromJson<String>(json['recebedorNome']),
-      status: $PagamentosTable.$converterstatus.fromJson(
-        serializer.fromJson<String>(json['status']),
-      ),
-      estadoSync: $PagamentosTable.$converterestadoSync.fromJson(
-        serializer.fromJson<String>(json['estadoSync']),
-      ),
-      chaveIdempotencia: serializer.fromJson<String?>(
-        json['chaveIdempotencia'],
-      ),
+      status: $PagamentosTable.$converterstatus.fromJson(serializer.fromJson<String>(json['status'])),
+      estadoSync: $PagamentosTable.$converterestadoSync.fromJson(serializer.fromJson<String>(json['estadoSync'])),
+      chaveIdempotencia: serializer.fromJson<String?>(json['chaveIdempotencia']),
     );
   }
   @override
@@ -2154,12 +1783,8 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
       'pagadorNome': serializer.toJson<String>(pagadorNome),
       'recebedorId': serializer.toJson<int>(recebedorId),
       'recebedorNome': serializer.toJson<String>(recebedorNome),
-      'status': serializer.toJson<String>(
-        $PagamentosTable.$converterstatus.toJson(status),
-      ),
-      'estadoSync': serializer.toJson<String>(
-        $PagamentosTable.$converterestadoSync.toJson(estadoSync),
-      ),
+      'status': serializer.toJson<String>($PagamentosTable.$converterstatus.toJson(status)),
+      'estadoSync': serializer.toJson<String>($PagamentosTable.$converterestadoSync.toJson(estadoSync)),
       'chaveIdempotencia': serializer.toJson<String?>(chaveIdempotencia),
     };
   }
@@ -2189,36 +1814,22 @@ class PagamentoLinha extends DataClass implements Insertable<PagamentoLinha> {
     recebedorNome: recebedorNome ?? this.recebedorNome,
     status: status ?? this.status,
     estadoSync: estadoSync ?? this.estadoSync,
-    chaveIdempotencia: chaveIdempotencia.present
-        ? chaveIdempotencia.value
-        : this.chaveIdempotencia,
+    chaveIdempotencia: chaveIdempotencia.present ? chaveIdempotencia.value : this.chaveIdempotencia,
   );
   PagamentoLinha copyWithCompanion(PagamentosCompanion data) {
     return PagamentoLinha(
       idLocal: data.idLocal.present ? data.idLocal.value : this.idLocal,
       idRemoto: data.idRemoto.present ? data.idRemoto.value : this.idRemoto,
-      grupoLocal: data.grupoLocal.present
-          ? data.grupoLocal.value
-          : this.grupoLocal,
+      grupoLocal: data.grupoLocal.present ? data.grupoLocal.value : this.grupoLocal,
       valor: data.valor.present ? data.valor.value : this.valor,
       data: data.data.present ? data.data.value : this.data,
       pagadorId: data.pagadorId.present ? data.pagadorId.value : this.pagadorId,
-      pagadorNome: data.pagadorNome.present
-          ? data.pagadorNome.value
-          : this.pagadorNome,
-      recebedorId: data.recebedorId.present
-          ? data.recebedorId.value
-          : this.recebedorId,
-      recebedorNome: data.recebedorNome.present
-          ? data.recebedorNome.value
-          : this.recebedorNome,
+      pagadorNome: data.pagadorNome.present ? data.pagadorNome.value : this.pagadorNome,
+      recebedorId: data.recebedorId.present ? data.recebedorId.value : this.recebedorId,
+      recebedorNome: data.recebedorNome.present ? data.recebedorNome.value : this.recebedorNome,
       status: data.status.present ? data.status.value : this.status,
-      estadoSync: data.estadoSync.present
-          ? data.estadoSync.value
-          : this.estadoSync,
-      chaveIdempotencia: data.chaveIdempotencia.present
-          ? data.chaveIdempotencia.value
-          : this.chaveIdempotencia,
+      estadoSync: data.estadoSync.present ? data.estadoSync.value : this.estadoSync,
+      chaveIdempotencia: data.chaveIdempotencia.present ? data.chaveIdempotencia.value : this.chaveIdempotencia,
     );
   }
 
@@ -2413,14 +2024,10 @@ class PagamentosCompanion extends UpdateCompanion<PagamentoLinha> {
       map['recebedor_nome'] = Variable<String>(recebedorNome.value);
     }
     if (status.present) {
-      map['status'] = Variable<String>(
-        $PagamentosTable.$converterstatus.toSql(status.value),
-      );
+      map['status'] = Variable<String>($PagamentosTable.$converterstatus.toSql(status.value));
     }
     if (estadoSync.present) {
-      map['estado_sync'] = Variable<String>(
-        $PagamentosTable.$converterestadoSync.toSql(estadoSync.value),
-      );
+      map['estado_sync'] = Variable<String>($PagamentosTable.$converterestadoSync.toSql(estadoSync.value));
     }
     if (chaveIdempotencia.present) {
       map['chave_idempotencia'] = Variable<String>(chaveIdempotencia.value);
@@ -2454,12 +2061,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GruposTable grupos = $GruposTable(this);
   late final $ParticipantesTable participantes = $ParticipantesTable(this);
   late final $DespesasTable despesas = $DespesasTable(this);
-  late final $DespesaParticipantesTable despesaParticipantes =
-      $DespesaParticipantesTable(this);
+  late final $DespesaParticipantesTable despesaParticipantes = $DespesaParticipantesTable(this);
   late final $PagamentosTable pagamentos = $PagamentosTable(this);
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     grupos,
@@ -2471,17 +2076,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
     WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'grupos',
-        limitUpdateKind: UpdateKind.delete,
-      ),
+      on: TableUpdateQuery.onTableName('grupos', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('participantes', kind: UpdateKind.delete)],
     ),
     WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'despesas',
-        limitUpdateKind: UpdateKind.delete,
-      ),
+      on: TableUpdateQuery.onTableName('despesas', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('despesa_participantes', kind: UpdateKind.delete)],
     ),
   ]);
@@ -2508,31 +2107,24 @@ typedef $$GruposTableUpdateCompanionBuilder =
       Value<String?> chaveIdempotencia,
     });
 
-final class $$GruposTableReferences
-    extends BaseReferences<_$AppDatabase, $GruposTable, GrupoLinha> {
+final class $$GruposTableReferences extends BaseReferences<_$AppDatabase, $GruposTable, GrupoLinha> {
   $$GruposTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$ParticipantesTable, List<ParticipanteLinha>>
-  _participantesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.participantes,
-    aliasName: 'grupos__id_local__participantes__grupo_local',
-  );
+  static MultiTypedResultKey<$ParticipantesTable, List<ParticipanteLinha>> _participantesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.participantes, aliasName: 'grupos__id_local__participantes__grupo_local');
 
   $$ParticipantesTableProcessedTableManager get participantesRefs {
-    final manager = $$ParticipantesTableTableManager($_db, $_db.participantes)
-        .filter(
-          (f) => f.grupoLocal.idLocal.sqlEquals($_itemColumn<int>('id_local')!),
-        );
+    final manager = $$ParticipantesTableTableManager(
+      $_db,
+      $_db.participantes,
+    ).filter((f) => f.grupoLocal.idLocal.sqlEquals($_itemColumn<int>('id_local')!));
 
     final cache = $_typedResult.readTableOrNull(_participantesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
 
-class $$GruposTableFilterComposer
-    extends Composer<_$AppDatabase, $GruposTable> {
+class $$GruposTableFilterComposer extends Composer<_$AppDatabase, $GruposTable> {
   $$GruposTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -2540,70 +2132,47 @@ class $$GruposTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get idLocal => $composableBuilder(
-    column: $table.idLocal,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get idLocal =>
+      $composableBuilder(column: $table.idLocal, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get idRemoto => $composableBuilder(
-    column: $table.idRemoto,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get idRemoto =>
+      $composableBuilder(column: $table.idRemoto, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get nomeGrupo => $composableBuilder(
-    column: $table.nomeGrupo,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get nomeGrupo =>
+      $composableBuilder(column: $table.nomeGrupo, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get donoId => $composableBuilder(
-    column: $table.donoId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get donoId =>
+      $composableBuilder(column: $table.donoId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get donoNome => $composableBuilder(
-    column: $table.donoNome,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get donoNome =>
+      $composableBuilder(column: $table.donoNome, builder: (column) => ColumnFilters(column));
 
-  ColumnWithTypeConverterFilters<EstadoSync, EstadoSync, String>
-  get estadoSync => $composableBuilder(
-    column: $table.estadoSync,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
+  ColumnWithTypeConverterFilters<EstadoSync, EstadoSync, String> get estadoSync =>
+      $composableBuilder(column: $table.estadoSync, builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnFilters<String> get chaveIdempotencia => $composableBuilder(
-    column: $table.chaveIdempotencia,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get chaveIdempotencia =>
+      $composableBuilder(column: $table.chaveIdempotencia, builder: (column) => ColumnFilters(column));
 
-  Expression<bool> participantesRefs(
-    Expression<bool> Function($$ParticipantesTableFilterComposer f) f,
-  ) {
+  Expression<bool> participantesRefs(Expression<bool> Function($$ParticipantesTableFilterComposer f) f) {
     final $$ParticipantesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.idLocal,
       referencedTable: $db.participantes,
       getReferencedColumn: (t) => t.grupoLocal,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ParticipantesTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ParticipantesTableFilterComposer(
             $db: $db,
             $table: $db.participantes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
   }
 }
 
-class $$GruposTableOrderingComposer
-    extends Composer<_$AppDatabase, $GruposTable> {
+class $$GruposTableOrderingComposer extends Composer<_$AppDatabase, $GruposTable> {
   $$GruposTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -2611,44 +2180,29 @@ class $$GruposTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get idLocal => $composableBuilder(
-    column: $table.idLocal,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get idLocal =>
+      $composableBuilder(column: $table.idLocal, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get idRemoto => $composableBuilder(
-    column: $table.idRemoto,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get idRemoto =>
+      $composableBuilder(column: $table.idRemoto, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get nomeGrupo => $composableBuilder(
-    column: $table.nomeGrupo,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get nomeGrupo =>
+      $composableBuilder(column: $table.nomeGrupo, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get donoId => $composableBuilder(
-    column: $table.donoId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get donoId =>
+      $composableBuilder(column: $table.donoId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get donoNome => $composableBuilder(
-    column: $table.donoNome,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get donoNome =>
+      $composableBuilder(column: $table.donoNome, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get estadoSync => $composableBuilder(
-    column: $table.estadoSync,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get estadoSync =>
+      $composableBuilder(column: $table.estadoSync, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get chaveIdempotencia => $composableBuilder(
-    column: $table.chaveIdempotencia,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get chaveIdempotencia =>
+      $composableBuilder(column: $table.chaveIdempotencia, builder: (column) => ColumnOrderings(column));
 }
 
-class $$GruposTableAnnotationComposer
-    extends Composer<_$AppDatabase, $GruposTable> {
+class $$GruposTableAnnotationComposer extends Composer<_$AppDatabase, $GruposTable> {
   $$GruposTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -2656,31 +2210,21 @@ class $$GruposTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get idLocal =>
-      $composableBuilder(column: $table.idLocal, builder: (column) => column);
+  GeneratedColumn<int> get idLocal => $composableBuilder(column: $table.idLocal, builder: (column) => column);
 
-  GeneratedColumn<int> get idRemoto =>
-      $composableBuilder(column: $table.idRemoto, builder: (column) => column);
+  GeneratedColumn<int> get idRemoto => $composableBuilder(column: $table.idRemoto, builder: (column) => column);
 
-  GeneratedColumn<String> get nomeGrupo =>
-      $composableBuilder(column: $table.nomeGrupo, builder: (column) => column);
+  GeneratedColumn<String> get nomeGrupo => $composableBuilder(column: $table.nomeGrupo, builder: (column) => column);
 
-  GeneratedColumn<int> get donoId =>
-      $composableBuilder(column: $table.donoId, builder: (column) => column);
+  GeneratedColumn<int> get donoId => $composableBuilder(column: $table.donoId, builder: (column) => column);
 
-  GeneratedColumn<String> get donoNome =>
-      $composableBuilder(column: $table.donoNome, builder: (column) => column);
+  GeneratedColumn<String> get donoNome => $composableBuilder(column: $table.donoNome, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<EstadoSync, String> get estadoSync =>
-      $composableBuilder(
-        column: $table.estadoSync,
-        builder: (column) => column,
-      );
+      $composableBuilder(column: $table.estadoSync, builder: (column) => column);
 
-  GeneratedColumn<String> get chaveIdempotencia => $composableBuilder(
-    column: $table.chaveIdempotencia,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get chaveIdempotencia =>
+      $composableBuilder(column: $table.chaveIdempotencia, builder: (column) => column);
 
   Expression<T> participantesRefs<T extends Object>(
     Expression<T> Function($$ParticipantesTableAnnotationComposer a) f,
@@ -2690,18 +2234,13 @@ class $$GruposTableAnnotationComposer
       getCurrentColumn: (t) => t.idLocal,
       referencedTable: $db.participantes,
       getReferencedColumn: (t) => t.grupoLocal,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ParticipantesTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ParticipantesTableAnnotationComposer(
             $db: $db,
             $table: $db.participantes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -2728,12 +2267,9 @@ class $$GruposTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$GruposTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$GruposTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$GruposTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$GruposTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$GruposTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$GruposTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> idLocal = const Value.absent(),
@@ -2770,39 +2306,22 @@ class $$GruposTableTableManager
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
               ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) =>
-                    (e.readTable(table), $$GruposTableReferences(db, table, e)),
-              )
-              .toList(),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable(table), $$GruposTableReferences(db, table, e))).toList(),
           prefetchHooksCallback: ({participantesRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [
-                if (participantesRefs) db.participantes,
-              ],
+              explicitlyWatchedTables: [if (participantesRefs) db.participantes],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (participantesRefs)
-                    await $_getPrefetchedData<
-                      GrupoLinha,
-                      $GruposTable,
-                      ParticipanteLinha
-                    >(
+                    await $_getPrefetchedData<GrupoLinha, $GruposTable, ParticipanteLinha>(
                       currentTable: table,
-                      referencedTable: $$GruposTableReferences
-                          ._participantesRefsTable(db),
-                      managerFromTypedResult: (p0) => $$GruposTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).participantesRefs,
+                      referencedTable: $$GruposTableReferences._participantesRefsTable(db),
+                      managerFromTypedResult: (p0) => $$GruposTableReferences(db, table, p0).participantesRefs,
                       referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.grupoLocal == item.idLocal,
-                          ),
+                          referencedItems.where((e) => e.grupoLocal == item.idLocal),
                       typedResults: items,
                     ),
                 ];
@@ -2833,6 +2352,7 @@ typedef $$ParticipantesTableCreateCompanionBuilder =
       required int usuarioId,
       required String nome,
       Value<String?> fotoUrl,
+      Value<bool> ativo,
       Value<int> rowid,
     });
 typedef $$ParticipantesTableUpdateCompanionBuilder =
@@ -2841,17 +2361,13 @@ typedef $$ParticipantesTableUpdateCompanionBuilder =
       Value<int> usuarioId,
       Value<String> nome,
       Value<String?> fotoUrl,
+      Value<bool> ativo,
       Value<int> rowid,
     });
 
 final class $$ParticipantesTableReferences
-    extends
-        BaseReferences<_$AppDatabase, $ParticipantesTable, ParticipanteLinha> {
-  $$ParticipantesTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
+    extends BaseReferences<_$AppDatabase, $ParticipantesTable, ParticipanteLinha> {
+  $$ParticipantesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $GruposTable _grupoLocalTable(_$AppDatabase db) =>
       db.grupos.createAlias('participantes__grupo_local__grupos__id_local');
@@ -2859,20 +2375,14 @@ final class $$ParticipantesTableReferences
   $$GruposTableProcessedTableManager get grupoLocal {
     final $_column = $_itemColumn<int>('grupo_local')!;
 
-    final manager = $$GruposTableTableManager(
-      $_db,
-      $_db.grupos,
-    ).filter((f) => f.idLocal.sqlEquals($_column));
+    final manager = $$GruposTableTableManager($_db, $_db.grupos).filter((f) => f.idLocal.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_grupoLocalTable($_db));
     if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$ParticipantesTableFilterComposer
-    extends Composer<_$AppDatabase, $ParticipantesTable> {
+class $$ParticipantesTableFilterComposer extends Composer<_$AppDatabase, $ParticipantesTable> {
   $$ParticipantesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -2880,20 +2390,15 @@ class $$ParticipantesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get usuarioId => $composableBuilder(
-    column: $table.usuarioId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get usuarioId =>
+      $composableBuilder(column: $table.usuarioId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get nome => $composableBuilder(
-    column: $table.nome,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get nome => $composableBuilder(column: $table.nome, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get fotoUrl => $composableBuilder(
-    column: $table.fotoUrl,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get fotoUrl =>
+      $composableBuilder(column: $table.fotoUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get ativo => $composableBuilder(column: $table.ativo, builder: (column) => ColumnFilters(column));
 
   $$GruposTableFilterComposer get grupoLocal {
     final $$GruposTableFilterComposer composer = $composerBuilder(
@@ -2901,26 +2406,20 @@ class $$ParticipantesTableFilterComposer
       getCurrentColumn: (t) => t.grupoLocal,
       referencedTable: $db.grupos,
       getReferencedColumn: (t) => t.idLocal,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$GruposTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$GruposTableFilterComposer(
             $db: $db,
             $table: $db.grupos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$ParticipantesTableOrderingComposer
-    extends Composer<_$AppDatabase, $ParticipantesTable> {
+class $$ParticipantesTableOrderingComposer extends Composer<_$AppDatabase, $ParticipantesTable> {
   $$ParticipantesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -2928,20 +2427,17 @@ class $$ParticipantesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get usuarioId => $composableBuilder(
-    column: $table.usuarioId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get usuarioId =>
+      $composableBuilder(column: $table.usuarioId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get nome => $composableBuilder(
-    column: $table.nome,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get nome =>
+      $composableBuilder(column: $table.nome, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get fotoUrl => $composableBuilder(
-    column: $table.fotoUrl,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get fotoUrl =>
+      $composableBuilder(column: $table.fotoUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get ativo =>
+      $composableBuilder(column: $table.ativo, builder: (column) => ColumnOrderings(column));
 
   $$GruposTableOrderingComposer get grupoLocal {
     final $$GruposTableOrderingComposer composer = $composerBuilder(
@@ -2949,26 +2445,20 @@ class $$ParticipantesTableOrderingComposer
       getCurrentColumn: (t) => t.grupoLocal,
       referencedTable: $db.grupos,
       getReferencedColumn: (t) => t.idLocal,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$GruposTableOrderingComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$GruposTableOrderingComposer(
             $db: $db,
             $table: $db.grupos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$ParticipantesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ParticipantesTable> {
+class $$ParticipantesTableAnnotationComposer extends Composer<_$AppDatabase, $ParticipantesTable> {
   $$ParticipantesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -2976,14 +2466,13 @@ class $$ParticipantesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get usuarioId =>
-      $composableBuilder(column: $table.usuarioId, builder: (column) => column);
+  GeneratedColumn<int> get usuarioId => $composableBuilder(column: $table.usuarioId, builder: (column) => column);
 
-  GeneratedColumn<String> get nome =>
-      $composableBuilder(column: $table.nome, builder: (column) => column);
+  GeneratedColumn<String> get nome => $composableBuilder(column: $table.nome, builder: (column) => column);
 
-  GeneratedColumn<String> get fotoUrl =>
-      $composableBuilder(column: $table.fotoUrl, builder: (column) => column);
+  GeneratedColumn<String> get fotoUrl => $composableBuilder(column: $table.fotoUrl, builder: (column) => column);
+
+  GeneratedColumn<bool> get ativo => $composableBuilder(column: $table.ativo, builder: (column) => column);
 
   $$GruposTableAnnotationComposer get grupoLocal {
     final $$GruposTableAnnotationComposer composer = $composerBuilder(
@@ -2991,18 +2480,13 @@ class $$ParticipantesTableAnnotationComposer
       getCurrentColumn: (t) => t.grupoLocal,
       referencedTable: $db.grupos,
       getReferencedColumn: (t) => t.idLocal,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$GruposTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$GruposTableAnnotationComposer(
             $db: $db,
             $table: $db.grupos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -3029,24 +2513,23 @@ class $$ParticipantesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$ParticipantesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ParticipantesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ParticipantesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$ParticipantesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ParticipantesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ParticipantesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> grupoLocal = const Value.absent(),
                 Value<int> usuarioId = const Value.absent(),
                 Value<String> nome = const Value.absent(),
                 Value<String?> fotoUrl = const Value.absent(),
+                Value<bool> ativo = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ParticipantesCompanion(
                 grupoLocal: grupoLocal,
                 usuarioId: usuarioId,
                 nome: nome,
                 fotoUrl: fotoUrl,
+                ativo: ativo,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3055,22 +2538,18 @@ class $$ParticipantesTableTableManager
                 required int usuarioId,
                 required String nome,
                 Value<String?> fotoUrl = const Value.absent(),
+                Value<bool> ativo = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ParticipantesCompanion.insert(
                 grupoLocal: grupoLocal,
                 usuarioId: usuarioId,
                 nome: nome,
                 fotoUrl: fotoUrl,
+                ativo: ativo,
                 rowid: rowid,
               ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$ParticipantesTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable(table), $$ParticipantesTableReferences(db, table, e))).toList(),
           prefetchHooksCallback: ({grupoLocal = false}) {
             return PrefetchHooks(
               db: db,
@@ -3096,11 +2575,8 @@ class $$ParticipantesTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.grupoLocal,
-                                referencedTable: $$ParticipantesTableReferences
-                                    ._grupoLocalTable(db),
-                                referencedColumn: $$ParticipantesTableReferences
-                                    ._grupoLocalTable(db)
-                                    .idLocal,
+                                referencedTable: $$ParticipantesTableReferences._grupoLocalTable(db),
+                                referencedColumn: $$ParticipantesTableReferences._grupoLocalTable(db).idLocal,
                               )
                               as T;
                     }
@@ -3159,44 +2635,28 @@ typedef $$DespesasTableUpdateCompanionBuilder =
       Value<String?> chaveIdempotencia,
     });
 
-final class $$DespesasTableReferences
-    extends BaseReferences<_$AppDatabase, $DespesasTable, DespesaLinha> {
+final class $$DespesasTableReferences extends BaseReferences<_$AppDatabase, $DespesasTable, DespesaLinha> {
   $$DespesasTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<
-    $DespesaParticipantesTable,
-    List<DespesaParticipanteLinha>
-  >
-  _despesaParticipantesRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.despesaParticipantes,
-        aliasName:
-            'despesas__id_local__despesa_participantes__id_despesa_local',
-      );
+  static MultiTypedResultKey<$DespesaParticipantesTable, List<DespesaParticipanteLinha>> _despesaParticipantesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.despesaParticipantes,
+    aliasName: 'despesas__id_local__despesa_participantes__id_despesa_local',
+  );
 
-  $$DespesaParticipantesTableProcessedTableManager
-  get despesaParticipantesRefs {
-    final manager =
-        $$DespesaParticipantesTableTableManager(
-          $_db,
-          $_db.despesaParticipantes,
-        ).filter(
-          (f) => f.idDespesaLocal.idLocal.sqlEquals(
-            $_itemColumn<int>('id_local')!,
-          ),
-        );
+  $$DespesaParticipantesTableProcessedTableManager get despesaParticipantesRefs {
+    final manager = $$DespesaParticipantesTableTableManager(
+      $_db,
+      $_db.despesaParticipantes,
+    ).filter((f) => f.idDespesaLocal.idLocal.sqlEquals($_itemColumn<int>('id_local')!));
 
-    final cache = $_typedResult.readTableOrNull(
-      _despesaParticipantesRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
+    final cache = $_typedResult.readTableOrNull(_despesaParticipantesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
 
-class $$DespesasTableFilterComposer
-    extends Composer<_$AppDatabase, $DespesasTable> {
+class $$DespesasTableFilterComposer extends Composer<_$AppDatabase, $DespesasTable> {
   $$DespesasTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3204,90 +2664,59 @@ class $$DespesasTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get idLocal => $composableBuilder(
-    column: $table.idLocal,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get idLocal =>
+      $composableBuilder(column: $table.idLocal, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get idRemoto => $composableBuilder(
-    column: $table.idRemoto,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get idRemoto =>
+      $composableBuilder(column: $table.idRemoto, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get grupoLocal => $composableBuilder(
-    column: $table.grupoLocal,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get grupoLocal =>
+      $composableBuilder(column: $table.grupoLocal, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get descricao => $composableBuilder(
-    column: $table.descricao,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get descricao =>
+      $composableBuilder(column: $table.descricao, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get valor => $composableBuilder(
-    column: $table.valor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get valor =>
+      $composableBuilder(column: $table.valor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get data => $composableBuilder(
-    column: $table.data,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get categoria => $composableBuilder(
-    column: $table.categoria,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get categoria =>
+      $composableBuilder(column: $table.categoria, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get pagoPorId => $composableBuilder(
-    column: $table.pagoPorId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get pagoPorId =>
+      $composableBuilder(column: $table.pagoPorId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get pagoPorNome => $composableBuilder(
-    column: $table.pagoPorNome,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get pagoPorNome =>
+      $composableBuilder(column: $table.pagoPorNome, builder: (column) => ColumnFilters(column));
 
-  ColumnWithTypeConverterFilters<EstadoSync, EstadoSync, String>
-  get estadoSync => $composableBuilder(
-    column: $table.estadoSync,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
+  ColumnWithTypeConverterFilters<EstadoSync, EstadoSync, String> get estadoSync =>
+      $composableBuilder(column: $table.estadoSync, builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnFilters<String> get chaveIdempotencia => $composableBuilder(
-    column: $table.chaveIdempotencia,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get chaveIdempotencia =>
+      $composableBuilder(column: $table.chaveIdempotencia, builder: (column) => ColumnFilters(column));
 
-  Expression<bool> despesaParticipantesRefs(
-    Expression<bool> Function($$DespesaParticipantesTableFilterComposer f) f,
-  ) {
+  Expression<bool> despesaParticipantesRefs(Expression<bool> Function($$DespesaParticipantesTableFilterComposer f) f) {
     final $$DespesaParticipantesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.idLocal,
       referencedTable: $db.despesaParticipantes,
       getReferencedColumn: (t) => t.idDespesaLocal,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DespesaParticipantesTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DespesaParticipantesTableFilterComposer(
             $db: $db,
             $table: $db.despesaParticipantes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
   }
 }
 
-class $$DespesasTableOrderingComposer
-    extends Composer<_$AppDatabase, $DespesasTable> {
+class $$DespesasTableOrderingComposer extends Composer<_$AppDatabase, $DespesasTable> {
   $$DespesasTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3295,64 +2724,41 @@ class $$DespesasTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get idLocal => $composableBuilder(
-    column: $table.idLocal,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get idLocal =>
+      $composableBuilder(column: $table.idLocal, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get idRemoto => $composableBuilder(
-    column: $table.idRemoto,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get idRemoto =>
+      $composableBuilder(column: $table.idRemoto, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get grupoLocal => $composableBuilder(
-    column: $table.grupoLocal,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get grupoLocal =>
+      $composableBuilder(column: $table.grupoLocal, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get descricao => $composableBuilder(
-    column: $table.descricao,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get descricao =>
+      $composableBuilder(column: $table.descricao, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get valor => $composableBuilder(
-    column: $table.valor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get valor =>
+      $composableBuilder(column: $table.valor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get data => $composableBuilder(
-    column: $table.data,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get categoria => $composableBuilder(
-    column: $table.categoria,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get categoria =>
+      $composableBuilder(column: $table.categoria, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get pagoPorId => $composableBuilder(
-    column: $table.pagoPorId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get pagoPorId =>
+      $composableBuilder(column: $table.pagoPorId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get pagoPorNome => $composableBuilder(
-    column: $table.pagoPorNome,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get pagoPorNome =>
+      $composableBuilder(column: $table.pagoPorNome, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get estadoSync => $composableBuilder(
-    column: $table.estadoSync,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get estadoSync =>
+      $composableBuilder(column: $table.estadoSync, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get chaveIdempotencia => $composableBuilder(
-    column: $table.chaveIdempotencia,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get chaveIdempotencia =>
+      $composableBuilder(column: $table.chaveIdempotencia, builder: (column) => ColumnOrderings(column));
 }
 
-class $$DespesasTableAnnotationComposer
-    extends Composer<_$AppDatabase, $DespesasTable> {
+class $$DespesasTableAnnotationComposer extends Composer<_$AppDatabase, $DespesasTable> {
   $$DespesasTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3360,71 +2766,48 @@ class $$DespesasTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get idLocal =>
-      $composableBuilder(column: $table.idLocal, builder: (column) => column);
+  GeneratedColumn<int> get idLocal => $composableBuilder(column: $table.idLocal, builder: (column) => column);
 
-  GeneratedColumn<int> get idRemoto =>
-      $composableBuilder(column: $table.idRemoto, builder: (column) => column);
+  GeneratedColumn<int> get idRemoto => $composableBuilder(column: $table.idRemoto, builder: (column) => column);
 
-  GeneratedColumn<int> get grupoLocal => $composableBuilder(
-    column: $table.grupoLocal,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get grupoLocal => $composableBuilder(column: $table.grupoLocal, builder: (column) => column);
 
-  GeneratedColumn<String> get descricao =>
-      $composableBuilder(column: $table.descricao, builder: (column) => column);
+  GeneratedColumn<String> get descricao => $composableBuilder(column: $table.descricao, builder: (column) => column);
 
-  GeneratedColumn<double> get valor =>
-      $composableBuilder(column: $table.valor, builder: (column) => column);
+  GeneratedColumn<double> get valor => $composableBuilder(column: $table.valor, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get data =>
-      $composableBuilder(column: $table.data, builder: (column) => column);
+  GeneratedColumn<DateTime> get data => $composableBuilder(column: $table.data, builder: (column) => column);
 
-  GeneratedColumn<String> get categoria =>
-      $composableBuilder(column: $table.categoria, builder: (column) => column);
+  GeneratedColumn<String> get categoria => $composableBuilder(column: $table.categoria, builder: (column) => column);
 
-  GeneratedColumn<int> get pagoPorId =>
-      $composableBuilder(column: $table.pagoPorId, builder: (column) => column);
+  GeneratedColumn<int> get pagoPorId => $composableBuilder(column: $table.pagoPorId, builder: (column) => column);
 
-  GeneratedColumn<String> get pagoPorNome => $composableBuilder(
-    column: $table.pagoPorNome,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get pagoPorNome =>
+      $composableBuilder(column: $table.pagoPorNome, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<EstadoSync, String> get estadoSync =>
-      $composableBuilder(
-        column: $table.estadoSync,
-        builder: (column) => column,
-      );
+      $composableBuilder(column: $table.estadoSync, builder: (column) => column);
 
-  GeneratedColumn<String> get chaveIdempotencia => $composableBuilder(
-    column: $table.chaveIdempotencia,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get chaveIdempotencia =>
+      $composableBuilder(column: $table.chaveIdempotencia, builder: (column) => column);
 
   Expression<T> despesaParticipantesRefs<T extends Object>(
     Expression<T> Function($$DespesaParticipantesTableAnnotationComposer a) f,
   ) {
-    final $$DespesaParticipantesTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.idLocal,
-          referencedTable: $db.despesaParticipantes,
-          getReferencedColumn: (t) => t.idDespesaLocal,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$DespesaParticipantesTableAnnotationComposer(
-                $db: $db,
-                $table: $db.despesaParticipantes,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
+    final $$DespesaParticipantesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idLocal,
+      referencedTable: $db.despesaParticipantes,
+      getReferencedColumn: (t) => t.idDespesaLocal,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DespesaParticipantesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.despesaParticipantes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
@@ -3449,12 +2832,9 @@ class $$DespesasTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$DespesasTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$DespesasTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$DespesasTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$DespesasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$DespesasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$DespesasTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> idLocal = const Value.absent(),
@@ -3507,41 +2887,22 @@ class $$DespesasTableTableManager
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
               ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$DespesasTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable(table), $$DespesasTableReferences(db, table, e))).toList(),
           prefetchHooksCallback: ({despesaParticipantesRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [
-                if (despesaParticipantesRefs) db.despesaParticipantes,
-              ],
+              explicitlyWatchedTables: [if (despesaParticipantesRefs) db.despesaParticipantes],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (despesaParticipantesRefs)
-                    await $_getPrefetchedData<
-                      DespesaLinha,
-                      $DespesasTable,
-                      DespesaParticipanteLinha
-                    >(
+                    await $_getPrefetchedData<DespesaLinha, $DespesasTable, DespesaParticipanteLinha>(
                       currentTable: table,
-                      referencedTable: $$DespesasTableReferences
-                          ._despesaParticipantesRefsTable(db),
-                      managerFromTypedResult: (p0) => $$DespesasTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).despesaParticipantesRefs,
+                      referencedTable: $$DespesasTableReferences._despesaParticipantesRefsTable(db),
+                      managerFromTypedResult: (p0) => $$DespesasTableReferences(db, table, p0).despesaParticipantesRefs,
                       referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.idDespesaLocal == item.idLocal,
-                          ),
+                          referencedItems.where((e) => e.idDespesaLocal == item.idLocal),
                       typedResults: items,
                     ),
                 ];
@@ -3567,53 +2928,28 @@ typedef $$DespesasTableProcessedTableManager =
       PrefetchHooks Function({bool despesaParticipantesRefs})
     >;
 typedef $$DespesaParticipantesTableCreateCompanionBuilder =
-    DespesaParticipantesCompanion Function({
-      required int idDespesaLocal,
-      required int usuarioId,
-      Value<int> rowid,
-    });
+    DespesaParticipantesCompanion Function({required int idDespesaLocal, required int usuarioId, Value<int> rowid});
 typedef $$DespesaParticipantesTableUpdateCompanionBuilder =
-    DespesaParticipantesCompanion Function({
-      Value<int> idDespesaLocal,
-      Value<int> usuarioId,
-      Value<int> rowid,
-    });
+    DespesaParticipantesCompanion Function({Value<int> idDespesaLocal, Value<int> usuarioId, Value<int> rowid});
 
 final class $$DespesaParticipantesTableReferences
-    extends
-        BaseReferences<
-          _$AppDatabase,
-          $DespesaParticipantesTable,
-          DespesaParticipanteLinha
-        > {
-  $$DespesaParticipantesTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
+    extends BaseReferences<_$AppDatabase, $DespesaParticipantesTable, DespesaParticipanteLinha> {
+  $$DespesaParticipantesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $DespesasTable _idDespesaLocalTable(_$AppDatabase db) =>
-      db.despesas.createAlias(
-        'despesa_participantes__id_despesa_local__despesas__id_local',
-      );
+      db.despesas.createAlias('despesa_participantes__id_despesa_local__despesas__id_local');
 
   $$DespesasTableProcessedTableManager get idDespesaLocal {
     final $_column = $_itemColumn<int>('id_despesa_local')!;
 
-    final manager = $$DespesasTableTableManager(
-      $_db,
-      $_db.despesas,
-    ).filter((f) => f.idLocal.sqlEquals($_column));
+    final manager = $$DespesasTableTableManager($_db, $_db.despesas).filter((f) => f.idLocal.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_idDespesaLocalTable($_db));
     if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$DespesaParticipantesTableFilterComposer
-    extends Composer<_$AppDatabase, $DespesaParticipantesTable> {
+class $$DespesaParticipantesTableFilterComposer extends Composer<_$AppDatabase, $DespesaParticipantesTable> {
   $$DespesaParticipantesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3621,10 +2957,8 @@ class $$DespesaParticipantesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get usuarioId => $composableBuilder(
-    column: $table.usuarioId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get usuarioId =>
+      $composableBuilder(column: $table.usuarioId, builder: (column) => ColumnFilters(column));
 
   $$DespesasTableFilterComposer get idDespesaLocal {
     final $$DespesasTableFilterComposer composer = $composerBuilder(
@@ -3632,26 +2966,20 @@ class $$DespesaParticipantesTableFilterComposer
       getCurrentColumn: (t) => t.idDespesaLocal,
       referencedTable: $db.despesas,
       getReferencedColumn: (t) => t.idLocal,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DespesasTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DespesasTableFilterComposer(
             $db: $db,
             $table: $db.despesas,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$DespesaParticipantesTableOrderingComposer
-    extends Composer<_$AppDatabase, $DespesaParticipantesTable> {
+class $$DespesaParticipantesTableOrderingComposer extends Composer<_$AppDatabase, $DespesaParticipantesTable> {
   $$DespesaParticipantesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3659,10 +2987,8 @@ class $$DespesaParticipantesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get usuarioId => $composableBuilder(
-    column: $table.usuarioId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get usuarioId =>
+      $composableBuilder(column: $table.usuarioId, builder: (column) => ColumnOrderings(column));
 
   $$DespesasTableOrderingComposer get idDespesaLocal {
     final $$DespesasTableOrderingComposer composer = $composerBuilder(
@@ -3670,26 +2996,20 @@ class $$DespesaParticipantesTableOrderingComposer
       getCurrentColumn: (t) => t.idDespesaLocal,
       referencedTable: $db.despesas,
       getReferencedColumn: (t) => t.idLocal,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DespesasTableOrderingComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DespesasTableOrderingComposer(
             $db: $db,
             $table: $db.despesas,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$DespesaParticipantesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $DespesaParticipantesTable> {
+class $$DespesaParticipantesTableAnnotationComposer extends Composer<_$AppDatabase, $DespesaParticipantesTable> {
   $$DespesaParticipantesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3697,8 +3017,7 @@ class $$DespesaParticipantesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get usuarioId =>
-      $composableBuilder(column: $table.usuarioId, builder: (column) => column);
+  GeneratedColumn<int> get usuarioId => $composableBuilder(column: $table.usuarioId, builder: (column) => column);
 
   $$DespesasTableAnnotationComposer get idDespesaLocal {
     final $$DespesasTableAnnotationComposer composer = $composerBuilder(
@@ -3706,18 +3025,13 @@ class $$DespesaParticipantesTableAnnotationComposer
       getCurrentColumn: (t) => t.idDespesaLocal,
       referencedTable: $db.despesas,
       getReferencedColumn: (t) => t.idLocal,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DespesasTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$DespesasTableAnnotationComposer(
             $db: $db,
             $table: $db.despesas,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -3739,53 +3053,29 @@ class $$DespesaParticipantesTableTableManager
           DespesaParticipanteLinha,
           PrefetchHooks Function({bool idDespesaLocal})
         > {
-  $$DespesaParticipantesTableTableManager(
-    _$AppDatabase db,
-    $DespesaParticipantesTable table,
-  ) : super(
+  $$DespesaParticipantesTableTableManager(_$AppDatabase db, $DespesaParticipantesTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$DespesaParticipantesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$DespesaParticipantesTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
-          createComputedFieldComposer: () =>
-              $$DespesaParticipantesTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
+          createFilteringComposer: () => $$DespesaParticipantesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$DespesaParticipantesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$DespesaParticipantesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> idDespesaLocal = const Value.absent(),
                 Value<int> usuarioId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => DespesaParticipantesCompanion(
-                idDespesaLocal: idDespesaLocal,
-                usuarioId: usuarioId,
-                rowid: rowid,
-              ),
+              }) => DespesaParticipantesCompanion(idDespesaLocal: idDespesaLocal, usuarioId: usuarioId, rowid: rowid),
           createCompanionCallback:
-              ({
-                required int idDespesaLocal,
-                required int usuarioId,
-                Value<int> rowid = const Value.absent(),
-              }) => DespesaParticipantesCompanion.insert(
-                idDespesaLocal: idDespesaLocal,
-                usuarioId: usuarioId,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$DespesaParticipantesTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
+              ({required int idDespesaLocal, required int usuarioId, Value<int> rowid = const Value.absent()}) =>
+                  DespesaParticipantesCompanion.insert(
+                    idDespesaLocal: idDespesaLocal,
+                    usuarioId: usuarioId,
+                    rowid: rowid,
+                  ),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable(table), $$DespesaParticipantesTableReferences(db, table, e))).toList(),
           prefetchHooksCallback: ({idDespesaLocal = false}) {
             return PrefetchHooks(
               db: db,
@@ -3811,13 +3101,10 @@ class $$DespesaParticipantesTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.idDespesaLocal,
-                                referencedTable:
-                                    $$DespesaParticipantesTableReferences
-                                        ._idDespesaLocalTable(db),
-                                referencedColumn:
-                                    $$DespesaParticipantesTableReferences
-                                        ._idDespesaLocalTable(db)
-                                        .idLocal,
+                                referencedTable: $$DespesaParticipantesTableReferences._idDespesaLocalTable(db),
+                                referencedColumn: $$DespesaParticipantesTableReferences
+                                    ._idDespesaLocalTable(db)
+                                    .idLocal,
                               )
                               as T;
                     }
@@ -3878,8 +3165,7 @@ typedef $$PagamentosTableUpdateCompanionBuilder =
       Value<String?> chaveIdempotencia,
     });
 
-class $$PagamentosTableFilterComposer
-    extends Composer<_$AppDatabase, $PagamentosTable> {
+class $$PagamentosTableFilterComposer extends Composer<_$AppDatabase, $PagamentosTable> {
   $$PagamentosTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3887,71 +3173,44 @@ class $$PagamentosTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get idLocal => $composableBuilder(
-    column: $table.idLocal,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get idLocal =>
+      $composableBuilder(column: $table.idLocal, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get idRemoto => $composableBuilder(
-    column: $table.idRemoto,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get idRemoto =>
+      $composableBuilder(column: $table.idRemoto, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get grupoLocal => $composableBuilder(
-    column: $table.grupoLocal,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get grupoLocal =>
+      $composableBuilder(column: $table.grupoLocal, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get valor => $composableBuilder(
-    column: $table.valor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get valor =>
+      $composableBuilder(column: $table.valor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get data => $composableBuilder(
-    column: $table.data,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get pagadorId => $composableBuilder(
-    column: $table.pagadorId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get pagadorId =>
+      $composableBuilder(column: $table.pagadorId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get pagadorNome => $composableBuilder(
-    column: $table.pagadorNome,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get pagadorNome =>
+      $composableBuilder(column: $table.pagadorNome, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get recebedorId => $composableBuilder(
-    column: $table.recebedorId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get recebedorId =>
+      $composableBuilder(column: $table.recebedorId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get recebedorNome => $composableBuilder(
-    column: $table.recebedorNome,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get recebedorNome =>
+      $composableBuilder(column: $table.recebedorNome, builder: (column) => ColumnFilters(column));
 
-  ColumnWithTypeConverterFilters<StatusPagamento, StatusPagamento, String>
-  get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
+  ColumnWithTypeConverterFilters<StatusPagamento, StatusPagamento, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnWithTypeConverterFilters<EstadoSync, EstadoSync, String>
-  get estadoSync => $composableBuilder(
-    column: $table.estadoSync,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
+  ColumnWithTypeConverterFilters<EstadoSync, EstadoSync, String> get estadoSync =>
+      $composableBuilder(column: $table.estadoSync, builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnFilters<String> get chaveIdempotencia => $composableBuilder(
-    column: $table.chaveIdempotencia,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get chaveIdempotencia =>
+      $composableBuilder(column: $table.chaveIdempotencia, builder: (column) => ColumnFilters(column));
 }
 
-class $$PagamentosTableOrderingComposer
-    extends Composer<_$AppDatabase, $PagamentosTable> {
+class $$PagamentosTableOrderingComposer extends Composer<_$AppDatabase, $PagamentosTable> {
   $$PagamentosTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3959,69 +3218,44 @@ class $$PagamentosTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get idLocal => $composableBuilder(
-    column: $table.idLocal,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get idLocal =>
+      $composableBuilder(column: $table.idLocal, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get idRemoto => $composableBuilder(
-    column: $table.idRemoto,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get idRemoto =>
+      $composableBuilder(column: $table.idRemoto, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get grupoLocal => $composableBuilder(
-    column: $table.grupoLocal,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get grupoLocal =>
+      $composableBuilder(column: $table.grupoLocal, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get valor => $composableBuilder(
-    column: $table.valor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get valor =>
+      $composableBuilder(column: $table.valor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get data => $composableBuilder(
-    column: $table.data,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get pagadorId => $composableBuilder(
-    column: $table.pagadorId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get pagadorId =>
+      $composableBuilder(column: $table.pagadorId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get pagadorNome => $composableBuilder(
-    column: $table.pagadorNome,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get pagadorNome =>
+      $composableBuilder(column: $table.pagadorNome, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get recebedorId => $composableBuilder(
-    column: $table.recebedorId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get recebedorId =>
+      $composableBuilder(column: $table.recebedorId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get recebedorNome => $composableBuilder(
-    column: $table.recebedorNome,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get recebedorNome =>
+      $composableBuilder(column: $table.recebedorNome, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get estadoSync => $composableBuilder(
-    column: $table.estadoSync,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get estadoSync =>
+      $composableBuilder(column: $table.estadoSync, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get chaveIdempotencia => $composableBuilder(
-    column: $table.chaveIdempotencia,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get chaveIdempotencia =>
+      $composableBuilder(column: $table.chaveIdempotencia, builder: (column) => ColumnOrderings(column));
 }
 
-class $$PagamentosTableAnnotationComposer
-    extends Composer<_$AppDatabase, $PagamentosTable> {
+class $$PagamentosTableAnnotationComposer extends Composer<_$AppDatabase, $PagamentosTable> {
   $$PagamentosTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4029,54 +3263,34 @@ class $$PagamentosTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get idLocal =>
-      $composableBuilder(column: $table.idLocal, builder: (column) => column);
+  GeneratedColumn<int> get idLocal => $composableBuilder(column: $table.idLocal, builder: (column) => column);
 
-  GeneratedColumn<int> get idRemoto =>
-      $composableBuilder(column: $table.idRemoto, builder: (column) => column);
+  GeneratedColumn<int> get idRemoto => $composableBuilder(column: $table.idRemoto, builder: (column) => column);
 
-  GeneratedColumn<int> get grupoLocal => $composableBuilder(
-    column: $table.grupoLocal,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get grupoLocal => $composableBuilder(column: $table.grupoLocal, builder: (column) => column);
 
-  GeneratedColumn<double> get valor =>
-      $composableBuilder(column: $table.valor, builder: (column) => column);
+  GeneratedColumn<double> get valor => $composableBuilder(column: $table.valor, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get data =>
-      $composableBuilder(column: $table.data, builder: (column) => column);
+  GeneratedColumn<DateTime> get data => $composableBuilder(column: $table.data, builder: (column) => column);
 
-  GeneratedColumn<int> get pagadorId =>
-      $composableBuilder(column: $table.pagadorId, builder: (column) => column);
+  GeneratedColumn<int> get pagadorId => $composableBuilder(column: $table.pagadorId, builder: (column) => column);
 
-  GeneratedColumn<String> get pagadorNome => $composableBuilder(
-    column: $table.pagadorNome,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get pagadorNome =>
+      $composableBuilder(column: $table.pagadorNome, builder: (column) => column);
 
-  GeneratedColumn<int> get recebedorId => $composableBuilder(
-    column: $table.recebedorId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get recebedorId => $composableBuilder(column: $table.recebedorId, builder: (column) => column);
 
-  GeneratedColumn<String> get recebedorNome => $composableBuilder(
-    column: $table.recebedorNome,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get recebedorNome =>
+      $composableBuilder(column: $table.recebedorNome, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<StatusPagamento, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<EstadoSync, String> get estadoSync =>
-      $composableBuilder(
-        column: $table.estadoSync,
-        builder: (column) => column,
-      );
+      $composableBuilder(column: $table.estadoSync, builder: (column) => column);
 
-  GeneratedColumn<String> get chaveIdempotencia => $composableBuilder(
-    column: $table.chaveIdempotencia,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get chaveIdempotencia =>
+      $composableBuilder(column: $table.chaveIdempotencia, builder: (column) => column);
 }
 
 class $$PagamentosTableTableManager
@@ -4090,10 +3304,7 @@ class $$PagamentosTableTableManager
           $$PagamentosTableAnnotationComposer,
           $$PagamentosTableCreateCompanionBuilder,
           $$PagamentosTableUpdateCompanionBuilder,
-          (
-            PagamentoLinha,
-            BaseReferences<_$AppDatabase, $PagamentosTable, PagamentoLinha>,
-          ),
+          (PagamentoLinha, BaseReferences<_$AppDatabase, $PagamentosTable, PagamentoLinha>),
           PagamentoLinha,
           PrefetchHooks Function()
         > {
@@ -4102,12 +3313,9 @@ class $$PagamentosTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$PagamentosTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$PagamentosTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$PagamentosTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$PagamentosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$PagamentosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$PagamentosTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> idLocal = const Value.absent(),
@@ -4164,9 +3372,7 @@ class $$PagamentosTableTableManager
                 estadoSync: estadoSync,
                 chaveIdempotencia: chaveIdempotencia,
               ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
+          withReferenceMapper: (p0) => p0.map((e) => (e.readTable(table), BaseReferences(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -4182,10 +3388,7 @@ typedef $$PagamentosTableProcessedTableManager =
       $$PagamentosTableAnnotationComposer,
       $$PagamentosTableCreateCompanionBuilder,
       $$PagamentosTableUpdateCompanionBuilder,
-      (
-        PagamentoLinha,
-        BaseReferences<_$AppDatabase, $PagamentosTable, PagamentoLinha>,
-      ),
+      (PagamentoLinha, BaseReferences<_$AppDatabase, $PagamentosTable, PagamentoLinha>),
       PagamentoLinha,
       PrefetchHooks Function()
     >;
@@ -4193,14 +3396,10 @@ typedef $$PagamentosTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$GruposTableTableManager get grupos =>
-      $$GruposTableTableManager(_db, _db.grupos);
-  $$ParticipantesTableTableManager get participantes =>
-      $$ParticipantesTableTableManager(_db, _db.participantes);
-  $$DespesasTableTableManager get despesas =>
-      $$DespesasTableTableManager(_db, _db.despesas);
+  $$GruposTableTableManager get grupos => $$GruposTableTableManager(_db, _db.grupos);
+  $$ParticipantesTableTableManager get participantes => $$ParticipantesTableTableManager(_db, _db.participantes);
+  $$DespesasTableTableManager get despesas => $$DespesasTableTableManager(_db, _db.despesas);
   $$DespesaParticipantesTableTableManager get despesaParticipantes =>
       $$DespesaParticipantesTableTableManager(_db, _db.despesaParticipantes);
-  $$PagamentosTableTableManager get pagamentos =>
-      $$PagamentosTableTableManager(_db, _db.pagamentos);
+  $$PagamentosTableTableManager get pagamentos => $$PagamentosTableTableManager(_db, _db.pagamentos);
 }

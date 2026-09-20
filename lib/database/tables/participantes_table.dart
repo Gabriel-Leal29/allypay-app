@@ -9,6 +9,7 @@ class Participantes extends Table {
   TextColumn get nome => text()();
   // URL assinada da foto
   TextColumn get fotoUrl => text().nullable()();
+  BoolColumn get ativo => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {grupoLocal, usuarioId};
