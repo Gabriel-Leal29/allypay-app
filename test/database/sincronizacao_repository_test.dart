@@ -30,7 +30,7 @@ void main() {
         .insert(
           GruposCompanion.insert(
             idRemoto: Value(idRemoto),
-            usuarioId: Value(usuarioId),
+            usuarioId: usuarioId,
             nomeGrupo: "Viagem",
             estadoSync: EstadoSync.sincronizado,
           ),

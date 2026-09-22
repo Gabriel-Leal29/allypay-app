@@ -100,7 +100,7 @@ class GrupoRepository {
           .insert(
             GruposCompanion.insert(
               // Quem cria é quem está logado: o dono do grupo é o dono da linha.
-              usuarioId: Value(dono.id),
+              usuarioId: dono.id,
               nomeGrupo: nomeGrupo,
               donoId: Value(dono.id),
               donoNome: Value(dono.nome),
@@ -267,7 +267,7 @@ class GrupoRepository {
           .insert(
             GruposCompanion.insert(
               idRemoto: Value(grupo.id),
-              usuarioId: Value(usuarioId),
+              usuarioId: usuarioId,
               nomeGrupo: grupo.nomeGrupo,
               donoId: Value(grupo.dono?.id),
               donoNome: Value(grupo.dono?.nome),

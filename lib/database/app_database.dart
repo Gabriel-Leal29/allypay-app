@@ -21,6 +21,11 @@ class AppDatabase extends _$AppDatabase {
   @override
   int get schemaVersion => 7;
 
+  /// O drift exige um valor para coluna nova obrigatória ao recriar a tabela.
+  /// Nenhuma linha sobrevive à v7 para receber isto, mas ele pede mesmo assim —
+  /// e id 0 não é de ninguém.
+  Map<GeneratedColumn<Object>, Expression<Object>> get _semDono => {grupos.usuarioId: const Constant(0)};
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
     // v2: a coluna `ultimo_erro` saiu das três tabelas — o motivo da falha é
@@ -42,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
       if (de < 2) {
         // O `alterTable` recria a tabela pela definição de hoje, que já tem o
         // `usuario_id` da v7: por isso ele entra como coluna nova aqui também.
-        await m.alterTable(TableMigration(grupos, newColumns: [grupos.usuarioId]));
+        await m.alterTable(TableMigration(grupos, newColumns: [grupos.usuarioId], columnTransformer: _semDono));
         await m.alterTable(TableMigration(despesas));
         await m.alterTable(TableMigration(pagamentos));
       }
@@ -59,12 +64,19 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(participantes, participantes.ativo);
       }
       if (de < 7) {
+        // O que está gravado é de antes de o cache ter dono, e não dá para
+        // adivinhar de quem é. Como o app ainda não foi publicado, o banco
+        // recomeça vazio: o primeiro login baixa tudo de novo.
+        await customStatement("DELETE FROM despesa_participantes");
+        await customStatement("DELETE FROM despesas");
+        await customStatement("DELETE FROM pagamentos");
+        await customStatement("DELETE FROM participantes");
+        await customStatement("DELETE FROM grupos");
+
         // Recria as três: `usuario_id` entra em `grupos` e o `id_remoto` deixa
         // de ser único sozinho. O `alterTable` desliga a chave estrangeira
-        // durante a troca, então participantes e rateio não somem no caminho.
-        // `newColumns` avisa que `usuario_id` não existe na tabela antiga e
-        // nasce nula — sem isso o drift tenta copiá-la e a migração quebra.
-        await m.alterTable(TableMigration(grupos, newColumns: [grupos.usuarioId]));
+        // durante a troca, então nada some por cascade no caminho.
+        await m.alterTable(TableMigration(grupos, newColumns: [grupos.usuarioId], columnTransformer: _semDono));
         await m.alterTable(TableMigration(despesas));
         await m.alterTable(TableMigration(pagamentos));
       }

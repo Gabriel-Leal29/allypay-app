@@ -11,13 +11,13 @@ void main() {
   setUp(() => db = AppDatabase.paraTeste(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  Future<int> inserirGrupo({int? idRemoto, int? usuarioId, EstadoSync estado = EstadoSync.sincronizado}) {
+  Future<int> inserirGrupo({int? idRemoto, int usuarioId = 7, EstadoSync estado = EstadoSync.sincronizado}) {
     return db
         .into(db.grupos)
         .insert(
           GruposCompanion.insert(
             idRemoto: Value(idRemoto),
-            usuarioId: Value(usuarioId),
+            usuarioId: usuarioId,
             nomeGrupo: "Viagem",
             estadoSync: estado,
           ),

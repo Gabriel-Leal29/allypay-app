@@ -73,6 +73,7 @@ void main() {
         .insert(
           GruposCompanion.insert(
             idRemoto: const Value(_grupoRemoto),
+            usuarioId: 7,
             nomeGrupo: "Viagem",
             estadoSync: EstadoSync.sincronizado,
           ),
