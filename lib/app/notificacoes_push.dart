@@ -89,8 +89,15 @@ class NotificacoesPush {
   }
 
   Future<int?> _grupoDaMensagem(MensagemPush mensagem) async {
+    // Sem usuário na sessão não há cache para procurar: o push só chega aqui
+    // com alguém logado, mas o toque pode cair no meio de um logout.
+    final usuarioId = _auth.usuario?.id;
+    if (usuarioId == null) {
+      return null;
+    }
+
     try {
-      return await _notificacaoService.sincronizarGrupoDaMensagem(mensagem);
+      return await _notificacaoService.sincronizarGrupoDaMensagem(mensagem, usuarioId);
     } on Exception catch (e) {
       debugPrint("Push: o grupo ${mensagem.grupoRemoto} não foi encontrado: $e");
       return null;

@@ -17,6 +17,7 @@ import "package:allypay_app/service/despesa_service.dart";
 import "package:allypay_app/service/grupo_service.dart";
 
 const _dono = UsuarioResumo(id: 7, nome: "Gabriel");
+const _usuarioLogado = 7;
 
 const _semRede = ApiException(tipo: TipoFalha.semConexao, message: "Sem conexão com o servidor.");
 
@@ -111,7 +112,7 @@ void main() {
     expect(grupo.pendente, isTrue);
     expect(grupo.ehDono(_dono.id), isTrue);
     expect(grupo.participantes.single.id, _dono.id);
-    expect((await grupos.lerCache()).single.nomeGrupo, "Viagem");
+    expect((await grupos.lerCache(_usuarioLogado)).single.nomeGrupo, "Viagem");
   });
 
   test("convidar alguém não é oferecido enquanto ele não sobe", () async {
@@ -139,7 +140,7 @@ void main() {
     await despesas.criar(grupo.idLocal!, autor: _dono, descricao: "Gasolina", valor: 30);
 
     grupoApi.falhaAoCriar = null;
-    await grupos.enviarPendentes();
+    await grupos.enviarPendentes(_usuarioLogado);
     await despesas.enviarPendentes(grupo.idLocal!);
 
     // A despesa foi criada no id que o servidor devolveu para o grupo.
@@ -156,7 +157,7 @@ void main() {
     final idLocalAntes = grupo.idLocal;
 
     grupoApi.falhaAoCriar = null;
-    await grupos.enviarPendentes();
+    await grupos.enviarPendentes(_usuarioLogado);
 
     final depois = await grupos.lerCachePorId(idLocalAntes!);
     expect(depois!.idLocal, idLocalAntes);

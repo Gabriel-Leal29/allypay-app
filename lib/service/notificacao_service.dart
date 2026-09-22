@@ -48,9 +48,11 @@ class NotificacaoService {
 
   Future<void> esquecerAparelho() => _mensageria.invalidarToken();
 
-  Future<int?> sincronizarGrupoDaMensagem(MensagemPush mensagem) async {
+  /// O push chega com o id do servidor; o grupo procurado é o da conta que
+  /// está no aparelho agora.
+  Future<int?> sincronizarGrupoDaMensagem(MensagemPush mensagem, int usuarioId) async {
     final remoto = mensagem.grupoRemoto;
-    return remoto == null ? null : _grupoService.sincronizarIdLocal(remoto);
+    return remoto == null ? null : _grupoService.sincronizarIdLocal(remoto, usuarioId);
   }
 
   Future<void> sincronizarNovidadeDoGrupo(int idLocal, TipoMensagemPush tipo) async {

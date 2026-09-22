@@ -5,7 +5,7 @@ import "package:allypay_app/model/sync/estado_sync.dart";
 @DataClassName("DespesaLinha")
 class Despesas extends Table {
   IntColumn get idLocal => integer().autoIncrement()();
-  IntColumn get idRemoto => integer().nullable().unique()();
+  IntColumn get idRemoto => integer().nullable()();
 
   IntColumn get grupoLocal => integer()();
   TextColumn get descricao => text()();
@@ -18,4 +18,10 @@ class Despesas extends Table {
 
   TextColumn get estadoSync => textEnum<EstadoSync>()();
   TextColumn get chaveIdempotencia => text().nullable()();
+
+  // chave composta (1 linha por grupo)
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {grupoLocal, idRemoto},
+  ];
 }

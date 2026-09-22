@@ -42,9 +42,6 @@ class AllyPayApp extends StatefulWidget {
   State<AllyPayApp> createState() => _AllyPayAppState();
 }
 
-/// Raiz de composição: cada API recebe o Dio, cada repository recebe o banco,
-/// e cada service recebe os dois lados. Ninguém mais no app monta uma
-/// dependência — as telas só pedem o service.
 class _AllyPayAppState extends State<AllyPayApp> {
   late final AppDatabase _db;
   late final AuthProvider _auth;
@@ -58,14 +55,12 @@ class _AllyPayAppState extends State<AllyPayApp> {
   late final GoRouter _router;
   late final NotificacoesPush _push;
 
-  /// O push avisa com o app aberto em qualquer tela, então o SnackBar sai da raiz.
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   @override
   void initState() {
     super.initState();
 
-    // Abre de verdade só na primeira consulta.
     _db = AppDatabase();
 
     final storage = AuthStorage();
@@ -107,6 +102,9 @@ class _AllyPayAppState extends State<AllyPayApp> {
       storage: storage,
     );
     _conexao = ConexaoProvider(_sincronizacaoRepository);
+    // A fila de pendentes é de quem está logado: troca de conta troca a conta
+    // observada, e o logout desliga.
+    _auth.addListener(() => _conexao.observarPendentesDe(_auth.usuario?.id));
 
     conexaoInterceptor.aoMudar = (apiRespondeu) => _conexao.registrar(apiRespondeu: apiRespondeu);
 

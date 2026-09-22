@@ -53,8 +53,10 @@ class PerfilService {
     return _usuarioApi.enviarTrocaDeSenha(senhaAtual: senhaAtual, senhaNova: senhaNova);
   }
 
-  Future<void> excluirConta(String senha) async {
+  /// Limpa o cache **desta** conta depois do 204; o que for de outra conta do
+  /// mesmo aparelho continua onde está.
+  Future<void> excluirConta(String senha, int usuarioId) async {
     await _usuarioApi.enviarExclusaoDaConta(senha);
-    await _sincronizacaoRepository.apagarCacheDoAparelho();
+    await _sincronizacaoRepository.apagarCacheDoUsuario(usuarioId);
   }
 }

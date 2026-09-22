@@ -11,14 +11,38 @@ void main() {
   setUp(() => db = AppDatabase.paraTeste(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  Future<int> inserirGrupo({int? idRemoto, EstadoSync estado = EstadoSync.sincronizado}) {
+  Future<int> inserirGrupo({int? idRemoto, int? usuarioId, EstadoSync estado = EstadoSync.sincronizado}) {
     return db
         .into(db.grupos)
-        .insert(GruposCompanion.insert(idRemoto: Value(idRemoto), nomeGrupo: "Viagem", estadoSync: estado));
+        .insert(
+          GruposCompanion.insert(
+            idRemoto: Value(idRemoto),
+            usuarioId: Value(usuarioId),
+            nomeGrupo: "Viagem",
+            estadoSync: estado,
+          ),
+        );
   }
 
-  test("abre no schema v6 com as cinco tabelas vazias", () async {
-    expect(db.schemaVersion, 6);
+  Future<int> inserirDespesa(int grupoLocal, {int? idRemoto}) {
+    return db
+        .into(db.despesas)
+        .insert(
+          DespesasCompanion.insert(
+            idRemoto: Value(idRemoto),
+            grupoLocal: grupoLocal,
+            descricao: "Mercado",
+            valor: 90,
+            data: DateTime(2026, 9, 12),
+            pagoPorId: 7,
+            pagoPorNome: "Gabriel",
+            estadoSync: EstadoSync.sincronizado,
+          ),
+        );
+  }
+
+  test("abre no schema v7 com as cinco tabelas vazias", () async {
+    expect(db.schemaVersion, 7);
 
     expect(await db.select(db.grupos).get(), isEmpty);
     expect(await db.select(db.participantes).get(), isEmpty);
@@ -97,5 +121,39 @@ void main() {
     expect(despesa.idRemoto, isNull);
     expect(despesa.grupoLocal, grupoLocal);
     expect(despesa.estadoSync, EstadoSync.criacaoPendente);
+  });
+
+  group("cache com dono (v7)", () {
+    test("o mesmo grupo do servidor cabe uma vez para cada usuário", () async {
+      await inserirGrupo(idRemoto: 10, usuarioId: 7);
+      await inserirGrupo(idRemoto: 10, usuarioId: 8);
+
+      final linhas = await db.select(db.grupos).get();
+      expect(linhas, hasLength(2));
+      expect(linhas.map((g) => g.usuarioId), [7, 8]);
+    });
+
+    test("mas não duas vezes para o mesmo usuário", () async {
+      await inserirGrupo(idRemoto: 10, usuarioId: 7);
+
+      await expectLater(inserirGrupo(idRemoto: 10, usuarioId: 7), throwsA(anything));
+    });
+
+    test("a mesma despesa do servidor cabe em cada cópia do grupo", () async {
+      final doGabriel = await inserirGrupo(idRemoto: 10, usuarioId: 7);
+      final daBruna = await inserirGrupo(idRemoto: 10, usuarioId: 8);
+
+      await inserirDespesa(doGabriel, idRemoto: 100);
+      await inserirDespesa(daBruna, idRemoto: 100);
+
+      expect(await db.select(db.despesas).get(), hasLength(2));
+    });
+
+    test("mas não duas vezes no mesmo grupo", () async {
+      final grupoLocal = await inserirGrupo(idRemoto: 10, usuarioId: 7);
+      await inserirDespesa(grupoLocal, idRemoto: 100);
+
+      await expectLater(inserirDespesa(grupoLocal, idRemoto: 100), throwsA(anything));
+    });
   });
 }

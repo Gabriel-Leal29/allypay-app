@@ -6,6 +6,9 @@ import "package:allypay_app/database/app_database.dart";
 import "package:allypay_app/database/repository/sincronizacao_repository.dart";
 import "package:allypay_app/model/sync/estado_sync.dart";
 
+const _gabriel = 7;
+const _bruna = 8;
+
 void main() {
   late AppDatabase db;
   late SincronizacaoRepository repository;
@@ -17,16 +20,25 @@ void main() {
   tearDown(() => db.close());
 
   /// Um grupo com participante, despesa (com quem divide) e acerto dentro.
-  Future<void> encherOCache({required EstadoSync estadoDaDespesa}) async {
+  Future<int> encherOCache({
+    required int usuarioId,
+    int idRemoto = 10,
+    EstadoSync estadoDaDespesa = EstadoSync.sincronizado,
+  }) async {
     final grupoLocal = await db
         .into(db.grupos)
         .insert(
-          GruposCompanion.insert(idRemoto: const Value(10), nomeGrupo: "Viagem", estadoSync: EstadoSync.sincronizado),
+          GruposCompanion.insert(
+            idRemoto: Value(idRemoto),
+            usuarioId: Value(usuarioId),
+            nomeGrupo: "Viagem",
+            estadoSync: EstadoSync.sincronizado,
+          ),
         );
 
     await db
         .into(db.participantes)
-        .insert(ParticipantesCompanion.insert(grupoLocal: grupoLocal, usuarioId: 7, nome: "Gabriel"));
+        .insert(ParticipantesCompanion.insert(grupoLocal: grupoLocal, usuarioId: usuarioId, nome: "Gabriel"));
 
     final despesaLocal = await db
         .into(db.despesas)
@@ -36,7 +48,7 @@ void main() {
             descricao: "Gasolina",
             valor: 80,
             data: DateTime(2026, 9, 20),
-            pagoPorId: 7,
+            pagoPorId: usuarioId,
             pagoPorNome: "Gabriel",
             estadoSync: estadoDaDespesa,
           ),
@@ -44,7 +56,7 @@ void main() {
 
     await db
         .into(db.despesaParticipantes)
-        .insert(DespesaParticipantesCompanion.insert(idDespesaLocal: despesaLocal, usuarioId: 7));
+        .insert(DespesaParticipantesCompanion.insert(idDespesaLocal: despesaLocal, usuarioId: usuarioId));
 
     await db
         .into(db.pagamentos)
@@ -53,13 +65,15 @@ void main() {
             grupoLocal: grupoLocal,
             valor: 40,
             data: DateTime(2026, 9, 20),
-            pagadorId: 8,
+            pagadorId: _bruna,
             pagadorNome: "Bruna",
-            recebedorId: 7,
+            recebedorId: _gabriel,
             recebedorNome: "Gabriel",
             estadoSync: EstadoSync.sincronizado,
           ),
         );
+
+    return grupoLocal;
   }
 
   Future<void> esperarCacheVazio() async {
@@ -70,25 +84,55 @@ void main() {
     expect(await db.select(db.pagamentos).get(), isEmpty);
   }
 
-  test("apagar o cache esvazia as cinco tabelas", () async {
-    await encherOCache(estadoDaDespesa: EstadoSync.sincronizado);
+  test("apagar o cache de uma conta esvazia as cinco tabelas", () async {
+    await encherOCache(usuarioId: _gabriel);
 
-    await repository.apagarCacheDoAparelho();
+    await repository.apagarCacheDoUsuario(_gabriel);
 
     await esperarCacheVazio();
   });
 
   test("o que está pendente também sai: é do usuário que saiu", () async {
-    await encherOCache(estadoDaDespesa: EstadoSync.criacaoPendente);
+    await encherOCache(usuarioId: _gabriel, estadoDaDespesa: EstadoSync.criacaoPendente);
 
-    await repository.apagarCacheDoAparelho();
+    await repository.apagarCacheDoUsuario(_gabriel);
 
     await esperarCacheVazio();
   });
 
-  test("apagar o cache vazio não quebra", () async {
-    await repository.apagarCacheDoAparelho();
+  test("o cache da outra conta fica intacto", () async {
+    await encherOCache(usuarioId: _gabriel);
+    final daBruna = await encherOCache(usuarioId: _bruna, idRemoto: 20);
+
+    await repository.apagarCacheDoUsuario(_gabriel);
+
+    expect((await db.select(db.grupos).get()).map((g) => g.idLocal), [daBruna]);
+    expect(await db.select(db.participantes).get(), hasLength(1));
+    expect(await db.select(db.despesas).get(), hasLength(1));
+    expect(await db.select(db.despesaParticipantes).get(), hasLength(1));
+    expect(await db.select(db.pagamentos).get(), hasLength(1));
+  });
+
+  test("apagar o cache de quem não tem nada não quebra", () async {
+    await repository.apagarCacheDoUsuario(_bruna);
 
     await esperarCacheVazio();
+  });
+
+  test("a fila conta só o que é do usuário", () async {
+    await encherOCache(usuarioId: _gabriel, estadoDaDespesa: EstadoSync.criacaoPendente);
+    await encherOCache(usuarioId: _bruna, idRemoto: 20, estadoDaDespesa: EstadoSync.criacaoPendente);
+
+    expect(await repository.observarPendentes(_gabriel).first, 1);
+    expect(await repository.observarPendentes(_bruna).first, 1);
+  });
+
+  test("acerto esperando decisão não conta na cópia da outra conta", () async {
+    // Nos dois grupos o Gabriel é o recebedor, mas um deles é o cache da Bruna.
+    await encherOCache(usuarioId: _gabriel);
+    await encherOCache(usuarioId: _bruna, idRemoto: 20);
+    await db.update(db.pagamentos).write(const PagamentosCompanion(idRemoto: Value(200)));
+
+    expect(await repository.observarAguardandoMinhaConfirmacao(_gabriel).first, 1);
   });
 }
