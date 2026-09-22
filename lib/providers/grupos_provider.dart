@@ -87,7 +87,7 @@ class GruposProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _proximaPagina = (await _grupoService.sincronizar(page: pagina)).proximaPagina;
+      _proximaPagina = (await _grupoService.sincronizar(dono.id, page: pagina)).proximaPagina;
       await _lerDoBanco();
     } finally {
       _carregandoMais = false;
@@ -148,13 +148,13 @@ class GruposProvider extends ChangeNotifier {
   Future<void> _sincronizar() async {
     // Sobe os grupos criados offline antes de baixar: senão a listagem nova
     // chegaria sem eles.
-    await _grupoService.enviarPendentes();
-    _proximaPagina = (await _grupoService.sincronizar()).proximaPagina;
+    await _grupoService.enviarPendentes(dono.id);
+    _proximaPagina = (await _grupoService.sincronizar(dono.id)).proximaPagina;
     await _lerDoBanco();
   }
 
   Future<void> _lerDoBanco() async {
-    final cache = await _grupoService.lerCache();
+    final cache = await _grupoService.lerCache(dono.id);
     _grupos
       ..clear()
       ..addAll(cache);

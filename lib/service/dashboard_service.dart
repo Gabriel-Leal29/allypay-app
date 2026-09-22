@@ -14,7 +14,7 @@ class DashboardService {
   final PagamentoService _pagamentosService;
 
   Future<DashboardResumo> lerCache(int usuarioId) async {
-    final grupos = await _gruposService.lerCache();
+    final grupos = await _gruposService.lerCache(usuarioId);
 
     return CalculadoraDashboard.calcular(
       usuarioId: usuarioId,
@@ -35,10 +35,10 @@ class DashboardService {
   Future<DashboardResumo> sincronizar(int usuarioId) async {
     // Os grupos vão primeiro: uma despesa lançada num grupo criado offline só
     // tem para onde ir depois que o grupo dela ganha id no servidor.
-    await _gruposService.enviarPendentes();
-    await _gruposService.sincronizarTudo();
+    await _gruposService.enviarPendentes(usuarioId);
+    await _gruposService.sincronizarTudo(usuarioId);
 
-    for (final grupo in await _gruposService.lerCache()) {
+    for (final grupo in await _gruposService.lerCache(usuarioId)) {
       await _despesasService.enviarPendentes(grupo.idLocal!);
       await _pagamentosService.enviarPendentes(grupo.idLocal!);
       await _despesasService.sincronizarTudo(grupo.idLocal!);

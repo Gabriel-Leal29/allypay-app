@@ -33,7 +33,7 @@ class ResumoService {
   Future<Map<int, double>> lerSaldosPorGrupo(int usuarioId) async {
     final saldos = <int, double>{};
 
-    for (final grupo in await _gruposService.lerCache()) {
+    for (final grupo in await _gruposService.lerCache(usuarioId)) {
       final idLocal = grupo.idLocal;
       if (idLocal == null) {
         continue;

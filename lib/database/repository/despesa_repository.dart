@@ -216,7 +216,11 @@ class DespesaRepository {
   }
 
   Future<void> _upsert(int grupoLocal, Despesa despesa) async {
-    final existente = await (_db.select(_db.despesas)..where((d) => d.idRemoto.equals(despesa.id!))).getSingleOrNull();
+    // Dentro do grupo, não no banco inteiro: a mesma despesa do servidor existe
+    // uma vez em cada cópia local do grupo, uma por conta do aparelho.
+    final existente = await (_db.select(
+      _db.despesas,
+    )..where((d) => d.grupoLocal.equals(grupoLocal) & d.idRemoto.equals(despesa.id!))).getSingleOrNull();
 
     // Linha suja não é tocada: o que o usuário escreveu offline sobe depois e
     // é ele que deve prevalecer.

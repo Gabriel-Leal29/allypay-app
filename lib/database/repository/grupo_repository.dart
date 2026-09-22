@@ -11,17 +11,20 @@ class GrupoRepository {
   final AppDatabase _db;
 
   /// Exclusão pendente fica de fora: para o usuário o grupo já sumiu.
-  Future<List<Grupo>> buscarGrupos() async {
+  Future<List<Grupo>> buscarGrupos(int usuarioId) async {
     final linhas =
         await (_db.select(_db.grupos)
-              ..where((g) => g.estadoSync.equalsValue(EstadoSync.exclusaoPendente).not())
+              ..where(
+                (g) => g.usuarioId.equals(usuarioId) & g.estadoSync.equalsValue(EstadoSync.exclusaoPendente).not(),
+              )
               ..orderBy([(g) => OrderingTerm(expression: g.nomeGrupo.lower())]))
             .get();
     if (linhas.isEmpty) {
       return const [];
     }
 
-    final participantes = await _db.select(_db.participantes).get();
+    final ids = [for (final linha in linhas) linha.idLocal];
+    final participantes = await (_db.select(_db.participantes)..where((p) => p.grupoLocal.isIn(ids))).get();
     final porGrupo = <int, List<UsuarioResumo>>{};
     for (final participante in participantes) {
       porGrupo.putIfAbsent(participante.grupoLocal, () => []).add(_participanteNaLinha(participante));
@@ -30,10 +33,10 @@ class GrupoRepository {
     return [for (final linha in linhas) _paraModelo(linha, porGrupo[linha.idLocal] ?? const [])];
   }
 
-  Future<List<Grupo>> buscarGruposPendentes() async {
+  Future<List<Grupo>> buscarGruposPendentes(int usuarioId) async {
     final linhas =
         await (_db.select(_db.grupos)
-              ..where((g) => g.estadoSync.equalsValue(EstadoSync.criacaoPendente))
+              ..where((g) => g.usuarioId.equals(usuarioId) & g.estadoSync.equalsValue(EstadoSync.criacaoPendente))
               ..orderBy([(g) => OrderingTerm.asc(g.idLocal)]))
             .get();
     if (linhas.isEmpty) {
@@ -71,13 +74,17 @@ class GrupoRepository {
   }
 
   /// O caminho inverso: o push chega com o id do servidor.
-  Future<int?> buscarIdLocalDoGrupo(int idRemoto) async {
-    final linha = await (_db.select(_db.grupos)..where((g) => g.idRemoto.equals(idRemoto))).getSingleOrNull();
+  Future<int?> buscarIdLocalDoGrupo(int idRemoto, int usuarioId) async {
+    final linha = await (_db.select(
+      _db.grupos,
+    )..where((g) => g.usuarioId.equals(usuarioId) & g.idRemoto.equals(idRemoto))).getSingleOrNull();
     return linha?.idLocal;
   }
 
-  Future<Set<int>> buscarIdsRemotosDosGrupos() async {
-    final linhas = await (_db.select(_db.grupos)..where((g) => g.idRemoto.isNotNull())).get();
+  Future<Set<int>> buscarIdsRemotosDosGrupos(int usuarioId) async {
+    final linhas = await (_db.select(
+      _db.grupos,
+    )..where((g) => g.usuarioId.equals(usuarioId) & g.idRemoto.isNotNull())).get();
     return {for (final linha in linhas) linha.idRemoto!};
   }
 
@@ -92,6 +99,8 @@ class GrupoRepository {
           .into(_db.grupos)
           .insert(
             GruposCompanion.insert(
+              // Quem cria é quem está logado: o dono do grupo é o dono da linha.
+              usuarioId: Value(dono.id),
               nomeGrupo: nomeGrupo,
               donoId: Value(dono.id),
               donoNome: Value(dono.nome),
@@ -180,11 +189,13 @@ class GrupoRepository {
     });
   }
 
+  /// Procura a linha do grupo **deste usuário** e grava por cima.
+  ///
   /// `null` quando a linha local está pendente: o rascunho do usuário vence e
   /// nada foi gravado.
-  Future<Grupo?> salvarGrupoDaApi(Grupo grupo) {
+  Future<Grupo?> salvarGrupoDaApi(Grupo grupo, int usuarioId) {
     return _db.transaction(() async {
-      final salvo = await _upsert(grupo);
+      final salvo = await _upsert(grupo, usuarioId);
       if (salvo != null) {
         await _salvarParticipantes(salvo.idLocal!, grupo.participantes);
       }
@@ -192,11 +203,28 @@ class GrupoRepository {
     });
   }
 
+  /// Quando a linha já é conhecida (a tela veio dela), não há o que procurar:
+  /// grava direto, sem passar pelo dono.
+  Future<Grupo?> salvarGrupoDaApiNaLinha(int idLocal, Grupo daApi) {
+    return _db.transaction(() async {
+      final existente = await _linha(idLocal);
+      if (existente == null) {
+        return null;
+      }
+
+      final salvo = await _gravarPorCima(existente, daApi);
+      if (salvo != null) {
+        await _salvarParticipantes(idLocal, daApi.participantes);
+      }
+      return salvo;
+    });
+  }
+
   /// Só grava: uma página sozinha não diz o que saiu do ar no servidor.
-  Future<void> salvarGruposDaApi(List<Grupo> grupos) async {
+  Future<void> salvarGruposDaApi(List<Grupo> grupos, int usuarioId) async {
     await _db.transaction(() async {
       for (final grupo in grupos) {
-        final salvo = await _upsert(grupo);
+        final salvo = await _upsert(grupo, usuarioId);
         if (salvo != null) {
           await _salvarParticipantes(salvo.idLocal!, grupo.participantes);
         }
@@ -206,14 +234,19 @@ class GrupoRepository {
 
   /// Grupo sumido leva junto o que pendurava nele. Linha suja fica: ela ainda
   /// tem o que mandar ao servidor.
-  Future<void> apagarGruposSumidos(Set<int> idsRemotos) async {
+  Future<void> apagarGruposSumidos(Set<int> idsRemotos, int usuarioId) async {
     if (idsRemotos.isEmpty) {
       return;
     }
 
-    final sumidos = await (_db.select(
-      _db.grupos,
-    )..where((g) => g.idRemoto.isIn(idsRemotos) & g.estadoSync.equalsValue(EstadoSync.sincronizado))).get();
+    final sumidos =
+        await (_db.select(_db.grupos)..where(
+              (g) =>
+                  g.usuarioId.equals(usuarioId) &
+                  g.idRemoto.isIn(idsRemotos) &
+                  g.estadoSync.equalsValue(EstadoSync.sincronizado),
+            ))
+            .get();
 
     for (final grupo in sumidos) {
       await apagarGrupoComFilhos(grupo.idLocal);
@@ -223,8 +256,10 @@ class GrupoRepository {
   /// Devolve o grupo como ficou gravado, ou null quando a linha local está
   /// pendente e não deve ser tocada: o que o usuário escreveu offline sobe
   /// depois e é ele que deve prevalecer.
-  Future<Grupo?> _upsert(Grupo grupo) async {
-    final existente = await (_db.select(_db.grupos)..where((g) => g.idRemoto.equals(grupo.id!))).getSingleOrNull();
+  Future<Grupo?> _upsert(Grupo grupo, int usuarioId) async {
+    final existente = await (_db.select(
+      _db.grupos,
+    )..where((g) => g.usuarioId.equals(usuarioId) & g.idRemoto.equals(grupo.id!))).getSingleOrNull();
 
     if (existente == null) {
       final idLocal = await _db
@@ -232,6 +267,7 @@ class GrupoRepository {
           .insert(
             GruposCompanion.insert(
               idRemoto: Value(grupo.id),
+              usuarioId: Value(usuarioId),
               nomeGrupo: grupo.nomeGrupo,
               donoId: Value(grupo.dono?.id),
               donoNome: Value(grupo.dono?.nome),
@@ -241,19 +277,23 @@ class GrupoRepository {
       return _daApiNaLinha(grupo, idLocal, null);
     }
 
+    return _gravarPorCima(existente, grupo);
+  }
+
+  Future<Grupo?> _gravarPorCima(GrupoLinha existente, Grupo daApi) async {
     if (existente.estadoSync.pendente) {
       return null;
     }
 
     await (_db.update(_db.grupos)..where((g) => g.idLocal.equals(existente.idLocal))).write(
       GruposCompanion(
-        nomeGrupo: Value(grupo.nomeGrupo),
-        donoId: Value(grupo.dono?.id),
-        donoNome: Value(grupo.dono?.nome),
+        nomeGrupo: Value(daApi.nomeGrupo),
+        donoId: Value(daApi.dono?.id),
+        donoNome: Value(daApi.dono?.nome),
         estadoSync: const Value(EstadoSync.sincronizado),
       ),
     );
-    return _daApiNaLinha(grupo, existente.idLocal, existente.chaveIdempotencia);
+    return _daApiNaLinha(daApi, existente.idLocal, existente.chaveIdempotencia);
   }
 
   Grupo _daApiNaLinha(Grupo daApi, int idLocal, String? chaveIdempotencia) {

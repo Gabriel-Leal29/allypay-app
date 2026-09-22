@@ -216,7 +216,12 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> excluirConta(String senha) async {
-    await _perfilService.excluirConta(senha);
+    final usuarioId = _usuario?.id;
+    if (usuarioId == null) {
+      return;
+    }
+
+    await _perfilService.excluirConta(senha, usuarioId);
     await esquecerConta();
   }
 

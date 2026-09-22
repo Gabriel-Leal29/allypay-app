@@ -27,7 +27,15 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta('usuarioId');
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _nomeGrupoMeta = const VerificationMeta('nomeGrupo');
   @override
@@ -74,7 +82,16 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
     requiredDuringInsert: false,
   );
   @override
-  List<GeneratedColumn> get $columns => [idLocal, idRemoto, nomeGrupo, donoId, donoNome, estadoSync, chaveIdempotencia];
+  List<GeneratedColumn> get $columns => [
+    idLocal,
+    idRemoto,
+    usuarioId,
+    nomeGrupo,
+    donoId,
+    donoNome,
+    estadoSync,
+    chaveIdempotencia,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -89,6 +106,9 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
     }
     if (data.containsKey('id_remoto')) {
       context.handle(_idRemotoMeta, idRemoto.isAcceptableOrUnknown(data['id_remoto']!, _idRemotoMeta));
+    }
+    if (data.containsKey('usuario_id')) {
+      context.handle(_usuarioIdMeta, usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta));
     }
     if (data.containsKey('nome_grupo')) {
       context.handle(_nomeGrupoMeta, nomeGrupo.isAcceptableOrUnknown(data['nome_grupo']!, _nomeGrupoMeta));
@@ -113,11 +133,16 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
   @override
   Set<GeneratedColumn> get $primaryKey => {idLocal};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {usuarioId, idRemoto},
+  ];
+  @override
   GrupoLinha map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return GrupoLinha(
       idLocal: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id_local'])!,
       idRemoto: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id_remoto']),
+      usuarioId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}usuario_id']),
       nomeGrupo: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nome_grupo'])!,
       donoId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}dono_id']),
       donoNome: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}dono_nome']),
@@ -144,6 +169,10 @@ class $GruposTable extends Grupos with TableInfo<$GruposTable, GrupoLinha> {
 class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
   final int idLocal;
   final int? idRemoto;
+
+  /// De quem é esta linha do cache. Nulo só nas linhas gravadas antes da v7,
+  /// que o primeiro login depois da atualização adota.
+  final int? usuarioId;
   final String nomeGrupo;
   final int? donoId;
   final String? donoNome;
@@ -152,6 +181,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
   const GrupoLinha({
     required this.idLocal,
     this.idRemoto,
+    this.usuarioId,
     required this.nomeGrupo,
     this.donoId,
     this.donoNome,
@@ -164,6 +194,9 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     map['id_local'] = Variable<int>(idLocal);
     if (!nullToAbsent || idRemoto != null) {
       map['id_remoto'] = Variable<int>(idRemoto);
+    }
+    if (!nullToAbsent || usuarioId != null) {
+      map['usuario_id'] = Variable<int>(usuarioId);
     }
     map['nome_grupo'] = Variable<String>(nomeGrupo);
     if (!nullToAbsent || donoId != null) {
@@ -185,6 +218,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     return GruposCompanion(
       idLocal: Value(idLocal),
       idRemoto: idRemoto == null && nullToAbsent ? const Value.absent() : Value(idRemoto),
+      usuarioId: usuarioId == null && nullToAbsent ? const Value.absent() : Value(usuarioId),
       nomeGrupo: Value(nomeGrupo),
       donoId: donoId == null && nullToAbsent ? const Value.absent() : Value(donoId),
       donoNome: donoNome == null && nullToAbsent ? const Value.absent() : Value(donoNome),
@@ -198,6 +232,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     return GrupoLinha(
       idLocal: serializer.fromJson<int>(json['idLocal']),
       idRemoto: serializer.fromJson<int?>(json['idRemoto']),
+      usuarioId: serializer.fromJson<int?>(json['usuarioId']),
       nomeGrupo: serializer.fromJson<String>(json['nomeGrupo']),
       donoId: serializer.fromJson<int?>(json['donoId']),
       donoNome: serializer.fromJson<String?>(json['donoNome']),
@@ -211,6 +246,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     return <String, dynamic>{
       'idLocal': serializer.toJson<int>(idLocal),
       'idRemoto': serializer.toJson<int?>(idRemoto),
+      'usuarioId': serializer.toJson<int?>(usuarioId),
       'nomeGrupo': serializer.toJson<String>(nomeGrupo),
       'donoId': serializer.toJson<int?>(donoId),
       'donoNome': serializer.toJson<String?>(donoNome),
@@ -222,6 +258,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
   GrupoLinha copyWith({
     int? idLocal,
     Value<int?> idRemoto = const Value.absent(),
+    Value<int?> usuarioId = const Value.absent(),
     String? nomeGrupo,
     Value<int?> donoId = const Value.absent(),
     Value<String?> donoNome = const Value.absent(),
@@ -230,6 +267,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
   }) => GrupoLinha(
     idLocal: idLocal ?? this.idLocal,
     idRemoto: idRemoto.present ? idRemoto.value : this.idRemoto,
+    usuarioId: usuarioId.present ? usuarioId.value : this.usuarioId,
     nomeGrupo: nomeGrupo ?? this.nomeGrupo,
     donoId: donoId.present ? donoId.value : this.donoId,
     donoNome: donoNome.present ? donoNome.value : this.donoNome,
@@ -240,6 +278,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     return GrupoLinha(
       idLocal: data.idLocal.present ? data.idLocal.value : this.idLocal,
       idRemoto: data.idRemoto.present ? data.idRemoto.value : this.idRemoto,
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
       nomeGrupo: data.nomeGrupo.present ? data.nomeGrupo.value : this.nomeGrupo,
       donoId: data.donoId.present ? data.donoId.value : this.donoId,
       donoNome: data.donoNome.present ? data.donoNome.value : this.donoNome,
@@ -253,6 +292,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
     return (StringBuffer('GrupoLinha(')
           ..write('idLocal: $idLocal, ')
           ..write('idRemoto: $idRemoto, ')
+          ..write('usuarioId: $usuarioId, ')
           ..write('nomeGrupo: $nomeGrupo, ')
           ..write('donoId: $donoId, ')
           ..write('donoNome: $donoNome, ')
@@ -263,13 +303,15 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
   }
 
   @override
-  int get hashCode => Object.hash(idLocal, idRemoto, nomeGrupo, donoId, donoNome, estadoSync, chaveIdempotencia);
+  int get hashCode =>
+      Object.hash(idLocal, idRemoto, usuarioId, nomeGrupo, donoId, donoNome, estadoSync, chaveIdempotencia);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is GrupoLinha &&
           other.idLocal == this.idLocal &&
           other.idRemoto == this.idRemoto &&
+          other.usuarioId == this.usuarioId &&
           other.nomeGrupo == this.nomeGrupo &&
           other.donoId == this.donoId &&
           other.donoNome == this.donoNome &&
@@ -280,6 +322,7 @@ class GrupoLinha extends DataClass implements Insertable<GrupoLinha> {
 class GruposCompanion extends UpdateCompanion<GrupoLinha> {
   final Value<int> idLocal;
   final Value<int?> idRemoto;
+  final Value<int?> usuarioId;
   final Value<String> nomeGrupo;
   final Value<int?> donoId;
   final Value<String?> donoNome;
@@ -288,6 +331,7 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
   const GruposCompanion({
     this.idLocal = const Value.absent(),
     this.idRemoto = const Value.absent(),
+    this.usuarioId = const Value.absent(),
     this.nomeGrupo = const Value.absent(),
     this.donoId = const Value.absent(),
     this.donoNome = const Value.absent(),
@@ -297,6 +341,7 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
   GruposCompanion.insert({
     this.idLocal = const Value.absent(),
     this.idRemoto = const Value.absent(),
+    this.usuarioId = const Value.absent(),
     required String nomeGrupo,
     this.donoId = const Value.absent(),
     this.donoNome = const Value.absent(),
@@ -307,6 +352,7 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
   static Insertable<GrupoLinha> custom({
     Expression<int>? idLocal,
     Expression<int>? idRemoto,
+    Expression<int>? usuarioId,
     Expression<String>? nomeGrupo,
     Expression<int>? donoId,
     Expression<String>? donoNome,
@@ -316,6 +362,7 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
     return RawValuesInsertable({
       if (idLocal != null) 'id_local': idLocal,
       if (idRemoto != null) 'id_remoto': idRemoto,
+      if (usuarioId != null) 'usuario_id': usuarioId,
       if (nomeGrupo != null) 'nome_grupo': nomeGrupo,
       if (donoId != null) 'dono_id': donoId,
       if (donoNome != null) 'dono_nome': donoNome,
@@ -327,6 +374,7 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
   GruposCompanion copyWith({
     Value<int>? idLocal,
     Value<int?>? idRemoto,
+    Value<int?>? usuarioId,
     Value<String>? nomeGrupo,
     Value<int?>? donoId,
     Value<String?>? donoNome,
@@ -336,6 +384,7 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
     return GruposCompanion(
       idLocal: idLocal ?? this.idLocal,
       idRemoto: idRemoto ?? this.idRemoto,
+      usuarioId: usuarioId ?? this.usuarioId,
       nomeGrupo: nomeGrupo ?? this.nomeGrupo,
       donoId: donoId ?? this.donoId,
       donoNome: donoNome ?? this.donoNome,
@@ -352,6 +401,9 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
     }
     if (idRemoto.present) {
       map['id_remoto'] = Variable<int>(idRemoto.value);
+    }
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
     }
     if (nomeGrupo.present) {
       map['nome_grupo'] = Variable<String>(nomeGrupo.value);
@@ -376,6 +428,7 @@ class GruposCompanion extends UpdateCompanion<GrupoLinha> {
     return (StringBuffer('GruposCompanion(')
           ..write('idLocal: $idLocal, ')
           ..write('idRemoto: $idRemoto, ')
+          ..write('usuarioId: $usuarioId, ')
           ..write('nomeGrupo: $nomeGrupo, ')
           ..write('donoId: $donoId, ')
           ..write('donoNome: $donoNome, ')
@@ -723,7 +776,6 @@ class $DespesasTable extends Despesas with TableInfo<$DespesasTable, DespesaLinh
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _grupoLocalMeta = const VerificationMeta('grupoLocal');
   @override
@@ -878,6 +930,10 @@ class $DespesasTable extends Despesas with TableInfo<$DespesasTable, DespesaLinh
 
   @override
   Set<GeneratedColumn> get $primaryKey => {idLocal};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {grupoLocal, idRemoto},
+  ];
   @override
   DespesaLinha map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -1475,7 +1531,6 @@ class $PagamentosTable extends Pagamentos with TableInfo<$PagamentosTable, Pagam
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _grupoLocalMeta = const VerificationMeta('grupoLocal');
   @override
@@ -1547,7 +1602,7 @@ class $PagamentosTable extends Pagamentos with TableInfo<$PagamentosTable, Pagam
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('aguardandoConfirmacao'),
+    defaultValue: const Constant("aguardandoConfirmacao"),
   ).withConverter<StatusPagamento>($PagamentosTable.$converterstatus);
   @override
   late final GeneratedColumnWithTypeConverter<EstadoSync, String> estadoSync = GeneratedColumn<String>(
@@ -1645,6 +1700,10 @@ class $PagamentosTable extends Pagamentos with TableInfo<$PagamentosTable, Pagam
 
   @override
   Set<GeneratedColumn> get $primaryKey => {idLocal};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {grupoLocal, idRemoto},
+  ];
   @override
   PagamentoLinha map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -2090,6 +2149,7 @@ typedef $$GruposTableCreateCompanionBuilder =
     GruposCompanion Function({
       Value<int> idLocal,
       Value<int?> idRemoto,
+      Value<int?> usuarioId,
       required String nomeGrupo,
       Value<int?> donoId,
       Value<String?> donoNome,
@@ -2100,6 +2160,7 @@ typedef $$GruposTableUpdateCompanionBuilder =
     GruposCompanion Function({
       Value<int> idLocal,
       Value<int?> idRemoto,
+      Value<int?> usuarioId,
       Value<String> nomeGrupo,
       Value<int?> donoId,
       Value<String?> donoNome,
@@ -2137,6 +2198,9 @@ class $$GruposTableFilterComposer extends Composer<_$AppDatabase, $GruposTable> 
 
   ColumnFilters<int> get idRemoto =>
       $composableBuilder(column: $table.idRemoto, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get usuarioId =>
+      $composableBuilder(column: $table.usuarioId, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get nomeGrupo =>
       $composableBuilder(column: $table.nomeGrupo, builder: (column) => ColumnFilters(column));
@@ -2186,6 +2250,9 @@ class $$GruposTableOrderingComposer extends Composer<_$AppDatabase, $GruposTable
   ColumnOrderings<int> get idRemoto =>
       $composableBuilder(column: $table.idRemoto, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get usuarioId =>
+      $composableBuilder(column: $table.usuarioId, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get nomeGrupo =>
       $composableBuilder(column: $table.nomeGrupo, builder: (column) => ColumnOrderings(column));
 
@@ -2213,6 +2280,8 @@ class $$GruposTableAnnotationComposer extends Composer<_$AppDatabase, $GruposTab
   GeneratedColumn<int> get idLocal => $composableBuilder(column: $table.idLocal, builder: (column) => column);
 
   GeneratedColumn<int> get idRemoto => $composableBuilder(column: $table.idRemoto, builder: (column) => column);
+
+  GeneratedColumn<int> get usuarioId => $composableBuilder(column: $table.usuarioId, builder: (column) => column);
 
   GeneratedColumn<String> get nomeGrupo => $composableBuilder(column: $table.nomeGrupo, builder: (column) => column);
 
@@ -2274,6 +2343,7 @@ class $$GruposTableTableManager
               ({
                 Value<int> idLocal = const Value.absent(),
                 Value<int?> idRemoto = const Value.absent(),
+                Value<int?> usuarioId = const Value.absent(),
                 Value<String> nomeGrupo = const Value.absent(),
                 Value<int?> donoId = const Value.absent(),
                 Value<String?> donoNome = const Value.absent(),
@@ -2282,6 +2352,7 @@ class $$GruposTableTableManager
               }) => GruposCompanion(
                 idLocal: idLocal,
                 idRemoto: idRemoto,
+                usuarioId: usuarioId,
                 nomeGrupo: nomeGrupo,
                 donoId: donoId,
                 donoNome: donoNome,
@@ -2292,6 +2363,7 @@ class $$GruposTableTableManager
               ({
                 Value<int> idLocal = const Value.absent(),
                 Value<int?> idRemoto = const Value.absent(),
+                Value<int?> usuarioId = const Value.absent(),
                 required String nomeGrupo,
                 Value<int?> donoId = const Value.absent(),
                 Value<String?> donoNome = const Value.absent(),
@@ -2300,6 +2372,7 @@ class $$GruposTableTableManager
               }) => GruposCompanion.insert(
                 idLocal: idLocal,
                 idRemoto: idRemoto,
+                usuarioId: usuarioId,
                 nomeGrupo: nomeGrupo,
                 donoId: donoId,
                 donoNome: donoNome,

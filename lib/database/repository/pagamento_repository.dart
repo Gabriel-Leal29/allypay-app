@@ -187,9 +187,11 @@ class PagamentoRepository {
   }
 
   Future<void> _upsert(int grupoLocal, Pagamento pagamento) async {
+    // Dentro do grupo, não no banco inteiro: o mesmo acerto do servidor existe
+    // uma vez em cada cópia local do grupo, uma por conta do aparelho.
     final existente = await (_db.select(
       _db.pagamentos,
-    )..where((p) => p.idRemoto.equals(pagamento.id!))).getSingleOrNull();
+    )..where((p) => p.grupoLocal.equals(grupoLocal) & p.idRemoto.equals(pagamento.id!))).getSingleOrNull();
 
     // Linha suja não é tocada: o que o usuário registrou offline sobe depois e
     // é ele que deve prevalecer.
