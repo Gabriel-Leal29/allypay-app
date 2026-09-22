@@ -1,5 +1,5 @@
 import "package:dio/dio.dart";
-import "package:drift/drift.dart" show Value;
+
 import "package:drift/native.dart";
 import "package:flutter_test/flutter_test.dart";
 
@@ -141,7 +141,7 @@ void main() {
         .into(db.grupos)
         .insert(
           GruposCompanion.insert(
-            usuarioId: const Value(_usuarioLogado),
+            usuarioId: _usuarioLogado,
             nomeGrupo: "Criado offline",
             estadoSync: EstadoSync.criacaoPendente,
           ),
@@ -217,7 +217,7 @@ void main() {
           .into(db.grupos)
           .insert(
             GruposCompanion.insert(
-              usuarioId: const Value(_usuarioLogado),
+              usuarioId: _usuarioLogado,
               nomeGrupo: "Criado offline",
               estadoSync: EstadoSync.criacaoPendente,
             ),

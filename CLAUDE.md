@@ -92,8 +92,15 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 - `EstadoSync` marca a fila: `sincronizado`, `criacaoPendente`, `edicaoPendente`, `exclusaoPendente`, `confirmacaoPendente`, `rejeicaoPendente`. **Linha suja nunca é sobrescrita nem apagada pela sincronização**: o que o usuário fez offline vence e sobe no `enviarPendente(s)`.
 - Sincronização paginada: `sincronizar(page)` serve à lista que carrega aos poucos; `sincronizarTudo` baixa todas as páginas (resumo, dashboard, push).
 - **Só apaga do cache o que sumiu no servidor com a lista inteira vista**: página única, ou todas as páginas do `sincronizarTudo`. O que se compara é um retrato dos ids tirado *antes* de baixar, para não apagar o que chegou no meio. Se a rede cair no meio, nada some.
-- Tabelas (schema v6, migrações no `app_database.dart`): `grupos`, `participantes` (com `ativo`), `despesas`, `despesa_participantes` (quem divide cada despesa, FK com cascade), `pagamentos`. Despesas e acertos não têm FK para o grupo, de propósito: a limpeza é explícita no `apagarGrupoComFilhos`.
-- `SincronizacaoRepository.apagarCacheDoAparelho()` zera as cinco tabelas, inclusive o que está pendente. Só a exclusão de conta usa: o logout **não** limpa (decisão do Gabriel — perderia o que ficou na fila).
+- Tabelas (schema v7, migrações no `app_database.dart`): `grupos` (com `usuarioId`), `participantes` (com `ativo`), `despesas`, `despesa_participantes` (quem divide cada despesa, FK com cascade), `pagamentos`. Despesas e acertos não têm FK para o grupo, de propósito: a limpeza é explícita no `apagarGrupoComFilhos`.
+- `SincronizacaoRepository.apagarCacheDoUsuario(usuarioId)` zera o cache de **uma conta**, inclusive o que está pendente dela. Só a exclusão de conta usa: o logout **não** limpa (decisão do Gabriel — perderia o que ficou na fila).
+
+### O cache tem dono (v7)
+- **`grupos.usuarioId` diz de quem é a linha** (obrigatória). Duas contas no mesmo aparelho guardam **cópias separadas** do mesmo grupo do servidor, cada uma com as suas despesas, acertos e fila offline. Trocar de conta não apaga nada de ninguém.
+- Só `grupos` tem a coluna: despesa, acerto e participante penduram num `grupoLocal`, que já aponta para a cópia certa.
+- Por isso o `idRemoto` não é único sozinho. As chaves são compostas: `grupos (usuarioId, idRemoto)`, `despesas (grupoLocal, idRemoto)` e `pagamentos (grupoLocal, idRemoto)` — o mesmo registro do servidor cabe uma vez por cópia, nunca duas na mesma.
+- **Quem lista ou procura grupo recebe o `usuarioId`** (`buscarGrupos`, `sincronizar`, `enviarPendentes`, `buscarIdLocalDoGrupo`…). Quem já tem o `idLocal` em mãos não precisa: a linha já diz o dono — daí o `salvarGrupoDaApiNaLinha`, usado por renomear, participantes e `sincronizarUm`.
+- Os contadores (`observarPendentes`, `observarAguardandoMinhaConfirmacao`) entram pelo grupo para não contar o que é da outra conta. O `ConexaoProvider` troca de conta observada pelo `observarPendentesDe`, avisado pelo `app.dart`.
 
 ## Estrutura do projeto (`lib/`) — organizada por camada, não por feature
 ```

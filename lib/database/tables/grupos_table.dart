@@ -7,8 +7,9 @@ class Grupos extends Table {
   IntColumn get idLocal => integer().autoIncrement()();
   IntColumn get idRemoto => integer().nullable()();
 
-  // De quem é esta linha do banco
-  IntColumn get usuarioId => integer().nullable()();
+  // De quem é esta linha do banco. Obrigatória: grupo sem dono não é de
+  // ninguém e não apareceria para nenhuma conta.
+  IntColumn get usuarioId => integer()();
 
   TextColumn get nomeGrupo => text()();
   IntColumn get donoId => integer().nullable()();
