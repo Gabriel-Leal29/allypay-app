@@ -45,7 +45,7 @@ class DespesasProvider extends ChangeNotifier {
     }
 
     try {
-      await _sincronizar();
+      await _sincronizarPrimeiraPagina();
       _status = DespesasStatus.pronto;
       _erro = null;
     } on ApiException catch (e) {
@@ -56,9 +56,10 @@ class DespesasProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Pull-to-refresh: baixa a lista inteira e a falha sobe para a tela.
   Future<void> atualizar() async {
     try {
-      await _sincronizar();
+      await _sincronizarTudo();
       _status = DespesasStatus.pronto;
       _erro = null;
       notifyListeners();
@@ -158,11 +159,23 @@ class DespesasProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _sincronizar() async {
+  /// Abrir a aba traz uma página só: ela precisa pintar rápido e o resto vem no
+  /// rolar da lista.
+  Future<void> _sincronizarPrimeiraPagina() async {
     // Sobe o que ficou pendente antes de baixar: senão a lista nova chegaria
     // sem a despesa que o usuário lançou offline e ela pareceria perdida.
     await _despesaService.enviarPendentes(grupoId);
     _proximaPagina = (await _despesaService.sincronizar(grupoId)).proximaPagina;
+    await _lerDoBanco();
+  }
+
+  /// Atualizar baixa todas as páginas: só com a lista inteira vista o que foi
+  /// apagado no servidor sai do cache. Com tudo baixado não sobra o que
+  /// carregar.
+  Future<void> _sincronizarTudo() async {
+    await _despesaService.enviarPendentes(grupoId);
+    await _despesaService.sincronizarTudo(grupoId);
+    _proximaPagina = null;
     await _lerDoBanco();
   }
 
