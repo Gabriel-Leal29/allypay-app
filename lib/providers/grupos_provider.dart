@@ -50,7 +50,7 @@ class GruposProvider extends ChangeNotifier {
     }
 
     try {
-      await _sincronizar();
+      await _sincronizarPrimeiraPagina();
       _status = GruposStatus.pronto;
       _erro = null;
     } on ApiException catch (e) {
@@ -61,10 +61,10 @@ class GruposProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Pull-to-refresh: a falha sobe para a tela.
+  /// Pull-to-refresh: baixa a lista inteira e a falha sobe para a tela.
   Future<void> atualizar() async {
     try {
-      await _sincronizar();
+      await _sincronizarTudo();
       _status = GruposStatus.pronto;
       _erro = null;
       notifyListeners();
@@ -145,11 +145,23 @@ class GruposProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _sincronizar() async {
+  /// Abrir a tela traz uma página só: ela precisa pintar rápido e o resto vem
+  /// no rolar da lista.
+  Future<void> _sincronizarPrimeiraPagina() async {
     // Sobe os grupos criados offline antes de baixar: senão a listagem nova
     // chegaria sem eles.
     await _grupoService.enviarPendentes(dono.id);
     _proximaPagina = (await _grupoService.sincronizar(dono.id)).proximaPagina;
+    await _lerDoBanco();
+  }
+
+  /// Atualizar baixa todas as páginas: só com a lista inteira vista o que foi
+  /// apagado no servidor sai do cache. Com tudo baixado não sobra o que
+  /// carregar.
+  Future<void> _sincronizarTudo() async {
+    await _grupoService.enviarPendentes(dono.id);
+    await _grupoService.sincronizarTudo(dono.id);
+    _proximaPagina = null;
     await _lerDoBanco();
   }
 
