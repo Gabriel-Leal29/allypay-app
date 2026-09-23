@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 
+import "package:allypay_app/core/utils/moeda_input_formatter.dart";
 import "package:allypay_app/core/utils/validators.dart";
 import "package:flutter/services.dart";
 
@@ -49,7 +50,7 @@ class AppTextField extends StatelessWidget {
        obscureText = false,
        maxLength = null;
 
-  AppTextField.dinheiro({
+  const AppTextField.dinheiro({
     super.key,
     this.controller,
     this.rotulo = "Valor",
@@ -64,12 +65,12 @@ class AppTextField extends StatelessWidget {
        dica = "0,00",
        sufixo = null,
        validator = Validators.valorMonetario,
-       keyboardType = const TextInputType.numberWithOptions(decimal: true),
+       keyboardType = TextInputType.number,
        textCapitalization = TextCapitalization.none,
        autocorrect = false,
        obscureText = false,
        maxLength = null,
-       textInputFormatter = <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp(r"[\d.,]"))];
+       textInputFormatter = const <TextInputFormatter>[MoedaInputFormatter()];
 
   final String rotulo;
 
