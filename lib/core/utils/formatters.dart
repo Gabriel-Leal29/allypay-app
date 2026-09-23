@@ -26,12 +26,7 @@ abstract final class Formatters {
   /// Para dentro de um campo editável, sem o `R$`.
   static String valorParaEdicao(num valor) => _valorSimples.format(valor);
 
-  /// O que o usuário digitou → número. `null` quando não dá para ler.
-  ///
-  /// Havendo vírgula, ela é o separador decimal e o ponto é de milhar — é como
-  /// se escreve em pt-BR. Sem vírgula, o ponto é tratado como decimal
-  /// (`120.50`), então `1.234` sem centavos vira `1,234`; digitar milhar sem
-  /// centavos é raro o bastante para não valer uma máscara de entrada.
+  /// O que está no campo → número. `null` quando não dá para ler.
   static double? valorDeTexto(String texto) {
     var limpo = texto.trim().replaceAll(RegExp(r"[^\d,.]"), "");
     if (limpo.isEmpty) {
