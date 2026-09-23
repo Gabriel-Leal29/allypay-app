@@ -4,8 +4,7 @@ import "package:allypay_app/core/network/api_exception.dart";
 import "package:allypay_app/service/pagamento_service.dart";
 import "package:allypay_app/model/auth/usuario_resumo.dart";
 import "package:allypay_app/model/pagamento/pagamento.dart";
-
-import "../model/pagamento/status_pagamento.dart";
+import "package:allypay_app/model/pagamento/status_pagamento.dart";
 
 enum PagamentosStatus { carregando, pronto, erro }
 
@@ -35,7 +34,8 @@ class PagamentosProvider extends ChangeNotifier {
   /// Quantos acertos deste grupo esperam a decisão do usuário
   int aguardandoDecisaoDe(int? usuarioId) => _pagamentos.where((p) => p.podeDecidirRecebimento(usuarioId)).length;
 
-  int get naoContabilizados => _pagamentos.where((p) => p.id != null && !p.abateDivida && p.status != StatusPagamento.rejeitado).length;
+  int get naoContabilizados =>
+      _pagamentos.where((p) => p.id != null && p.status == StatusPagamento.aguardandoConfirmacao).length;
 
   /// Cache primeiro, rede depois — a falha só ocupa a tela sem nada em cache.
   Future<void> carregar() async {
