@@ -189,10 +189,14 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
 
                 DropdownButtonFormField<UsuarioResumo>(
                   initialValue: _recebedor,
+                  isExpanded: true,
                   decoration: const InputDecoration(labelText: "Quem recebeu", prefixIcon: Icon(Icons.person_outline)),
                   items: [
                     for (final candidato in widget.candidatos)
-                      DropdownMenuItem(value: candidato, child: Text(candidato.nome)),
+                      DropdownMenuItem(
+                        value: candidato,
+                        child: Text(candidato.nome, overflow: TextOverflow.ellipsis),
+                      ),
                   ],
                   onChanged: (escolhido) => setState(() => _recebedor = escolhido),
                   validator: (v) => v == null ? "Escolha quem recebeu." : null,
