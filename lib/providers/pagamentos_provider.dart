@@ -49,7 +49,7 @@ class PagamentosProvider extends ChangeNotifier {
     }
 
     try {
-      await _sincronizar();
+      await _sincronizarPrimeiraPagina();
       _status = PagamentosStatus.pronto;
       _erro = null;
     } on ApiException catch (e) {
@@ -60,9 +60,10 @@ class PagamentosProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Pull-to-refresh: baixa a lista inteira e a falha sobe para a tela.
   Future<void> atualizar() async {
     try {
-      await _sincronizar();
+      await _sincronizarTudo();
       _status = PagamentosStatus.pronto;
       _erro = null;
       notifyListeners();
@@ -160,11 +161,23 @@ class PagamentosProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _sincronizar() async {
+  /// Abrir a aba traz uma página só: ela precisa pintar rápido e o resto vem no
+  /// rolar da lista.
+  Future<void> _sincronizarPrimeiraPagina() async {
     // Sobe o pendente antes de baixar, senão a lista nova chegaria sem o acerto
     // que o usuário registrou offline.
     await _pagamentoService.enviarPendentes(grupoId);
     _proximaPagina = (await _pagamentoService.sincronizar(grupoId)).proximaPagina;
+    await _lerDoBanco();
+  }
+
+  /// Atualizar baixa todas as páginas: só com a lista inteira vista o que foi
+  /// estornado no servidor sai do cache. Com tudo baixado não sobra o que
+  /// carregar.
+  Future<void> _sincronizarTudo() async {
+    await _pagamentoService.enviarPendentes(grupoId);
+    await _pagamentoService.sincronizarTudo(grupoId);
+    _proximaPagina = null;
     await _lerDoBanco();
   }
 
