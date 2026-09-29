@@ -15,10 +15,11 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 
 ## Backend — como rodar e acessar
 - Subir a API: `.\gradlew.bat bootRun` na pasta da API (precisa do MySQL local na 3306, schema `allypay`).
-- Base URL no desenvolvimento:
-  - **Emulador Android: `http://10.0.2.2:8080`** (localhost do host) ← pegadinha clássica
+- **Base URL vem por `--dart-define`, não se edita o arquivo.** O padrão do `ApiConfig` é a API publicada (Railway, HTTPS), que serve emulador, aparelho físico e desktop. Para apontar ao backend local, passe no "Additional run args" do IntelliJ ou no `flutter run`:
+  - **Emulador Android: `--dart-define=API_BASE_URL=http://10.0.2.2:8080`** (10.0.2.2 = localhost do host) ← pegadinha clássica
   - Dispositivo físico: IP da máquina na rede local (ex.: `http://192.168.x.x:8080`)
   - iOS simulator/desktop: `http://localhost:8080`
+  - É compile-time: trocar o valor exige rodar de novo (hot restart não pega). `flutter test` roda sem define, então cai no padrão — e `http://` só funciona em debug, porque o `usesCleartextTraffic` está no manifest de debug.
 - Swagger/OpenAPI: `http://localhost:8080/swagger-ui.html` e `http://localhost:8080/v3/api-docs` (útil para conferir contrato ou gerar cliente Dart).
 - Sem seed: a API sobe com `ddl-auto=update` e as contas de teste (Gabriel, Bruna, André) já estão no MySQL local. Conta nova: pelo cadastro do app.
 - Foto (S3), e-mail do "esqueci a senha" e push (Firebase) dependem de variáveis de ambiente da API; sem elas, esses recursos ficam indisponíveis.
