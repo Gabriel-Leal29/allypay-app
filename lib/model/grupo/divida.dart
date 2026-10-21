@@ -11,4 +11,11 @@ class Divida {
   bool euPago(int? usuarioId) => usuarioId != null && devedor.id == usuarioId;
 
   bool euRecebo(int? usuarioId) => usuarioId != null && credor.id == usuarioId;
+
+  /// Quem paga **você**. Não é o mesmo que "quem está devendo" no saldo: com
+  /// três pessoas, alguém pode estar negativo e pagar a outro credor.
+  static Set<int> devedoresDe(List<Divida> dividas, int? usuarioId) => {
+    for (final divida in dividas)
+      if (divida.euRecebo(usuarioId)) divida.devedor.id,
+  };
 }
