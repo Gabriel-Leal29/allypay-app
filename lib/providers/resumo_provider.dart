@@ -1,6 +1,8 @@
 import "package:flutter/foundation.dart";
 
 import "package:allypay_app/core/network/api_exception.dart";
+import "package:allypay_app/core/utils/datas.dart";
+import "package:allypay_app/service/lembrete_service.dart";
 import "package:allypay_app/service/resumo_service.dart";
 import "package:allypay_app/model/grupo/divida.dart";
 import "package:allypay_app/model/grupo/resumo_grupo.dart";
@@ -8,9 +10,10 @@ import "package:allypay_app/model/grupo/resumo_grupo.dart";
 enum ResumoStatus { carregando, pronto, erro }
 
 class ResumoProvider extends ChangeNotifier {
-  ResumoProvider(this._resumoService, this.grupoId);
+  ResumoProvider(this._resumoService, this._lembreteService, this.grupoId);
 
   final ResumoService _resumoService;
+  final LembreteService _lembreteService;
   final int grupoId;
 
   ResumoStatus _status = ResumoStatus.carregando;
@@ -18,16 +21,52 @@ class ResumoProvider extends ChangeNotifier {
   List<Divida> _dividas = const [];
   ApiException? _erro;
 
+  /// Devedor → quando foi lembrado pela última vez, e quem está sendo lembrado
+  /// agora.
+  Map<int, DateTime> _lembretes = const {};
+  int? _lembrando;
+
   ResumoStatus get status => _status;
   ResumoGrupo? get resumo => _resumo;
   List<Divida> get dividas => List.unmodifiable(_dividas);
   ApiException? get erro => _erro;
+
+  bool jaLembrouHoje(int devedorId) {
+    final ultimo = _lembretes[devedorId];
+    return ultimo != null && Datas.ehHoje(ultimo);
+  }
+
+  bool estaLembrando(int devedorId) => _lembrando == devedorId;
+
+  /// Erro sobe para a tela: foi o usuário que pediu. O "já lembrou hoje" vem do
+  /// servidor como 429, com a mensagem pronta.
+  Future<void> lembrar(int devedorId) async {
+    _lembrando = devedorId;
+    notifyListeners();
+
+    try {
+      await _lembreteService.lembrar(grupoId, devedorId);
+    } finally {
+      _lembrando = null;
+      await _lerLembretes();
+      notifyListeners();
+    }
+  }
+
+  Future<void> _lerLembretes() async {
+    try {
+      _lembretes = await _lembreteService.lerCacheDeLembretes(grupoId);
+    } on Exception catch (e) {
+      debugPrint("Lembretes não puderam ser lidos: $e");
+    }
+  }
 
   Future<void> carregar() async {
     _status = ResumoStatus.carregando;
     _erro = null;
     notifyListeners();
 
+    await _lerLembretes();
     await _mostrarCache();
 
     try {

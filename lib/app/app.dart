@@ -12,6 +12,7 @@ import "package:allypay_app/core/storage/auth_storage.dart";
 import "package:allypay_app/database/app_database.dart";
 import "package:allypay_app/database/repository/despesa_repository.dart";
 import "package:allypay_app/database/repository/grupo_repository.dart";
+import "package:allypay_app/database/repository/lembrete_repository.dart";
 import "package:allypay_app/database/repository/pagamento_repository.dart";
 import "package:allypay_app/database/repository/sincronizacao_repository.dart";
 import "package:allypay_app/providers/auth_provider.dart";
@@ -20,11 +21,13 @@ import "package:allypay_app/service/api/auth_api.dart";
 import "package:allypay_app/service/api/despesa_api.dart";
 import "package:allypay_app/service/api/dispositivo_api.dart";
 import "package:allypay_app/service/api/grupo_api.dart";
+import "package:allypay_app/service/api/lembrete_api.dart";
 import "package:allypay_app/service/api/pagamento_api.dart";
 import "package:allypay_app/service/api/usuario_api.dart";
 import "package:allypay_app/service/dashboard_service.dart";
 import "package:allypay_app/service/despesa_service.dart";
 import "package:allypay_app/service/grupo_service.dart";
+import "package:allypay_app/service/lembrete_service.dart";
 import "package:allypay_app/service/notificacao_service.dart";
 import "package:allypay_app/service/pagamento_service.dart";
 import "package:allypay_app/service/perfil_service.dart";
@@ -51,6 +54,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
   late final DespesaService _despesaService;
   late final PagamentoService _pagamentoService;
   late final ResumoService _resumoService;
+  late final LembreteService _lembreteService;
   late final DashboardService _dashboardService;
   late final GoRouter _router;
   late final NotificacoesPush _push;
@@ -78,6 +82,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
     _despesaService = DespesaService(DespesaApi(dio), despesasRepository, gruposRepository);
     _pagamentoService = PagamentoService(PagamentoApi(dio), pagamentosRepository, gruposRepository);
     _resumoService = ResumoService(_grupoService, _despesaService, _pagamentoService);
+    _lembreteService = LembreteService(LembreteApi(dio), LembreteRepository(_db), gruposRepository);
     _dashboardService = DashboardService(_grupoService, _despesaService, _pagamentoService);
 
     final mensageria = widget.mensageria ?? const MensageriaDesligada();
@@ -145,6 +150,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
         Provider.value(value: _despesaService),
         Provider.value(value: _pagamentoService),
         Provider.value(value: _resumoService),
+        Provider.value(value: _lembreteService),
         Provider.value(value: _dashboardService),
         Provider.value(value: _push),
       ],

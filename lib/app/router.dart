@@ -25,6 +25,7 @@ import "package:allypay_app/screens/perfil/perfil_screen.dart";
 import "package:allypay_app/service/dashboard_service.dart";
 import "package:allypay_app/service/despesa_service.dart";
 import "package:allypay_app/service/grupo_service.dart";
+import "package:allypay_app/service/lembrete_service.dart";
 import "package:allypay_app/service/pagamento_service.dart";
 import "package:allypay_app/service/resumo_service.dart";
 import "package:allypay_app/widgets/scaffold_with_nav_bar.dart";
@@ -173,7 +174,9 @@ GoRouter createRouter(AuthProvider auth) {
                                 DespesasProvider(context.read<DespesaService>(), id, _autorLogado(context))..carregar(),
                           ),
                           ChangeNotifierProvider(
-                            create: (context) => ResumoProvider(context.read<ResumoService>(), id)..carregar(),
+                            create: (context) =>
+                                ResumoProvider(context.read<ResumoService>(), context.read<LembreteService>(), id)
+                                  ..carregar(),
                           ),
                           ChangeNotifierProvider(
                             create: (context) =>

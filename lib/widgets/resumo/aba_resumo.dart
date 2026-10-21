@@ -3,6 +3,7 @@ import "package:provider/provider.dart";
 
 import "package:allypay_app/core/network/api_exception.dart";
 import "package:allypay_app/core/utils/formatters.dart";
+import "package:allypay_app/model/auth/usuario_resumo.dart";
 import "package:allypay_app/model/grupo/divida.dart";
 import "package:allypay_app/model/grupo/resumo_grupo.dart";
 import "package:allypay_app/providers/pagamentos_provider.dart";
@@ -65,10 +66,10 @@ class AbaResumo extends StatelessWidget {
       _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
     }
   }
+}
 
-  void _avisar(BuildContext context, String mensagem) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
-  }
+void _avisar(BuildContext context, String mensagem) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
 }
 
 class _Conteudo extends StatelessWidget {
@@ -86,6 +87,38 @@ class _Conteudo extends StatelessWidget {
   final VoidCallback aoLancarDespesa;
   final ValueChanged<Divida>? aoAcertar;
 
+  /// Conta excluída não tem para onde receber push, e lembrar a si mesmo não
+  /// existe. O resto da regra é o `devedoresDe`.
+  bool _podeLembrar(UsuarioResumo pessoa, Set<int> meusDevedores) =>
+      pessoa.ativo && pessoa.id != usuarioId && meusDevedores.contains(pessoa.id);
+
+  Future<void> _lembrar(BuildContext context, UsuarioResumo devedor) async {
+    final provider = context.read<ResumoProvider>();
+    if (provider.jaLembrouHoje(devedor.id)) {
+      _avisar(context, "Você já lembrou ${devedor.nome} hoje. Amanhã dá para lembrar de novo.");
+      return;
+    }
+
+    try {
+      await provider.lembrar(devedor.id);
+      if (!context.mounted) {
+        return;
+      }
+      _avisar(context, "Avisamos ${devedor.nome} sobre o que está em aberto.");
+    } on ApiException catch (e) {
+      if (!context.mounted) {
+        return;
+      }
+      _avisar(context, e.message);
+    } on Exception catch (e) {
+      debugPrint("Erro inesperado ao lembrar: $e");
+      if (!context.mounted) {
+        return;
+      }
+      _avisar(context, ApiException.mensagemPadrao(TipoFalha.desconhecido));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Sem despesa não há rateio: mostrar R$ 0,00 em tudo não ajuda ninguém.
@@ -96,6 +129,8 @@ class _Conteudo extends StatelessWidget {
     final theme = Theme.of(context);
     final meuSaldo = resumo.de(usuarioId);
     final naoContabilizados = context.watch<PagamentosProvider>().naoContabilizados;
+    final meusDevedores = Divida.devedoresDe(dividas, usuarioId);
+    final lembretes = context.watch<ResumoProvider>();
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -129,7 +164,15 @@ class _Conteudo extends StatelessWidget {
         Text("Saldo de cada um", style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         for (final participante in resumo.participantes) ...[
-          ItemSaldo(participante: participante, ehVoce: participante.usuario.id == usuarioId),
+          ItemSaldo(
+            participante: participante,
+            ehVoce: participante.usuario.id == usuarioId,
+            aoLembrar: _podeLembrar(participante.usuario, meusDevedores)
+                ? () => _lembrar(context, participante.usuario)
+                : null,
+            jaLembrouHoje: lembretes.jaLembrouHoje(participante.usuario.id),
+            enviandoLembrete: lembretes.estaLembrando(participante.usuario.id),
+          ),
           const SizedBox(height: 8),
         ],
         const SizedBox(height: 16),
