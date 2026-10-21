@@ -4,6 +4,7 @@ import "package:drift_flutter/drift_flutter.dart";
 import "package:allypay_app/database/tables/despesa_participantes_table.dart";
 import "package:allypay_app/database/tables/despesas_table.dart";
 import "package:allypay_app/database/tables/grupos_table.dart";
+import "package:allypay_app/database/tables/lembretes_table.dart";
 import "package:allypay_app/database/tables/pagamentos_table.dart";
 import "package:allypay_app/database/tables/participantes_table.dart";
 import "package:allypay_app/model/pagamento/status_pagamento.dart";
@@ -11,7 +12,7 @@ import "package:allypay_app/model/sync/estado_sync.dart";
 
 part "app_database.g.dart";
 
-@DriftDatabase(tables: [Grupos, Participantes, Despesas, DespesaParticipantes, Pagamentos])
+@DriftDatabase(tables: [Grupos, Participantes, Despesas, DespesaParticipantes, Pagamentos, Lembretes])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: "allypay"));
 
@@ -19,7 +20,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraTeste(super.executor);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   /// O drift exige um valor para coluna nova obrigatória ao recriar a tabela.
   /// Nenhuma linha sobrevive à v7 para receber isto, mas ele pede mesmo assim —
@@ -43,6 +44,8 @@ class AppDatabase extends _$AppDatabase {
     // linha, e o `id_remoto` vira único por dono (grupo) ou por grupo (despesa
     // e acerto): o mesmo registro do servidor cabe uma vez para cada conta que
     // usa o aparelho.
+    // v8: `lembretes` guarda quando cada devedor foi lembrado. Nasce vazia — o
+    // limite de verdade é do servidor, isto só apaga o sininho na tela.
     onUpgrade: (m, de, para) async {
       if (de < 2) {
         // O `alterTable` recria a tabela pela definição de hoje, que já tem o
@@ -79,6 +82,9 @@ class AppDatabase extends _$AppDatabase {
         await m.alterTable(TableMigration(grupos, newColumns: [grupos.usuarioId], columnTransformer: _semDono));
         await m.alterTable(TableMigration(despesas));
         await m.alterTable(TableMigration(pagamentos));
+      }
+      if (de < 8) {
+        await m.createTable(lembretes);
       }
     },
     beforeOpen: (details) async {

@@ -73,6 +73,10 @@ void main() {
           ),
         );
 
+    await db
+        .into(db.lembretes)
+        .insert(LembretesCompanion.insert(grupoLocal: grupoLocal, devedorId: _bruna, enviadoEm: DateTime(2026, 9, 20)));
+
     return grupoLocal;
   }
 
@@ -82,9 +86,10 @@ void main() {
     expect(await db.select(db.despesas).get(), isEmpty);
     expect(await db.select(db.despesaParticipantes).get(), isEmpty);
     expect(await db.select(db.pagamentos).get(), isEmpty);
+    expect(await db.select(db.lembretes).get(), isEmpty);
   }
 
-  test("apagar o cache de uma conta esvazia as cinco tabelas", () async {
+  test("apagar o cache de uma conta esvazia as seis tabelas", () async {
     await encherOCache(usuarioId: _gabriel);
 
     await repository.apagarCacheDoUsuario(_gabriel);

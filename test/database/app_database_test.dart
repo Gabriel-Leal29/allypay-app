@@ -41,14 +41,15 @@ void main() {
         );
   }
 
-  test("abre no schema v7 com as cinco tabelas vazias", () async {
-    expect(db.schemaVersion, 7);
+  test("abre no schema v8 com as seis tabelas vazias", () async {
+    expect(db.schemaVersion, 8);
 
     expect(await db.select(db.grupos).get(), isEmpty);
     expect(await db.select(db.participantes).get(), isEmpty);
     expect(await db.select(db.despesas).get(), isEmpty);
     expect(await db.select(db.despesaParticipantes).get(), isEmpty);
     expect(await db.select(db.pagamentos).get(), isEmpty);
+    expect(await db.select(db.lembretes).get(), isEmpty);
   });
 
   test("participante some junto com o grupo (cascade ligado)", () async {
