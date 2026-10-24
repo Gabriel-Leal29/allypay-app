@@ -61,6 +61,9 @@ class NotificacaoService {
         await _despesaService.sincronizarTudo(idLocal);
       case TipoMensagemPush.pagamento:
         await _pagamentoService.sincronizarTudo(idLocal);
+      // Convite não chega aqui (não há grupo para sincronizar antes do aceite);
+      // tipo novo que o app não conheça baixa os dois, que é o seguro.
+      case TipoMensagemPush.convite:
       case TipoMensagemPush.desconhecido:
         await _despesaService.sincronizarTudo(idLocal);
         await _pagamentoService.sincronizarTudo(idLocal);

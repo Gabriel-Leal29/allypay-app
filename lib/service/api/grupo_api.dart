@@ -46,13 +46,8 @@ class GrupoApi {
     return chamarApi(() => _dio.delete<void>("/grupos/$grupoId"));
   }
 
-  /// 404 quando não existe usuário com esse e-mail; 400 se já participa.
-  Future<Grupo> enviarAdicaoDeParticipante(int grupoId, String email) {
-    return chamarApi(() async {
-      final resposta = await _dio.post<Map<String, dynamic>>("/grupos/$grupoId/participantes", data: {"email": email});
-      return Grupo.fromJson(resposta.data!);
-    });
-  }
+  // Entrar no grupo agora passa por convite com aceite (`ConviteApi`): o
+  // servidor removeu o POST que adicionava direto.
 
   /// Dono remove qualquer um; membro só a si mesmo (= sair do grupo).
   /// 400 se o alvo tem despesas ou pagamentos no grupo.

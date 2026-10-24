@@ -33,6 +33,7 @@ class NotificacoesPush {
   final GlobalKey<ScaffoldMessengerState> _messenger;
 
   final _gruposAtualizados = StreamController<int>.broadcast();
+  final _convitesAtualizados = StreamController<void>.broadcast();
   final _inscricoes = <StreamSubscription<Object?>>[];
 
   /// O toque pode chegar com o app ainda no login: o grupo espera a entrada.
@@ -40,6 +41,10 @@ class NotificacoesPush {
 
   /// `idLocal` do grupo cuja novidade já está no cache.
   Stream<int> get gruposAtualizados => _gruposAtualizados.stream;
+
+  /// Chegou convite novo. Não tem id de grupo útil: convite não vive no cache,
+  /// quem relê é o provider.
+  Stream<void> get convitesAtualizados => _convitesAtualizados.stream;
 
   bool get _logado => _auth.status == AuthStatus.authenticated;
 
@@ -62,6 +67,7 @@ class NotificacoesPush {
       inscricao.cancel();
     }
     _gruposAtualizados.close();
+    _convitesAtualizados.close();
   }
 
   Future<void> _aoRenovarToken(String token) async {
@@ -81,6 +87,13 @@ class NotificacoesPush {
       return;
     }
     _mostrarAviso(mensagem);
+
+    // Convite não tem grupo para sincronizar: quem foi convidado ainda não pode
+    // ver esse grupo — o `GET /grupos/{id}` responderia 403.
+    if (mensagem.tipo == TipoMensagemPush.convite) {
+      _avisarConvites();
+      return;
+    }
 
     final idLocal = await _grupoDaMensagem(mensagem); // sync grupo
     if (idLocal != null) {
@@ -133,7 +146,7 @@ class NotificacoesPush {
               if (corpo != null) Text(corpo),
             ],
           ),
-          action: mensagem.grupoRemoto == null
+          action: mensagem.grupoRemoto == null && mensagem.tipo != TipoMensagemPush.convite
               ? null
               : SnackBarAction(label: "Ver", onPressed: () => unawaited(_abrir(mensagem))),
         ),
@@ -141,7 +154,8 @@ class NotificacoesPush {
   }
 
   void _aoTocar(MensagemPush mensagem) {
-    if (mensagem.grupoRemoto == null) {
+    // Convite tem destino próprio, mesmo sem grupo no payload.
+    if (mensagem.grupoRemoto == null && mensagem.tipo != TipoMensagemPush.convite) {
       return;
     }
     _toquePendente = mensagem;
@@ -159,6 +173,14 @@ class NotificacoesPush {
   }
 
   Future<void> _abrir(MensagemPush mensagem) async {
+    // O convite leva para a lista de convites, não para o grupo: entrar nele é
+    // justamente o que ainda não aconteceu.
+    if (mensagem.tipo == TipoMensagemPush.convite) {
+      _avisarConvites();
+      _router.goNamed(AppRoutes.convites);
+      return;
+    }
+
     final idLocal = await _grupoDaMensagem(mensagem);
 
     // Sem o grupo (sem rede, ou a pessoa saiu dele), a lista é o melhor destino.
@@ -179,10 +201,17 @@ class NotificacoesPush {
     await _sincronizarEAvisar(idLocal, mensagem.tipo);
   }
 
+  void _avisarConvites() {
+    if (!_convitesAtualizados.isClosed) {
+      _convitesAtualizados.add(null);
+    }
+  }
+
   /// Tipo que o app ainda não conhece abre o grupo na aba de sempre.
   String? _abaDo(TipoMensagemPush tipo) => switch (tipo) {
     TipoMensagemPush.despesa => AppRoutes.abaDespesas,
     TipoMensagemPush.pagamento => AppRoutes.abaAcertos,
-    TipoMensagemPush.desconhecido => null,
+    // Convite não chega aqui: ele nem abre grupo.
+    TipoMensagemPush.convite || TipoMensagemPush.desconhecido => null,
   };
 }

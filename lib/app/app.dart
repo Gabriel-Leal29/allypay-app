@@ -18,12 +18,14 @@ import "package:allypay_app/database/repository/sincronizacao_repository.dart";
 import "package:allypay_app/providers/auth_provider.dart";
 import "package:allypay_app/providers/conexao_provider.dart";
 import "package:allypay_app/service/api/auth_api.dart";
+import "package:allypay_app/service/api/convite_api.dart";
 import "package:allypay_app/service/api/despesa_api.dart";
 import "package:allypay_app/service/api/dispositivo_api.dart";
 import "package:allypay_app/service/api/grupo_api.dart";
 import "package:allypay_app/service/api/lembrete_api.dart";
 import "package:allypay_app/service/api/pagamento_api.dart";
 import "package:allypay_app/service/api/usuario_api.dart";
+import "package:allypay_app/service/convite_service.dart";
 import "package:allypay_app/service/dashboard_service.dart";
 import "package:allypay_app/service/despesa_service.dart";
 import "package:allypay_app/service/grupo_service.dart";
@@ -55,6 +57,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
   late final PagamentoService _pagamentoService;
   late final ResumoService _resumoService;
   late final LembreteService _lembreteService;
+  late final ConviteService _conviteService;
   late final DashboardService _dashboardService;
   late final GoRouter _router;
   late final NotificacoesPush _push;
@@ -82,6 +85,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
     _despesaService = DespesaService(DespesaApi(dio), despesasRepository, gruposRepository);
     _pagamentoService = PagamentoService(PagamentoApi(dio), pagamentosRepository, gruposRepository);
     _resumoService = ResumoService(_grupoService, _despesaService, _pagamentoService);
+    _conviteService = ConviteService(ConviteApi(dio), gruposRepository);
     _lembreteService = LembreteService(LembreteApi(dio), LembreteRepository(_db), gruposRepository);
     _dashboardService = DashboardService(_grupoService, _despesaService, _pagamentoService);
 
@@ -151,6 +155,7 @@ class _AllyPayAppState extends State<AllyPayApp> {
         Provider.value(value: _pagamentoService),
         Provider.value(value: _resumoService),
         Provider.value(value: _lembreteService),
+        Provider.value(value: _conviteService),
         Provider.value(value: _dashboardService),
         Provider.value(value: _push),
       ],

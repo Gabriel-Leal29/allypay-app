@@ -112,15 +112,6 @@ class GrupoService {
     return salvo ?? await _exigirCache(idLocal);
   }
 
-  Future<Grupo> adicionarParticipante(int idLocal, String email) async {
-    final idRemoto = await _exigirIdRemoto(idLocal);
-    final salvo = await _gruposRepository.salvarGrupoDaApiNaLinha(
-      idLocal,
-      await _grupoApi.enviarAdicaoDeParticipante(idRemoto, email),
-    );
-    return salvo ?? await _exigirCache(idLocal);
-  }
-
   Future<Grupo> removerParticipante(int idLocal, int usuarioId) async {
     final idRemoto = await _exigirIdRemoto(idLocal);
     final salvo = await _gruposRepository.salvarGrupoDaApiNaLinha(
