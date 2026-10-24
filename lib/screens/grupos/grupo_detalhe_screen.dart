@@ -16,6 +16,7 @@ import "package:allypay_app/model/grupo/grupo.dart";
 import "package:allypay_app/model/pagamento/pagamento.dart";
 import "package:allypay_app/model/pagamento/status_pagamento.dart";
 import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/service/convite_service.dart";
 import "package:allypay_app/providers/dashboard_provider.dart";
 import "package:allypay_app/providers/despesas_provider.dart";
 import "package:allypay_app/providers/grupo_detalhe_provider.dart";
@@ -174,7 +175,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
               child: AbaParticipantes(
                 grupo: grupo!,
                 usuarioId: usuarioId,
-                aoAdicionar: _adicionarParticipante,
+                aoConvidar: _convidar,
                 aoRemover: _removerParticipante,
               ),
             ),
@@ -505,23 +506,28 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     }
   }
 
-  Future<void> _adicionarParticipante() async {
-    final detalhe = context.read<GrupoDetalheProvider>();
+  Future<void> _convidar() async {
+    final conviteService = context.read<ConviteService>();
+    final grupoLocal = context.read<GrupoDetalheProvider>().grupoId;
+    String? convidado;
 
-    final adicionou = await FormTextoSheet.mostrar(
+    final enviou = await FormTextoSheet.mostrar(
       context,
-      titulo: "Adicionar participante",
+      titulo: "Convidar para o grupo",
       rotulo: "E-mail",
-      textoBotao: "Adicionar",
+      textoBotao: "Enviar convite",
       icone: Icons.mail_outline,
       validator: Validators.email,
       keyboardType: TextInputType.emailAddress,
       textCapitalization: TextCapitalization.none,
-      aoConfirmar: detalhe.adicionarParticipante,
+      aoConfirmar: (email) async {
+        convidado = (await conviteService.convidar(grupoLocal, email)).convidado.nome;
+      },
     );
 
-    if (adicionou == true) {
-      _refletirAlteracao();
+    // O grupo não muda com o convite — ninguém entrou ainda. Só o aviso.
+    if (enviou == true && mounted) {
+      _avisar("Convite enviado para $convidado.");
     }
   }
 

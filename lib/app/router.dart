@@ -7,6 +7,7 @@ import "package:allypay_app/model/auth/usuario_resumo.dart";
 import "package:allypay_app/database/repository/sincronizacao_repository.dart";
 import "package:allypay_app/providers/auth_provider.dart";
 import "package:allypay_app/providers/confirmacoes_provider.dart";
+import "package:allypay_app/providers/convites_provider.dart";
 import "package:allypay_app/providers/dashboard_provider.dart";
 import "package:allypay_app/providers/despesas_provider.dart";
 import "package:allypay_app/providers/grupo_detalhe_provider.dart";
@@ -18,10 +19,12 @@ import "package:allypay_app/screens/auth/login_screen.dart";
 import "package:allypay_app/screens/auth/redefinir_senha_screen.dart";
 import "package:allypay_app/screens/auth/register_screen.dart";
 import "package:allypay_app/screens/auth/splash_screen.dart";
+import "package:allypay_app/screens/convites/convites_screen.dart";
 import "package:allypay_app/screens/dashboard/dashboard_screen.dart";
 import "package:allypay_app/screens/grupos/grupo_detalhe_screen.dart";
 import "package:allypay_app/screens/grupos/grupos_screen.dart";
 import "package:allypay_app/screens/perfil/perfil_screen.dart";
+import "package:allypay_app/service/convite_service.dart";
 import "package:allypay_app/service/dashboard_service.dart";
 import "package:allypay_app/service/despesa_service.dart";
 import "package:allypay_app/service/grupo_service.dart";
@@ -50,6 +53,11 @@ abstract final class AppRoutes {
   /// grupo criado offline precisa abrir antes de existir no servidor.
   static const grupoDetalhe = "grupo-detalhe";
   static const grupoIdParam = "grupoId";
+
+  /// Convites recebidos. Mora debaixo de `/grupos` porque é de onde se entra
+  /// num grupo — e precisa ser declarada **antes** do `:grupoId`, senão
+  /// "convites" seria lido como id.
+  static const convites = "convites";
 
   /// `?aba=` do detalhe, para o push abrir direto no que avisou.
   static const abaParam = "aba";
@@ -142,6 +150,8 @@ GoRouter createRouter(AuthProvider auth) {
                 context.read<AuthProvider>().usuario?.id ?? 0,
               ),
             ),
+            // Convite não tem cache: é o servidor que diz se ainda existe.
+            ChangeNotifierProvider(create: (context) => ConvitesProvider(context.read<ConviteService>())..carregar()),
           ],
           child: ScaffoldWithNavBar(navigationShell: navigationShell),
         ),
@@ -156,6 +166,11 @@ GoRouter createRouter(AuthProvider auth) {
                 name: AppRoutes.grupos,
                 builder: (context, state) => const GruposScreen(),
                 routes: [
+                  GoRoute(
+                    path: AppRoutes.convites,
+                    name: AppRoutes.convites,
+                    builder: (context, state) => const ConvitesScreen(),
+                  ),
                   GoRoute(
                     path: ":${AppRoutes.grupoIdParam}",
                     name: AppRoutes.grupoDetalhe,

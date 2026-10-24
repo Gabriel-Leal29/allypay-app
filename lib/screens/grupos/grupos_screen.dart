@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
 
@@ -6,10 +8,12 @@ import "package:go_router/go_router.dart";
 import "package:allypay_app/app/router.dart";
 import "package:allypay_app/core/network/api_exception.dart";
 import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/providers/convites_provider.dart";
 import "package:allypay_app/providers/dashboard_provider.dart";
 import "package:allypay_app/model/grupo/grupo.dart";
 import "package:allypay_app/providers/grupos_provider.dart";
 import "package:allypay_app/core/utils/validators.dart";
+import "package:allypay_app/widgets/convite/faixa_convites.dart";
 import "package:allypay_app/widgets/erro_carregamento.dart";
 import "package:allypay_app/widgets/form_texto_sheet.dart";
 import "package:allypay_app/widgets/grupo/lista_grupos.dart";
@@ -19,6 +23,10 @@ class GruposScreen extends StatelessWidget {
   const GruposScreen({super.key});
 
   Future<void> _atualizar(BuildContext context) async {
+    // Convite não tem cache nem chega sozinho: se o push falhou, puxar a lista
+    // é como o usuário descobre que foi convidado.
+    unawaited(context.read<ConvitesProvider>().carregar());
+
     try {
       await context.read<GruposProvider>().atualizar();
     } on ApiException catch (e) {
@@ -115,32 +123,44 @@ class GruposScreen extends StatelessWidget {
               label: const Text("Novo grupo"),
             )
           : null,
-      body: switch (grupos.status) {
-        GruposStatus.carregando => const Center(child: CircularProgressIndicator()),
-        GruposStatus.erro => ErroCarregamento(
-          erro: grupos.erro!,
-          tituloPadrao: "Não foi possível carregar seus grupos",
-          aoTentarNovamente: () => context.read<GruposProvider>().carregar(),
-        ),
-        GruposStatus.pronto => RefreshIndicator(
-          onRefresh: () => _atualizar(context),
-          child: grupos.vazio
-              ? NenhumGrupo(aoCriar: () => _criarGrupo(context))
-              : ListaGrupos(
-                  grupos: grupos.grupos,
-                  usuarioId: usuarioId,
-                  temMais: grupos.temMais,
-                  carregandoMais: grupos.carregandoMais,
-                  aoCarregarMais: () => _carregarMais(context),
-                  aoAbrir: (grupo) => context.goNamed(
-                    AppRoutes.grupoDetalhe,
-                    pathParameters: {AppRoutes.grupoIdParam: "${grupo.idLocal}"},
-                  ),
-                  aoReenviar: (grupo) => _reenviar(context, grupo),
-                  saldoDe: (grupo) => grupos.saldoDe(grupo.idLocal),
-                ),
-        ),
-      },
+      // A faixa fica por cima do estado da lista: quem acabou de ser convidado
+      // normalmente não tem grupo nenhum, e é na tela vazia que ela precisa
+      // aparecer.
+      body: Column(
+        children: [
+          FaixaConvites(aoAbrir: () => context.goNamed(AppRoutes.convites)),
+          Expanded(child: _lista(context, grupos, usuarioId)),
+        ],
+      ),
     );
+  }
+
+  Widget _lista(BuildContext context, GruposProvider grupos, int? usuarioId) {
+    return switch (grupos.status) {
+      GruposStatus.carregando => const Center(child: CircularProgressIndicator()),
+      GruposStatus.erro => ErroCarregamento(
+        erro: grupos.erro!,
+        tituloPadrao: "Não foi possível carregar seus grupos",
+        aoTentarNovamente: () => context.read<GruposProvider>().carregar(),
+      ),
+      GruposStatus.pronto => RefreshIndicator(
+        onRefresh: () => _atualizar(context),
+        child: grupos.vazio
+            ? NenhumGrupo(aoCriar: () => _criarGrupo(context))
+            : ListaGrupos(
+                grupos: grupos.grupos,
+                usuarioId: usuarioId,
+                temMais: grupos.temMais,
+                carregandoMais: grupos.carregandoMais,
+                aoCarregarMais: () => _carregarMais(context),
+                aoAbrir: (grupo) => context.goNamed(
+                  AppRoutes.grupoDetalhe,
+                  pathParameters: {AppRoutes.grupoIdParam: "${grupo.idLocal}"},
+                ),
+                aoReenviar: (grupo) => _reenviar(context, grupo),
+                saldoDe: (grupo) => grupos.saldoDe(grupo.idLocal),
+              ),
+      ),
+    };
   }
 }

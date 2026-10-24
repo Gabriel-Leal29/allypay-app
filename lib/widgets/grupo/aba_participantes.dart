@@ -11,13 +11,13 @@ class AbaParticipantes extends StatelessWidget {
     super.key,
     required this.grupo,
     required this.usuarioId,
-    required this.aoAdicionar,
+    required this.aoConvidar,
     required this.aoRemover,
   });
 
   final Grupo grupo;
   final int? usuarioId;
-  final VoidCallback aoAdicionar;
+  final VoidCallback aoConvidar;
   final ValueChanged<UsuarioResumo> aoRemover;
 
   @override
@@ -36,9 +36,9 @@ class AbaParticipantes extends StatelessWidget {
             Expanded(child: Text("Participantes", style: theme.textTheme.titleMedium)),
             if (podeConvidar)
               TextButton.icon(
-                onPressed: aoAdicionar,
+                onPressed: aoConvidar,
                 icon: const Icon(Icons.person_add_alt),
-                label: const Text("Adicionar"),
+                label: const Text("Convidar"),
               ),
           ],
         ),

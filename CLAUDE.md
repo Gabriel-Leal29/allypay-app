@@ -46,7 +46,12 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 - **Excluir conta**: `DELETE /me` `{senha}` → 204; senha errada → 400 (e o usuário continua logado). É **soft delete + anonimização**: a conta vira "Usuário excluído" (`ativo: false`, `fotoUrl` null) e o **id continua o mesmo**, para o histórico e o rateio dos outros não mudarem. O servidor já revoga as sessões e apaga os tokens de push; se o excluído era dono de um grupo, a posse passa ao membro ativo mais antigo, e grupo que fica sem ninguém é encerrado. No app: `PerfilService.excluirConta` limpa **todo** o banco local depois do 204, e `AuthProvider` esquece tokens e conta salva.
 - **Push (`/me/dispositivos`)**: `POST` `{token, plataforma: android|ios}` (upsert pelo token) · `DELETE` `{token}` (corpo no DELETE) — chamado no logout.
 - `GET /grupos` (paginado, **ordenado por `nomeGrupo` por padrão**, size 20) · `POST /grupos` `{nomeGrupo}` → **201 com o Grupo criado** (quem cria já entra como participante) · `GET /grupos/{id}` · `PUT /grupos/{id}` (dono) → 200 com o Grupo · `DELETE /grupos/{id}` (dono) → 204.
-- `POST /grupos/{id}/participantes` `{email}` (dono) · `DELETE /grupos/{id}/participantes/{usuarioId}` — **ambos devolvem 200 com o Grupo já atualizado**, então a tela não precisa recarregar depois. Dono remove qualquer um; membro só remove **a si mesmo** (= sair do grupo); dono não pode sair (400); bloqueado se o alvo tem despesas/pagamentos no grupo (400); 404 se não existe usuário com o e-mail.
+- `DELETE /grupos/{id}/participantes/{usuarioId}` → **200 com o Grupo já atualizado**, então a tela não precisa recarregar depois. Dono remove qualquer um; membro só remove **a si mesmo** (= sair do grupo); dono não pode sair (400); bloqueado se o alvo tem despesas/pagamentos no grupo (400).
+- **Entrar num grupo é por convite com aceite** (o `POST /grupos/{id}/participantes`, que adicionava direto, **foi removido** da API — ninguém entra sem consentir):
+  - `POST /grupos/{id}/convites` `{email}` (dono) → 201 `ConviteResponse`; **não** adiciona ao grupo, cria convite pendente e dispara push. 403 não-dono/não-participante, 404 e-mail sem conta, 400 já é membro ou já há convite pendente.
+  - `GET /me/convites` → 200 `[ConviteResponse]` (os que eu recebi e não respondi) · `POST /me/convites/{id}/aceitar` e `.../recusar` → 204. 403 convite de outro, 400 já respondido, 404 inexistente.
+  - `ConviteResponse`: `{id, grupoId, grupoNome, convidado, convidadoPor, status, criadoEm}` — `convidado` importa para quem convidou; `convidadoPor` + `grupoNome` para quem recebeu.
+  - No app: `ConviteService`/`ConvitesProvider` (na casca) + tela `/grupos/convites`. **Convite não entra no cache** — aceitar exige servidor, enfileirar não faria sentido. Depois do aceite, `GruposProvider.atualizar()` (o grupo novo nem existe no aparelho) e o dashboard recalcula do cache.
 - `GET /grupos/{id}/despesas` (paginado, default `data,desc`) · `POST` `{descricao, valor, data?, categoria?}` → 201 (data default hoje; `@PastOrPresent`) · `PUT /{despesaId}` · `DELETE /{despesaId}` — editar/excluir só quem pagou (403).
 - `GET /grupos/{id}/pagamentos` (paginado, default `data,desc`) · `POST` `{recebedorId, valor, data?}` → 201 (pagador = usuário logado) — são as "quitações/acertos".
   - Todo acerto nasce `AGUARDANDO_CONFIRMACAO` e **só abate dívida quando `CONFIRMADO`**.
@@ -75,10 +80,12 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 
 ### Notificações push (FCM)
 - O backend dispara; o app só **registra o token** do aparelho e reage ao que chega. Só Android por enquanto (`google-services.json` / `firebase_options.dart`).
-- Payload: bloco `notification` (título/corpo) + `data: {tipo: "despesa"|"pagamento", grupoId: "<id remoto>"}`.
+- Payload: bloco `notification` (título/corpo) + `data: {tipo: "despesa"|"pagamento"|"convite", grupoId: "<id remoto>"}` (o convite manda também `conviteId`).
   - Despesa criada → os demais participantes.
   - Acerto registrado → o recebedor; confirmado/rejeitado → o pagador.
+  - Convite criado → o convidado.
 - App aberto: SnackBar com "Ver". Em segundo plano/fechado: o Android desenha a notificação; o toque abre o detalhe do grupo na aba do `tipo` (despesa → Despesas, pagamento → Acertos) **depois de sincronizar** o grupo.
+- **O convite é a exceção**: ele vai para `/grupos/convites` e **não** sincroniza o grupo — quem ainda não aceitou não participa, e o `GET /grupos/{id}` responderia 403 (foi exatamente esse 403 que, antes, fazia o toque cair na lista de grupos sem fazer nada). Ele também manda reler os convites, porque a lista não está no cache; `tipo` desconhecido continua abrindo o grupo na aba de sempre.
 
 ## Fluxo de auth no app
 1. Login → guardar `token` + `refreshToken` no `flutter_secure_storage` **se** o usuário marcar "manter login salvo".

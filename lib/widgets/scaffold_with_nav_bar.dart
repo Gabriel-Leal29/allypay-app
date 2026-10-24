@@ -6,6 +6,7 @@ import "package:provider/provider.dart";
 
 import "package:allypay_app/app/notificacoes_push.dart";
 import "package:allypay_app/providers/confirmacoes_provider.dart";
+import "package:allypay_app/providers/convites_provider.dart";
 import "package:allypay_app/providers/dashboard_provider.dart";
 import "package:allypay_app/providers/grupos_provider.dart";
 import "package:allypay_app/widgets/faixa_conexao.dart";
@@ -24,24 +25,36 @@ class ScaffoldWithNavBar extends StatefulWidget {
 
 class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
   StreamSubscription<int>? _novidades;
+  StreamSubscription<void>? _convites;
 
   @override
   void initState() {
     super.initState();
     // A casca vive enquanto há sessão: refaz as contas das abas quando uma
     // novidade chega por push com o app aberto.
-    _novidades = context.read<NotificacoesPush>().gruposAtualizados.listen((_) {
+    final push = context.read<NotificacoesPush>();
+    _novidades = push.gruposAtualizados.listen((_) {
       if (!mounted) {
         return;
       }
       context.read<DashboardProvider>().atualizarEmSegundoPlano();
       context.read<GruposProvider>().atualizarEmSegundoPlano();
     });
+
+    // Convite não entra no cache, então não há o que recalcular: a lista é
+    // relida do servidor, e é isso que acende a faixa e o selo.
+    _convites = push.convitesAtualizados.listen((_) {
+      if (!mounted) {
+        return;
+      }
+      unawaited(context.read<ConvitesProvider>().carregar());
+    });
   }
 
   @override
   void dispose() {
     _novidades?.cancel();
+    _convites?.cancel();
     super.dispose();
   }
 
@@ -50,8 +63,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
     final navigationShell = widget.navigationShell;
 
     // Acertos esperando decisão vivem dentro de um grupo, então o aviso mora na
-    // aba Grupos — é o caminho até eles.
-    final aguardando = context.watch<ConfirmacoesProvider>().aguardando;
+    // aba Grupos — é o caminho até eles. Convite recebido entra na mesma conta:
+    // também é decisão pendente, e também se resolve por ali.
+    final aguardando =
+        context.watch<ConfirmacoesProvider>().aguardando + context.watch<ConvitesProvider>().convites.length;
 
     return Scaffold(
       // A faixa fica acima de tudo: o aviso de offline vale para as três abas.
