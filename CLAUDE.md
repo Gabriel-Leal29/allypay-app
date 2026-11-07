@@ -60,14 +60,16 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
   - **Recebedor com conta excluída** (`ativo: false`): o servidor exige que o pagador **realmente deva** àquela pessoa no grupo — sem dívida, ou com valor acima dela (folga de 1 centavo), é 400. Passando, o acerto **nasce `CONFIRMADO`** e não dispara push: ninguém pode confirmar, e sem isso a dívida com quem saiu nunca fecharia. Os que ficaram pendentes viram `CONFIRMADO` na hora da exclusão. Sem a validação, qualquer um inventaria um acerto para quem saiu e viraria credor, mudando o "quem paga quem" entre os que ficaram.
   - Esse acerto confirmado **pode ser estornado** pelo pagador (`DELETE`), porque a confirmação foi automática. Para recebedor ativo, confirmado continua imutável.
   - No app: o "Acertar" com quem saiu **continua aparecendo quando há dívida** (é o jeito de quitar), com aviso no formulário; sem dívida, a pessoa sai da lista de destinatários. `Pagamento.podeEstornar` recebe `recebedorInativo`, porque o `ativo` não é gravado no cache de acertos — quem sabe é a tela, pelo grupo.
+- `POST /grupos/{id}/lembretes` `{devedorId}` → resposta sem corpo; dispara **push de cobrança** para o devedor. O **texto é escrito pelo servidor** (de propósito: não é canal de recado livre), e o limite de **um lembrete por dia** por devedor também é dele — repetir no mesmo dia → **429**.
+  - No app: `LembreteService.lembrar` **não é offline-first** — cutucar alguém só faz sentido agora, então sem rede a ação falha em vez de entrar na fila (grupo que ainda não subiu nem tenta a rede). Grava o envio **só depois** de o servidor aceitar; e no **429 grava também**, porque o "já lembrei hoje" pode ter partido de outro aparelho e o sininho tem de ficar igual à resposta do servidor. Só quem deve a você no "quem paga quem" ganha sininho.
 - **Idempotência**: os `POST` de grupo, despesa e pagamento aceitam o header `Idempotency-Key` (UUID v4). Reenvio com a mesma chave devolve **200 com o original** em vez de criar de novo — é o que deixa a fila offline reenviar sem duplicar.
-- `GET /dashboard`, `GET /grupos/{id}/resumo` e `GET /grupos/{id}/dividas` existem, mas **o app não chama**: calcula tudo local, sobre o cache (`CalculadoraDashboard`, `CalculadoraResumo`), para funcionar offline. Por isso as contas locais têm de bater com as do backend.
+- `GET /dashboard`, `GET /grupos/{id}/resumo` e `GET /grupos/{id}/dividas` existem, mas **o app não chama**: calcula tudo local, sobre o cache (`CalculadoraDashboard`, `CalculadoraResumo`), para funcionar offline. Por isso as contas locais têm de bater com as do backend. O item de `ultimasDespesas` do `/dashboard` é um tipo só dele (`DespesaDoDashboardResponse`) e é **o único recurso de despesa que ainda manda `grupoId`/`grupoNome`** — ali a lista mistura grupos, então cada item precisa dizer de qual é. O `/grupos/{id}/resumo` devolve só `totalDespesas`, `valorPorPessoa` e `participantes`.
 
 ### Shapes importantes
 - **Usuário resumido** (`dono`/`participantes` do grupo, `pagoPor` da despesa, `pagador`/`recebedor` do acerto): `{id, nome, fotoUrl, ativo}` — `ativo: false` é conta excluída, que vem com nome "Usuário excluído" e continua na lista de participantes. Campo ausente = ativo.
 - **Grupo**: `{id, nomeGrupo, dono:{id,nome}|null, participantes:[{id,nome,fotoUrl,ativo}]}` — `dono == usuario.id` controla a UI (editar/excluir grupo, gerir participantes). `dono` pode ser null em grupos antigos (tratar como "todos podem").
-- **Despesa**: `{id, descricao, valor, data:"YYYY-MM-DD", categoria|null, grupoId, grupoNome, pagoPor:{id,nome}, participantesIds:[int]}` — `participantesIds` é **quem divide a despesa**: os participantes do grupo no momento da criação, congelado (quem entra depois não paga o que já existia; editar não muda).
-- **Pagamento**: `{id, valor, data, grupoId, grupoNome, pagador:{id,nome}, recebedor:{id,nome}, status: AGUARDANDO_CONFIRMACAO|CONFIRMADO|REJEITADO}`.
+- **Despesa**: `{id, descricao, valor, data:"YYYY-MM-DD", categoria|null, pagoPor:{id,nome}, participantesIds:[int]}` — `participantesIds` é **quem divide a despesa**: os participantes do grupo no momento da criação, congelado (quem entra depois não paga o que já existia; editar não muda). **Não vem `grupoId` nem `grupoNome`**: o recurso é aninhado e o grupo já está na URL, então o `fromJson` passa `null`/`""` explícitos e quem preenche os dois no model é o repository, pelo grupo em cache. Pegadinha: não volte a ler esses campos com `JsonParse.inteiro`, que devolve **0** (não null) para chave ausente — e 0 passaria batido pela guarda de "o grupo ainda não subiu" do `enviarPendente`.
+- **Pagamento**: `{id, valor, data, pagador:{id,nome}, recebedor:{id,nome}, status: AGUARDANDO_CONFIRMACAO|CONFIRMADO|REJEITADO}` — sem campos de grupo, pelo mesmo motivo da despesa. No model, `Pagamento` **não tem** `grupoNome` (nenhuma tela mostrava) e o `grupoId` vem do grupo em cache.
 - **Paginação** (`GET /grupos`, despesas, pagamentos): `{content:[...], page, size, totalElements, totalPages, first, last}`; params `?page=&size=&sort=campo,asc|desc`.
 - **Categoria** (enum): `ALIMENTACAO 🍽️, TRANSPORTE 🚗, MORADIA 🏠, LAZER 🎉, MERCADO 🛒, CONTAS 🧾, SAUDE 🏥, OUTROS 📦`.
 - Valores monetários: **sempre `BigDecimal` no back** → tratar como `String`/`Decimal` com cuidado no Dart; exibir `R$ 0.000,00`.
@@ -80,12 +82,14 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 
 ### Notificações push (FCM)
 - O backend dispara; o app só **registra o token** do aparelho e reage ao que chega. Só Android por enquanto (`google-services.json` / `firebase_options.dart`).
-- Payload: bloco `notification` (título/corpo) + `data: {tipo: "despesa"|"pagamento"|"convite", grupoId: "<id remoto>"}` (o convite manda também `conviteId`).
+- Payload: bloco `notification` (título/corpo) + `data: {tipo: "despesa"|"pagamento"|"convite"|"lembrete", grupoId: "<id remoto>"}` (o convite manda também `conviteId`).
   - Despesa criada → os demais participantes.
   - Acerto registrado → o recebedor; confirmado/rejeitado → o pagador.
   - Convite criado → o convidado.
+  - Lembrete de cobrança → o devedor.
 - App aberto: SnackBar com "Ver". Em segundo plano/fechado: o Android desenha a notificação; o toque abre o detalhe do grupo na aba do `tipo` (despesa → Despesas, pagamento → Acertos) **depois de sincronizar** o grupo.
 - **O convite é a exceção**: ele vai para `/grupos/convites` e **não** sincroniza o grupo — quem ainda não aceitou não participa, e o `GET /grupos/{id}` responderia 403 (foi exatamente esse 403 que, antes, fazia o toque cair na lista de grupos sem fazer nada). Ele também manda reler os convites, porque a lista não está no cache; `tipo` desconhecido continua abrindo o grupo na aba de sempre.
+- **O `TipoMensagemPush` conhece `despesa`, `pagamento` e `convite`** — então o `lembrete`, que a API já manda, cai em `desconhecido` e o toque abre o grupo na aba de sempre, não no Resumo, que é onde a dívida aparece. Funciona pelo fallback, mas ninguém escolheu esse destino: é candidato a melhoria, não decisão.
 
 ## Fluxo de auth no app
 1. Login → guardar `token` + `refreshToken` no `flutter_secure_storage` **se** o usuário marcar "manter login salvo".
@@ -101,7 +105,7 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 - Sincronização paginada: `sincronizar(page)` serve à lista que carrega aos poucos; `sincronizarTudo` baixa todas as páginas (resumo, dashboard, push).
 - Nos providers de lista (grupos, despesas, acertos) as duas têm lugar certo: **abrir a tela** chama `_sincronizarPrimeiraPagina()`, para pintar rápido, e **puxar para atualizar** chama `_sincronizarTudo()`, que zera o `_proximaPagina` — sem a lista inteira, o refresh não teria como remover o que foi apagado no servidor. O `carregarMais` do rolar continua página a página.
 - **Só apaga do cache o que sumiu no servidor com a lista inteira vista**: página única, ou todas as páginas do `sincronizarTudo`. O que se compara é um retrato dos ids tirado *antes* de baixar, para não apagar o que chegou no meio. Se a rede cair no meio, nada some.
-- Tabelas (schema v7, migrações no `app_database.dart`): `grupos` (com `usuarioId`), `participantes` (com `ativo`), `despesas`, `despesa_participantes` (quem divide cada despesa, FK com cascade), `pagamentos`. Despesas e acertos não têm FK para o grupo, de propósito: a limpeza é explícita no `apagarGrupoComFilhos`.
+- Tabelas (schema **v8**, migrações no `app_database.dart`): `grupos` (com `usuarioId`), `participantes` (com `ativo`), `despesas`, `despesa_participantes` (quem divide cada despesa, FK com cascade), `pagamentos`, `lembretes` (v8: chave `(grupoLocal, devedorId)`, FK com cascade — guarda **só o último envio**, porque o histórico e o limite diário são do servidor; serve para apagar o sininho na tela). Despesas e acertos não têm FK para o grupo, de propósito: a limpeza é explícita no `apagarGrupoComFilhos`.
 - `SincronizacaoRepository.apagarCacheDoUsuario(usuarioId)` zera o cache de **uma conta**, inclusive o que está pendente dela. Só a exclusão de conta usa: o logout **não** limpa (decisão do Gabriel — perderia o que ficou na fila).
 
 ### O cache tem dono (v7)
@@ -120,9 +124,10 @@ core/       config (base URL), network (Dio, interceptor, ApiException, chamarAp
 model/      models por domínio: model/auth, model/despesa, model/pagamento, model/grupo
             (inclui as calculadoras de resumo), model/notificacao, model/sync…
 service/api/ só HTTP, um por recurso (GrupoApi, DespesaApi, PagamentoApi, AuthApi,
-            UsuarioApi, DispositivoApi) — não decidem nada
+            UsuarioApi, DispositivoApi, ConviteApi, LembreteApi) — não decidem nada
 service/    a regra de negócio do app (GrupoService, DespesaService, ResumoService,
-            NotificacaoService): decide o que grava local, o que sobe pra API e em que ordem
+            NotificacaoService, LembreteService): decide o que grava local, o que sobe pra API
+            e em que ordem
 database/   persistência local: tables (drift), repository (só drift), app_database + migrations
 providers/  todos os ChangeNotifier do app (AuthProvider, DashboardProvider)
 screens/    só as telas (login_screen, dashboard_screen…), uma pasta por área
@@ -217,5 +222,5 @@ Protótipo navegável: https://claude.ai/code/artifact/78ff8016-a201-4505-a39c-c
 - Flutter 3.41.9 (via **fvm**) / Dart 3.11.5. Projeto: `br.com.allypay.allypay_app`, Android + iOS (push só no Android por enquanto).
 - Pacotes: `dio`, `flutter_secure_storage`, `provider` (estado — simplicidade p/ TCC), `go_router`, `intl` (pt_BR), `drift` + `drift_flutter` (offline), `image_picker` (foto de perfil), `firebase_core` + `firebase_messaging` (push). Dev: `drift_dev` + `build_runner` (gera os `.g.dart`), `flutter_launcher_icons`, `flutter_native_splash`.
 - Depois de mudar uma tabela do drift: `fvm dart run build_runner build`, subir o `schemaVersion` e escrever a migração.
-- Feito: esqueleto + tema + navegação · auth completa (login/registro/refresh/conta salva/esqueci a senha) · dashboard · grupos · despesas · resumo + dívidas + acertos (com confirmação do recebedor) · perfil com foto · offline-first · push · rateio por despesa.
+- Feito: esqueleto + tema + navegação · auth completa (login/registro/refresh/conta salva/esqueci a senha) · dashboard · grupos · despesas · resumo + dívidas + acertos (com confirmação do recebedor) · perfil com foto · offline-first · push · rateio por despesa · convite com aceite · lembrete de cobrança.
 - Em aberto: polimento e mais testes.
