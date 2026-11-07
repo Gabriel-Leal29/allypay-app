@@ -14,7 +14,6 @@ Pagamento _acerto({required StatusPagamento status}) {
     valor: 30,
     data: DateTime(2026, 9, 20),
     grupoId: 10,
-    grupoNome: "Viagem",
     pagador: _gabriel,
     recebedor: _bruna,
     status: status,

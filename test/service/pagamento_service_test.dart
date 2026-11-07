@@ -46,7 +46,6 @@ Pagamento _pagamento(int id, {double valor = 8.50}) {
     valor: valor,
     data: DateTime(2026, 8, 2),
     grupoId: _grupoRemoto,
-    grupoNome: "Viagem",
     pagador: const UsuarioResumo(id: 8, nome: "Bruna"),
     recebedor: const UsuarioResumo(id: 7, nome: "Gabriel"),
   );
@@ -91,7 +90,6 @@ void main() {
     expect(cache.single.valor, 8.50);
     expect(cache.single.pagador.nome, "Bruna");
     expect(cache.single.recebedor.nome, "Gabriel");
-    expect(cache.single.grupoNome, "Viagem");
   });
 
   test("acerto estornado no servidor sai do cache", () async {

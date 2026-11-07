@@ -116,8 +116,10 @@ class Despesa {
       valor: JsonParse.decimal(json["valor"]),
       data: Formatters.dataDaApi(json["data"] as String),
       categoria: Categoria.deJson(json["categoria"]),
-      grupoId: JsonParse.inteiro(json["grupoId"]),
-      grupoNome: json["grupoNome"] as String? ?? "",
+      // Recurso aninhado no grupo: id e nome do grupo não vêm no JSON. Quem
+      // preenche os dois é o repository, pelo grupo em cache.
+      grupoId: null,
+      grupoNome: "",
       pagoPor: UsuarioResumo.fromJson(json["pagoPor"] as Map<String, dynamic>),
       participantesIds: divididaPor.map(JsonParse.inteiro).whereType<int>().toList(),
     );

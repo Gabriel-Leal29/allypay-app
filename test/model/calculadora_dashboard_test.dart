@@ -87,7 +87,6 @@ void main() {
               valor: 50,
               data: DateTime(2026, 8, 3),
               grupoId: 10,
-              grupoNome: "Viagem",
               pagador: bruna,
               recebedor: gabriel,
               // Só confirmado abate: o caso testa exatamente o saldo abatido.
