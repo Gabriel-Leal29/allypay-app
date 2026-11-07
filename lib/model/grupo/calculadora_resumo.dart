@@ -23,8 +23,6 @@ abstract final class CalculadoraResumo {
     final total = Dinheiro.somar(despesas.map((d) => d.valor)); //total em centavos
 
     return ResumoGrupo(
-      grupoId: grupo.id,
-      grupoNome: grupo.nomeGrupo,
       totalDespesas: Dinheiro.reais(total),
       valorPorPessoa: Dinheiro.reais(Dinheiro.dividirMeioAcima(total, participantes.length)),
       participantes: [for (final pessoa in participantes) _linhaDe(pessoa, despesas, pagamentos)],

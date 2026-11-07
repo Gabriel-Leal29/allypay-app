@@ -12,7 +12,6 @@ class Pagamento {
     required this.data,
     required this.grupoId,
     this.grupoLocal,
-    required this.grupoNome,
     required this.pagador,
     required this.recebedor,
     this.status = StatusPagamento.aguardandoConfirmacao,
@@ -34,7 +33,6 @@ class Pagamento {
   /// o acerto vai, mesmo que o grupo ainda não exista na API.
   final int? grupoLocal;
 
-  final String grupoNome;
   final UsuarioResumo pagador;
   final UsuarioResumo recebedor;
 
@@ -69,7 +67,6 @@ class Pagamento {
       data: data ?? this.data,
       grupoId: grupoId,
       grupoLocal: grupoLocal,
-      grupoNome: grupoNome,
       pagador: pagador,
       recebedor: recebedor,
       status: status ?? this.status,
@@ -94,8 +91,9 @@ class Pagamento {
       id: JsonParse.inteiro(json["id"]),
       valor: JsonParse.decimal(json["valor"]),
       data: Formatters.dataDaApi(json["data"] as String),
-      grupoId: JsonParse.inteiro(json["grupoId"]),
-      grupoNome: json["grupoNome"] as String? ?? "",
+      // Recurso aninhado no grupo: o grupo não vem no JSON. Quem preenche é o
+      // repository, pelo grupo em cache.
+      grupoId: null,
       pagador: UsuarioResumo.fromJson(json["pagador"] as Map<String, dynamic>),
       recebedor: UsuarioResumo.fromJson(json["recebedor"] as Map<String, dynamic>),
       status: StatusPagamento.deJson(json["status"]),
