@@ -44,7 +44,6 @@ Pagamento _pagamento(
     valor: valor,
     data: DateTime(2026, 8, 2),
     grupoId: 10,
-    grupoNome: "teste",
     pagador: de,
     recebedor: para,
     status: status,

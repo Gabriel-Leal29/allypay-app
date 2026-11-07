@@ -22,16 +22,11 @@ class ParticipanteResumo {
 
 class ResumoGrupo {
   const ResumoGrupo({
-    required this.grupoId,
-    required this.grupoNome,
     required this.totalDespesas,
     required this.valorPorPessoa,
     required this.participantes,
   });
 
-  /// Null enquanto o grupo só existe no aparelho.
-  final int? grupoId;
-  final String grupoNome;
   final double totalDespesas;
 
   /// Média de exibição: total ÷ nº de participantes atuais. **Não** é a base do
