@@ -73,7 +73,6 @@ Pagamento _acerto(int id, StatusPagamento status) {
     valor: 20,
     data: DateTime(2026, 9, 20),
     grupoId: _grupoRemoto,
-    grupoNome: "Viagem",
     pagador: _bruna,
     recebedor: _gabriel,
     status: status,
@@ -88,7 +87,6 @@ Pagamento _acertoDoGabriel(int id, {double valor = 50}) {
     valor: valor,
     data: DateTime(2026, 9, 20),
     grupoId: _grupoRemoto,
-    grupoNome: "Viagem",
     pagador: _gabriel,
     recebedor: _bruna,
   );

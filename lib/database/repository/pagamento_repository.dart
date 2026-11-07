@@ -26,7 +26,7 @@ class PagamentoRepository {
               ..orderBy([(p) => OrderingTerm.desc(p.data), (p) => OrderingTerm.desc(p.idRemoto)]))
             .get();
 
-    return [for (final linha in linhas) _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo)];
+    return [for (final linha in linhas) _paraModelo(linha, grupo.idRemoto)];
   }
 
   Future<List<Pagamento>> buscarPagamentosPendentesDoGrupo(int grupoLocal) async {
@@ -41,7 +41,7 @@ class PagamentoRepository {
               ..orderBy([(p) => OrderingTerm.asc(p.idLocal)]))
             .get();
 
-    return [for (final linha in linhas) _paraModelo(linha, grupo.idRemoto, grupo.nomeGrupo)];
+    return [for (final linha in linhas) _paraModelo(linha, grupo.idRemoto)];
   }
 
   Future<Pagamento?> buscarPagamentoPorIdLocal(int idLocal) async {
@@ -50,7 +50,7 @@ class PagamentoRepository {
       return null;
     }
     final grupo = await _grupo(linha.grupoLocal);
-    return _paraModelo(linha, grupo?.idRemoto, grupo?.nomeGrupo ?? "");
+    return _paraModelo(linha, grupo?.idRemoto);
   }
 
   Future<Set<int>> buscarIdsRemotosDosPagamentos(int grupoLocal) async {
@@ -91,7 +91,6 @@ class PagamentoRepository {
       data: data,
       grupoId: grupo?.idRemoto,
       grupoLocal: grupoLocal,
-      grupoNome: grupo?.nomeGrupo ?? "",
       pagador: pagador,
       recebedor: recebedor,
       estadoSync: EstadoSync.criacaoPendente,
@@ -241,7 +240,7 @@ class PagamentoRepository {
     return (_db.select(_db.grupos)..where((g) => g.idLocal.equals(idLocal))).getSingleOrNull();
   }
 
-  Pagamento _paraModelo(PagamentoLinha linha, int? grupoRemoto, String grupoNome) {
+  Pagamento _paraModelo(PagamentoLinha linha, int? grupoRemoto) {
     return Pagamento(
       id: linha.idRemoto,
       idLocal: linha.idLocal,
@@ -249,7 +248,6 @@ class PagamentoRepository {
       data: linha.data,
       grupoId: grupoRemoto,
       grupoLocal: linha.grupoLocal,
-      grupoNome: grupoNome,
       pagador: UsuarioResumo(id: linha.pagadorId, nome: linha.pagadorNome),
       recebedor: UsuarioResumo(id: linha.recebedorId, nome: linha.recebedorNome),
       status: linha.status,
