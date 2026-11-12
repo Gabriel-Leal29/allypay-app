@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
 import "package:go_router/go_router.dart";
@@ -6,7 +8,9 @@ import "package:allypay_app/app/router.dart";
 
 import "package:allypay_app/core/network/api_exception.dart";
 import "package:allypay_app/providers/auth_provider.dart";
+import "package:allypay_app/providers/convites_provider.dart";
 import "package:allypay_app/providers/dashboard_provider.dart";
+import "package:allypay_app/widgets/convite/sininho_convites.dart";
 import "package:allypay_app/widgets/dashboard/resumo_dashboard.dart";
 import "package:allypay_app/widgets/dashboard/sem_grupos.dart";
 import "package:allypay_app/widgets/erro_carregamento.dart";
@@ -15,6 +19,9 @@ class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   Future<void> _atualizar(BuildContext context) async {
+    // O Início é onde o app abre: puxar aqui também acende o sininho.
+    unawaited(context.read<ConvitesProvider>().carregar());
+
     try {
       await context.read<DashboardProvider>().atualizar();
     } on ApiException catch (e) {
@@ -42,7 +49,10 @@ class DashboardScreen extends StatelessWidget {
     final primeiroNome = (usuario?.nome ?? "").trim().split(" ").first;
 
     return Scaffold(
-      appBar: AppBar(title: Text(primeiroNome.isEmpty ? "Início" : "Olá, $primeiroNome")),
+      appBar: AppBar(
+        title: Text(primeiroNome.isEmpty ? "Início" : "Olá, $primeiroNome"),
+        actions: const [SininhoConvites()],
+      ),
       body: switch (dashboard.status) {
         DashboardStatus.carregando => const Center(child: CircularProgressIndicator()),
         DashboardStatus.erro => ErroCarregamento(

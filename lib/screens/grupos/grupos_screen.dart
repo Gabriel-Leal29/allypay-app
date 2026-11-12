@@ -14,6 +14,7 @@ import "package:allypay_app/model/grupo/grupo.dart";
 import "package:allypay_app/providers/grupos_provider.dart";
 import "package:allypay_app/core/utils/validators.dart";
 import "package:allypay_app/widgets/convite/faixa_convites.dart";
+import "package:allypay_app/widgets/convite/sininho_convites.dart";
 import "package:allypay_app/widgets/erro_carregamento.dart";
 import "package:allypay_app/widgets/form_texto_sheet.dart";
 import "package:allypay_app/widgets/grupo/lista_grupos.dart";
@@ -114,7 +115,7 @@ class GruposScreen extends StatelessWidget {
     final pronto = grupos.status == GruposStatus.pronto;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Grupos")),
+      appBar: AppBar(title: const Text("Grupos"), actions: const [SininhoConvites()]),
       // Sem lista na tela (carregando ou erro) o botão não teria o que fazer.
       floatingActionButton: pronto && !grupos.vazio
           ? FloatingActionButton.extended(
