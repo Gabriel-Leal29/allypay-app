@@ -26,10 +26,20 @@ class ScaffoldWithNavBar extends StatefulWidget {
 class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
   StreamSubscription<int>? _novidades;
   StreamSubscription<void>? _convites;
+  AppLifecycleListener? _ciclo;
 
   @override
   void initState() {
     super.initState();
+    // Sem push, voltar para o app é a outra chance de descobrir um convite.
+    _ciclo = AppLifecycleListener(
+      onResume: () {
+        if (mounted) {
+          unawaited(context.read<ConvitesProvider>().relerConvitesEmSilencio());
+        }
+      },
+    );
+
     // A casca vive enquanto há sessão: refaz as contas das abas quando uma
     // novidade chega por push com o app aberto.
     final push = context.read<NotificacoesPush>();
@@ -55,6 +65,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
   void dispose() {
     _novidades?.cancel();
     _convites?.cancel();
+    _ciclo?.dispose();
     super.dispose();
   }
 

@@ -10,8 +10,6 @@ import "package:allypay_app/widgets/convite/item_convite.dart";
 import "package:allypay_app/widgets/empty_state.dart";
 import "package:allypay_app/widgets/erro_carregamento.dart";
 
-/// Convites recebidos. Separada da lista de grupos porque é o destino do push
-/// e porque aceitar é uma decisão, não uma navegação.
 class ConvitesScreen extends StatelessWidget {
   const ConvitesScreen({super.key});
 
@@ -141,7 +139,7 @@ class _NenhumConvite extends StatelessWidget {
             titulo: "Nenhum convite esperando",
             mensagem:
                 "Quando alguém convidar você para um grupo, o convite aparece "
-                "aqui — e também chega como notificação.",
+                "aqui e também chega como notificação.",
           ),
         ),
       ],
