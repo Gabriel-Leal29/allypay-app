@@ -78,7 +78,7 @@ class ConvitesProvider extends ChangeNotifier {
     } on ApiException {
       // Recusa do servidor costuma ser convite velho (já respondido, ou o grupo
       // sumiu): reler é o que tira o item morto da tela.
-      await _relerEmSilencio();
+      await relerConvitesEmSilencio();
       rethrow;
     } finally {
       _respondendo = null;
@@ -86,9 +86,14 @@ class ConvitesProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _relerEmSilencio() async {
+  /// Relê sem passar por "carregando": usado ao voltar para o app, quando o
+  /// push pode não ter chegado. Falha mantém a lista que já estava.
+  Future<void> relerConvitesEmSilencio() async {
     try {
       _convites = await _conviteService.lerConvites();
+      _status = ConvitesStatus.pronto;
+      _erro = null;
+      notifyListeners();
     } on Exception catch (e) {
       debugPrint("Convites não puderam ser relidos: $e");
     }
