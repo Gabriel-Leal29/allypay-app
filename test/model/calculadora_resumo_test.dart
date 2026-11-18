@@ -87,7 +87,9 @@ void main() {
       expect(resumo.valorPorPessoa, 12.51);
     });
 
-    test("divisão que não fecha deixa o centavo de sobra", () {
+    // A mesma regra do `SaldoCalculator` da API: os devedores pagam a fatia
+    // HALF_UP e quem pagou fica com o resto, então a soma dos saldos dá zero.
+    test("o centavo que sobra entra na fatia de quem pagou", () {
       final resumo = CalculadoraResumo.resumo(
         grupo: _grupo([gabriel, bruna, carla]),
         despesas: [
@@ -96,9 +98,41 @@ void main() {
         pagamentos: const [],
       );
 
+      // Fatia do Gabriel: 100 − 66,66 = 33,34.
       expect(resumo.valorPorPessoa, 33.33);
-      expect(resumo.de(gabriel.id)!.saldo, 66.67);
+      expect(resumo.de(gabriel.id)!.saldo, 66.66);
       expect(resumo.de(bruna.id)!.saldo, -33.33);
+      expect(resumo.de(carla.id)!.saldo, -33.33);
+    });
+
+    test("quando o arredondamento sobe, a fatia de quem pagou desce", () {
+      final resumo = CalculadoraResumo.resumo(
+        grupo: _grupo([gabriel, bruna, carla]),
+        despesas: [
+          _despesa(20, gabriel, entre: [gabriel, bruna, carla]),
+        ],
+        pagamentos: const [],
+      );
+
+      // Devedores 6,67; fatia do Gabriel: 20 − 13,34 = 6,66.
+      expect(resumo.de(gabriel.id)!.saldo, 13.34);
+      expect(resumo.de(bruna.id)!.saldo, -6.67);
+      expect(resumo.de(carla.id)!.saldo, -6.67);
+    });
+
+    test("sobras de várias despesas não acumulam: o grupo quita até o último centavo", () {
+      final resumo = CalculadoraResumo.resumo(
+        grupo: _grupo([gabriel, bruna, carla]),
+        despesas: [
+          for (var i = 0; i < 10; i++) _despesa(10, gabriel, entre: [gabriel, bruna, carla]),
+        ],
+        // Bruna e Carla devem 3,33 × 10 = 33,30 cada e pagam exatamente isso.
+        pagamentos: [_pagamento(33.30, bruna, gabriel), _pagamento(33.30, carla, gabriel)],
+      );
+
+      expect(resumo.de(gabriel.id)!.saldo, 0);
+      expect(resumo.tudoQuitado, isTrue);
+      expect(CalculadoraResumo.dividas(resumo), isEmpty);
     });
 
     test("grupo sem despesa fica zerado", () {
@@ -204,8 +238,9 @@ void main() {
         pagamentos: const [],
       );
 
+      // Gabriel fica com 3,34 de cada uma: 20 − 6,68 = 13,32, o que os dois devem.
       expect(resumo.de(bruna.id)!.saldo, -6.66);
-      expect(resumo.de(gabriel.id)!.saldo, 13.34);
+      expect(resumo.de(gabriel.id)!.saldo, 13.32);
     });
   });
 
