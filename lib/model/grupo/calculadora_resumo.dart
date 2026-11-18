@@ -90,8 +90,7 @@ abstract final class CalculadoraResumo {
         continue;
       }
 
-      // divide smp pq cada despesa tem um num de participantes diferentes (pode ter)
-      minhaParte += Dinheiro.dividirMeioAcima(Dinheiro.centavos(despesa.valor), despesa.participantesIds.length);
+      minhaParte += _fatiaDe(pessoa, despesa);
     }
 
     final pagamentosConfirmados = pagamentos.where((p) => p.abateDivida);
@@ -107,6 +106,20 @@ abstract final class CalculadoraResumo {
       pagou: Dinheiro.reais(despesasPagas),
       saldo: Dinheiro.reais(despesasPagas - minhaParte + pagamentosFeitos - pagamentosRecebidos),
     );
+  }
+
+  /// Fatia da pessoa na despesa, em centavos. Divide sempre pelos participantes
+  /// **desta** despesa. Os devedores pagam a fatia meio para cima; quem pagou
+  /// fica com o resto e absorve a diferença do arredondamento, para mais ou para
+  /// menos. Assim a soma dos saldos dá zero, igual ao `SaldoCalculator` da API.
+  static int _fatiaDe(UsuarioResumo pessoa, Despesa despesa) {
+    final total = Dinheiro.centavos(despesa.valor);
+    final quantidade = despesa.participantesIds.length;
+    final fatia = Dinheiro.dividirMeioAcima(total, quantidade);
+    if (despesa.pagoPor.id != pessoa.id) {
+      return fatia;
+    }
+    return total - fatia * (quantidade - 1);
   }
 
   static int _porId(_Conta a, _Conta b) => a.usuario.id.compareTo(b.usuario.id);
