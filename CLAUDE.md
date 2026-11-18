@@ -76,6 +76,7 @@ se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 
 ### Regra do rateio (a mesma no back e no `CalculadoraResumo`)
 - Cada despesa é dividida **só entre os seus `participantesIds`**; a fatia é arredondada **por despesa** (HALF_UP, 2 casas).
+- **Quem pagou absorve a sobra do arredondamento:** os devedores pagam a fatia HALF_UP e a fatia do pagador é `valor − fatia × (n − 1)`. R$ 10 entre 3 → devedores 3,33, pagador 3,34; R$ 20 entre 3 → devedores 6,67, pagador 6,66. A soma dos saldos dá zero — sem centavo de crédito que ninguém deve.
 - Despesa nova divide só entre os participantes **ativos** — no app isso mora no `buscarIdsDosParticipantesDoGrupo`, para o palpite offline bater com o que o servidor devolve. Quem foi excluído continua nas despesas antigas que já dividia.
 - `saldo = pagou − Σ fatias das despesas em que participa + acertos CONFIRMADOS que fez − acertos CONFIRMADOS que recebeu` (positivo = a receber, negativo = deve).
 - O resumo lista só os participantes **atuais** do grupo. `valorPorPessoa` é só a média para exibir ("Média por pessoa"), não entra na conta.
