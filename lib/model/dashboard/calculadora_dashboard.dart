@@ -7,7 +7,6 @@ import "package:allypay_app/model/pagamento/pagamento.dart";
 
 typedef DadosDoGrupo = ({Grupo grupo, List<Despesa> despesas, List<Pagamento> pagamentos});
 
-/// Espelha o `DashboardService` da API
 abstract final class CalculadoraDashboard {
   static const _ultimasDespesas = 5;
 

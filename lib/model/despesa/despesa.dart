@@ -58,7 +58,6 @@ class Despesa {
 
   bool get pendente => estadoSync.pendente;
 
-  /// Quem ficou de fora não deve nada desta despesa.
   bool divide(int usuarioId) => participantesIds.contains(usuarioId);
 
   /// Editar e excluir valem offline: o que exige dono é a autoria.
@@ -94,8 +93,6 @@ class Despesa {
     );
   }
 
-  /// Mesma ordem da API (`data,id` desc). Despesa pendente ainda não tem id e
-  /// é, por definição, a mais nova do dia: fica no topo.
   static int maisRecentePrimeiro(Despesa a, Despesa b) {
     final porData = b.data.compareTo(a.data);
     if (porData != 0) {

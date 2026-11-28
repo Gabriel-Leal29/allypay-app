@@ -186,7 +186,6 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Chamado pelo interceptor a cada refresh automático bem-sucedido.
   void aoRenovarSessao(Usuario usuario) {
     _usuario = usuario;
     notifyListeners();
@@ -234,8 +233,6 @@ class AuthProvider extends ChangeNotifier {
     _definirStatus(AuthStatus.unauthenticated);
   }
 
-  /// Chamado pelo interceptor quando o servidor recusa o refresh. O storage já
-  /// foi limpo lá; aqui só refletimos no estado.
   void handleSessionExpired() {
     if (_status == AuthStatus.unauthenticated) {
       return;

@@ -14,14 +14,6 @@ enum ResultadoRefresh {
   falhaDeRede,
 }
 
-/// Anexa o `Bearer` e, em 401, faz `POST /auth/refresh` e repete a requisição.
-///
-/// Detalhes que evitam laços e corridas:
-/// - rotas `/auth/**` são ignoradas, senão um 401 de senha errada no login
-///   dispararia um refresh;
-/// - `_refreshDio` não tem interceptors, então nem o refresh nem o retry
-///   reentram aqui;
-/// - o refresh é *single-flight*: vários 401 simultâneos aguardam o mesmo.
 class AuthInterceptor extends Interceptor {
   AuthInterceptor({required this.storage})
     : _refreshDio = Dio(
@@ -73,11 +65,10 @@ class AuthInterceptor extends Interceptor {
     final resultado = await _garantirRefresh();
 
     if (resultado == ResultadoRefresh.sessaoInvalida) {
-      onSessionExpired?.call();
+      onSessionExpired?.call(); // vai pra login
       return handler.next(err);
     }
 
-    // Preserva a sessão e deixa a tela mostrar o erro.
     if (resultado == ResultadoRefresh.falhaDeRede) {
       return handler.next(err);
     }

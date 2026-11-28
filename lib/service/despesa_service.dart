@@ -21,7 +21,7 @@ class DespesaService {
 
   Future<List<Despesa>> lerCache(int grupoLocal) => _despesasRepository.buscarDespesasDoGrupo(grupoLocal);
 
-  /// Uma página, para a lista que carrega aos poucos.
+  // Uma página, para a lista que carrega aos poucos.
   Future<Pagina<Despesa>> sincronizar(int grupoLocal, {int page = 0}) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
     if (idRemoto == null) {
@@ -38,7 +38,7 @@ class DespesaService {
     return pagina;
   }
 
-  /// Todas as páginas: o resumo soma tudo, e meia lista daria saldo errado.
+  // Todas as páginas: o resumo soma tudo, e meia lista daria saldo errado.
   Future<void> sincronizarTudo(int grupoLocal) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(grupoLocal);
     if (idRemoto == null) {

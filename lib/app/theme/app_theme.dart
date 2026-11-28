@@ -2,7 +2,6 @@ import "package:flutter/material.dart";
 
 import "package:allypay_app/app/theme/app_colors.dart";
 
-/// Temas claro e escuro da AllyPay (Material 3, seed âmbar).
 abstract final class AppTheme {
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(seedColor: AppColors.ambarClaro, brightness: Brightness.light).copyWith(
