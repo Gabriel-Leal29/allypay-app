@@ -29,12 +29,8 @@ class DashboardService {
     );
   }
 
-  /// A sincronização completa do app. Roda quando o Início abre, ou seja, logo
-  /// depois do login — é ela que faz o que o usuário lançou offline subir
-  /// sozinho, sem precisar abrir o grupo.
+  // sync completa do app, no inicio
   Future<DashboardResumo> sincronizar(int usuarioId) async {
-    // Os grupos vão primeiro: uma despesa lançada num grupo criado offline só
-    // tem para onde ir depois que o grupo dela ganha id no servidor.
     await _gruposService.enviarPendentes(usuarioId);
     await _gruposService.sincronizarTudo(usuarioId);
 

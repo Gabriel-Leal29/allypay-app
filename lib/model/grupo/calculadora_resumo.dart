@@ -8,11 +8,6 @@ import "package:allypay_app/model/grupo/grupo.dart";
 import "package:allypay_app/model/grupo/resumo_grupo.dart";
 import "package:allypay_app/model/pagamento/pagamento.dart";
 
-/// Refaz no app a conta que o backend faz em `SaldoCalculator`, para o resumo
-/// continuar de pé offline e já contar a despesa que ainda não subiu.
-///
-/// O rateio é **por despesa**: cada uma se divide só entre os participantes
-/// dela, então quem entrou no grupo depois não paga pelas antigas.
 abstract final class CalculadoraResumo {
   static ResumoGrupo resumo({
     required Grupo grupo,
@@ -29,8 +24,7 @@ abstract final class CalculadoraResumo {
     );
   }
 
-  /// Saldo de uma pessoa só, sem montar o resumo inteiro — é o que o dashboard
-  /// precisa de cada grupo.
+  // saldo de 1 pessoa so (dashboard usa)
   static double saldoDe({
     required int usuarioId,
     required Grupo grupo,
@@ -41,8 +35,6 @@ abstract final class CalculadoraResumo {
     return linha?.saldo ?? 0;
   }
 
-  /// Transferências mínimas, na mesma ordem do backend: credores e devedores
-  /// ordenados por id e casados dois a dois pelo menor valor.
   static List<Divida> dividas(ResumoGrupo resumo) {
     final credores = <_Conta>[];
     final devedores = <_Conta>[];
@@ -108,10 +100,6 @@ abstract final class CalculadoraResumo {
     );
   }
 
-  /// Fatia da pessoa na despesa, em centavos. Divide sempre pelos participantes
-  /// **desta** despesa. Os devedores pagam a fatia meio para cima; quem pagou
-  /// fica com o resto e absorve a diferença do arredondamento, para mais ou para
-  /// menos. Assim a soma dos saldos dá zero, igual ao `SaldoCalculator` da API.
   static int _fatiaDe(UsuarioResumo pessoa, Despesa despesa) {
     final total = Dinheiro.centavos(despesa.valor);
     final quantidade = despesa.participantesIds.length;
