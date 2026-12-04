@@ -1,8 +1,32 @@
 # AllyPay — Pendências do app
 
-Levantamento de **29/08/2026**, atualizado em **31/08/2026**.
+Levantamento de **29/08/2026**, atualizado em **18/11/2026**.
 O documento espelho, com as pendências do backend, está em
-`C:\Users\gabriel\Desktop\allypay-api\allypay-api\PENDENCIAS.md`.
+[allypay-api/PENDENCIAS.md](https://github.com/Gabriel-Leal29/allypay-api/blob/main/PENDENCIAS.md).
+
+---
+
+# ✅ Fechado: o que veio depois do perfil (set–nov/2026)
+
+Tudo rodando ponta a ponta contra a API publicada. O contrato de cada item está no CLAUDE.md.
+
+- **Esqueci minha senha** e **excluir a conta** (antes eram pendências que dependiam da API).
+  Excluir limpa todo o banco local da conta e o `AuthProvider` esquece tokens e conta salva.
+- **API em produção (Railway, HTTPS).** O `ApiConfig` aponta para ela por padrão; backend local
+  só por `--dart-define=API_BASE_URL=...`.
+- **Rateio por despesa.** Cada despesa guarda quem a divide (`despesa_participantes`), e o
+  `CalculadoraResumo` espelha a regra do `SaldoCalculator` da API, inclusive o arredondamento
+  HALF_UP por despesa.
+- **O centavo do arredondamento fica com quem pagou** (R$ 10 entre 3 → devedores 3,33, pagador
+  3,34). Antes virava crédito que ninguém devia e acumulava; agora a soma dos saldos dá zero.
+- **Cache com dono (schema v7).** `grupos.usuarioId`: duas contas no mesmo aparelho guardam
+  cópias separadas, cada uma com a sua fila offline.
+- **Convite com aceite** no lugar de "adicionar participante direto", com sininho de convite
+  pendente e a tela `/grupos/convites`. O push de convite abre essa tela.
+- **Lembrete de cobrança** (`POST /grupos/{id}/lembretes`), com a tabela `lembretes` (v8). Não é
+  offline-first, e o 429 também grava o envio.
+- **Acerto com quem excluiu a conta**: continua aparecendo enquanto houver dívida, e o servidor
+  o confirma na hora.
 
 ---
 
@@ -41,7 +65,7 @@ Decisões permanentes registradas aqui porque não dá para desfazer depois de p
 
 - **`applicationId` = `br.com.allypay.app`** (era `br.com.allypay.allypay_app`). Definitivo a
   partir da primeira publicação na Play Store. O bundle id do iOS acompanha.
-- **Chave de upload** em `C:/Users/gabriel/allypay-upload.jks`, alias `upload`. O `key.properties`
+- **Chave de upload** `allypay-upload.jks`, alias `upload`, guardada fora do repositório (o caminho fica no `key.properties`). O `key.properties`
   e o `.jks` estão fora do git; o modelo commitado é `android/key.properties.example`. Sem o
   `key.properties`, o build de release cai na chave de debug e continua funcionando.
 - **Nome "AllyPay"** em três lugares: `android:label`, `CFBundleDisplayName` e `CFBundleName`.
@@ -61,16 +85,14 @@ Duas armadilhas que custaram tempo e podem voltar:
 
 # Pendências
 
-## 1. Teste de divergência local × servidor — o de maior risco
+## 1. Teste de divergência local × servidor — ✅ coberto, com um limite
 
-O app refaz localmente o cálculo que a API faz em `SaldoCalculator`, para o resumo funcionar
-offline. Os dois batem hoje (conferido linha a linha), mas **nada garante que continuem batendo**.
-
-Casos a cobrir: divisão não exata (R$ 10,00 para 3), empate na ordenação das dívidas, e saldo
-exatamente zero. Atenção: o app conta despesas ainda pendentes de envio, então a comparação só vale
-com a fila vazia.
-
-Não depende de nenhuma feature nova. Detalhes no documento da API, item 8.
+O `CalculadoraResumo` reproduz os casos do `SaldoCalculatorTest` da API: divisão não exata (R$ 10
+e R$ 20 entre 3), sobra de várias despesas que não acumula, rateio por despesa, quem entrou depois
+e só acerto `CONFIRMADO` abatendo. O limite: são dois conjuntos de teste que **copiam** os mesmos
+números, não uma comparação automática entre os dois. Se a regra mudar de um lado, o outro só
+descobre se alguém lembrar de espelhar. E o app conta despesas ainda pendentes de envio, então a
+comparação com a API só vale com a fila vazia.
 
 ## 2. UI × protótipo
 
@@ -80,19 +102,24 @@ lista tende a ser curta — mas só dá para saber olhando.
 
 ## 3. Testes
 
-Cobertura atual: services, calculadoras, banco e 1 widget test — 62 passando. Faltam providers
-(estados de carregando e erro) e telas. O `PerfilService` e o `AuthProvider` ganharam bastante
-lógica nova e não têm teste nenhum.
+**161 passando** (`flutter test`): services, calculadoras, banco, migrações, repositories e os
+providers de convites, despesas, grupos e acertos, mais o `PerfilService`, o `LembreteService`,
+o formatter de moeda e alguns widgets.
 
-## 4. Esqueci minha senha (depende da API)
+Ainda sem teste: o `AuthProvider` (login, refresh, conta salva, exclusão de conta), os providers
+de dashboard, resumo, conexão, confirmações e detalhe do grupo, e as **telas** (só há 1 widget
+test do login e o do formulário de acerto).
 
-Ficou mais importante depois da troca de senha: **um erro de digitação na senha nova tranca a conta
-para sempre**. O formulário mitiga com o campo de confirmação, mas é mitigação. Se a API não for
-implementar, vale declarar como limitação consciente no texto do TCC.
+## 4. Push de lembrete cai na aba de sempre
 
-## 5. Excluir a conta (depende da API)
+O `TipoMensagemPush` não conhece `lembrete`, então o toque abre o grupo na aba padrão em vez do
+Resumo, que é onde a dívida aparece. Funciona pelo fallback, mas ninguém escolheu esse destino.
 
-Exigência da Play Store se for publicado. Ver documento da API, item 7.
+## 5. Fora de código
+
+- **Página web pública de exclusão de conta**, exigida pela Play Store para publicar (item 6 do
+  documento da API).
+- **Push no iOS**: só Android por enquanto (`google-services.json` / `firebase_options.dart`).
 
 ---
 
