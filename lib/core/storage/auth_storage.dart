@@ -47,7 +47,6 @@ class AuthStorage {
     }
   }
 
-  /// No start do app: tenta recarregar uma sessão persistida.
   Future<String?> restaurarSessaoPersistida() async {
     final refresh = await _secure.read(key: _kRefresh);
     if (refresh == null) {

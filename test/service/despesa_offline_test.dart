@@ -37,7 +37,7 @@ class _DespesaApiFake extends DespesaApi {
   List<Despesa> naListagem = const [];
   int proximoId = 100;
 
-  /// A foto que o servidor tira no POST — pode divergir do palpite local.
+  // A foto que o servidor tira no POST — pode divergir do palpite local.
   List<int> participantesDoServidor = const [7];
 
   @override

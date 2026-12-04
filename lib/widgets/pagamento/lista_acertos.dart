@@ -3,7 +3,6 @@ import "package:flutter/material.dart";
 import "package:allypay_app/model/pagamento/pagamento.dart";
 import "package:allypay_app/widgets/pagamento/item_pagamento.dart";
 
-/// Lista paginada de acertos do grupo.
 class ListaAcertos extends StatelessWidget {
   const ListaAcertos({
     super.key,
@@ -29,7 +28,7 @@ class ListaAcertos extends StatelessWidget {
   final ValueChanged<Pagamento>? aoConfirmar;
   final ValueChanged<Pagamento>? aoRejeitar;
 
-  /// Qual acerto está com a decisão em voo — só ele mostra o spinner.
+  // Qual acerto está com a decisão em voo — só ele mostra o spinner.
   final int? decidindoIdLocal;
 
   @override

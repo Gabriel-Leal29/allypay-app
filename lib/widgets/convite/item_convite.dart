@@ -4,7 +4,6 @@ import "package:allypay_app/core/utils/formatters.dart";
 import "package:allypay_app/model/convite/convite.dart";
 import "package:allypay_app/widgets/avatar_iniciais.dart";
 
-/// Um convite esperando resposta: quem chamou, para qual grupo e as duas saídas.
 class ItemConvite extends StatelessWidget {
   const ItemConvite({
     super.key,

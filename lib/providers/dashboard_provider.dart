@@ -19,7 +19,6 @@ class DashboardProvider extends ChangeNotifier {
   DashboardStatus get status => _status;
   DashboardResumo? get resumo => _resumo;
 
-  /// A falha inteira, não só o texto: a tela decide pelo `tipo`.
   ApiException? get erro => _erro;
 
   Future<void> carregar() async {
@@ -41,8 +40,8 @@ class DashboardProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Não passa por "carregando": o RefreshIndicator já mostra o progresso e os
-  /// números atuais continuam na tela.
+  // Não passa por "carregando": o RefreshIndicator já mostra o progresso e os
+  // números atuais continuam na tela.
   Future<void> atualizar() async {
     try {
       _resumo = await _dashboardService.sincronizar(usuarioId);
@@ -58,8 +57,8 @@ class DashboardProvider extends ChangeNotifier {
     }
   }
 
-  /// Outra tela mexeu em despesa ou acerto. Não vai à rede: a alteração já está
-  /// no banco local, e sincronizar tudo é caro demais a cada lançamento.
+  // Outra tela mexeu em despesa ou acerto. Não vai à rede: a alteração já está
+  // no banco local, e sincronizar tudo é caro demais a cada lançamento.
   void atualizarEmSegundoPlano() {
     _recalcular().catchError((Object erro) => debugPrint("Dashboard não recalculou: $erro"));
   }

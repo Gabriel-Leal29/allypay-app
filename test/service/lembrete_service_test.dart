@@ -19,7 +19,7 @@ class _LembreteApiFake extends LembreteApi {
 
   ApiException? falha;
 
-  /// Os pares (grupo remoto, devedor) que chegaram ao servidor.
+  // Os pares (grupo remoto, devedor) que chegaram ao servidor.
   final List<(int, int)> enviados = [];
 
   @override

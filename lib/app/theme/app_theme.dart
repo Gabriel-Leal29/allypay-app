@@ -83,8 +83,8 @@ abstract final class AppTheme {
     return tema.copyWith(snackBarTheme: _snackBar(tema));
   }
 
-  /// Escuro: superfície elevada, em vez do bloco claro do padrão invertido do
-  /// Material 3. Claro: o invertido já contrasta com o fundo off-white.
+  // Escuro: superfície elevada, em vez do bloco claro do padrão invertido do
+  // Material 3. Claro: o invertido já contrasta com o fundo off-white.
   static SnackBarThemeData _snackBar(ThemeData tema) {
     final scheme = tema.colorScheme;
     final escuro = scheme.brightness == Brightness.dark;

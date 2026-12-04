@@ -23,9 +23,9 @@ class PerfilScreen extends StatefulWidget {
 class _PerfilScreenState extends State<PerfilScreen> {
   bool _enviandoFoto = false;
 
-  /// Alterar dados do usuário exige rede (decisão do projeto): o perfil não
-  /// entra na fila de sincronização. O aviso vem antes de abrir o formulário
-  /// para o usuário não digitar à toa.
+  // Alterar dados do usuário exige rede (decisão do projeto): o perfil não
+  // entra na fila de sincronização. O aviso vem antes de abrir o formulário
+  // para o usuário não digitar à toa.
   bool _bloqueadoOffline() {
     if (!context.read<ConexaoProvider>().offline) {
       return false;
@@ -57,9 +57,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
     }
   }
 
-  /// A API revoga todas as sessões ao trocar a senha. O access token ainda
-  /// valeria por até 1h, então sem deslogar aqui o usuário seria expulso de
-  /// surpresa no meio do uso. Avisamos primeiro, deslogamos depois.
+  // A API revoga todas as sessões ao trocar a senha. O access token ainda
+  // valeria por até 1h, então sem deslogar aqui o usuário seria expulso de
+  // surpresa no meio do uso. Avisamos primeiro, deslogamos depois.
   Future<void> _trocarSenha() async {
     if (_bloqueadoOffline()) {
       return;

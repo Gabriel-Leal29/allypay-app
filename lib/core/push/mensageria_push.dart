@@ -1,13 +1,10 @@
 import "package:allypay_app/model/notificacao/mensagem_push.dart";
 
-/// O que o app usa do FCM. Fica atrás desta interface para o service não
-/// conhecer o SDK, como acontece com Dio e drift.
 abstract interface class MensageriaPush {
   Future<void> pedirPermissao();
 
   Future<String?> obterToken();
 
-  /// Invalida o token no próprio FCM, sem precisar da API.
   Future<void> invalidarToken();
 
   Stream<String> get tokenRenovado;
@@ -16,11 +13,9 @@ abstract interface class MensageriaPush {
 
   Stream<MensagemPush> get toquesComAppEmSegundoPlano;
 
-  /// A notificação tocada que abriu o app fechado, se houver.
   Future<MensagemPush?> obterMensagemQueAbriuOApp();
 }
 
-/// Push desligado: usado no teste e quando o Firebase não sobe.
 class MensageriaDesligada implements MensageriaPush {
   const MensageriaDesligada();
 

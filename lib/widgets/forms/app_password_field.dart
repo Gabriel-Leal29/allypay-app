@@ -16,8 +16,8 @@ class AppPasswordField extends StatefulWidget {
     this.enabled = true,
   });
 
-  /// Preset de senha nova (cadastro): já cobra o mínimo de 6 caracteres que a
-  /// API exige.
+  // Preset de senha nova (cadastro): já cobra o mínimo de 6 caracteres que a
+  // API exige.
   const AppPasswordField.nova({
     super.key,
     this.controller,

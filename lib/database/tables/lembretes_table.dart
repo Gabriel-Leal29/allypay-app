@@ -2,8 +2,6 @@ import "package:drift/drift.dart";
 
 import "package:allypay_app/database/tables/grupos_table.dart";
 
-/// Quando cada devedor foi lembrado pela última vez. Quem lembrou é o dono da
-/// linha do grupo, então o par já é por conta.
 @DataClassName("LembreteLinha")
 class Lembretes extends Table {
   IntColumn get grupoLocal => integer().references(Grupos, #idLocal, onDelete: KeyAction.cascade)();

@@ -39,7 +39,7 @@ enum _AcaoGrupo { renomear, excluir, sair }
 class GrupoDetalheScreen extends StatefulWidget {
   const GrupoDetalheScreen({super.key, this.aba});
 
-  /// `?aba=` da URL: o push abre direto na aba do que avisou. Null é a de sempre.
+  // `?aba=` da URL: o push abre direto na aba do que avisou. Null é a de sempre.
   final String? aba;
 
   @override
@@ -58,7 +58,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
 
   late int _abaAtual = _abas.index;
 
-  /// Qual acerto está com a decisão em voo, para o card certo mostrar o spinner.
+  // Qual acerto está com a decisão em voo, para o card certo mostrar o spinner.
   int? _decidindoIdLocal;
 
   StreamSubscription<int>? _novidades;
@@ -309,7 +309,7 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     }
   }
 
-  /// Vem do FAB (em branco) ou de uma dívida do resumo (já preenchido).
+  // Vem do FAB (em branco) ou de uma dívida do resumo (já preenchido).
   Future<void> _registrarAcerto({Divida? divida}) async {
     final usuarioId = context.read<AuthProvider>().usuario?.id;
     final grupo = context.read<GrupoDetalheProvider>().grupo;
@@ -595,8 +595,8 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     await _sairDaTela(grupo, () => context.read<GrupoDetalheProvider>().excluir());
   }
 
-  /// Ações que terminam com o grupo fora da lista: some da lista, atualiza o
-  /// Início e volta — a tela de detalhe não faz mais sentido.
+  // Ações que terminam com o grupo fora da lista: some da lista, atualiza o
+  // Início e volta — a tela de detalhe não faz mais sentido.
   Future<void> _sairDaTela(Grupo grupo, Future<void> Function() acao) async {
     final grupos = context.read<GruposProvider>();
     final dashboard = context.read<DashboardProvider>();
@@ -615,8 +615,8 @@ class _GrupoDetalheScreenState extends State<GrupoDetalheScreen> with SingleTick
     }
   }
 
-  /// Toda alteração aqui mexe na lista de grupos, no rateio e nos números do
-  /// Início — quem entra ou sai muda o valor por pessoa.
+  // Toda alteração aqui mexe na lista de grupos, no rateio e nos números do
+  // Início — quem entra ou sai muda o valor por pessoa.
   void _refletirAlteracao() {
     final atualizado = context.read<GrupoDetalheProvider>().grupo;
     if (atualizado != null) {
@@ -686,7 +686,6 @@ class _Abas extends StatelessWidget implements PreferredSizeWidget {
 
   final TabController controller;
 
-  /// Quantos acertos deste grupo esperam a decisão do usuário.
   final int acertosAguardando;
 
   @override

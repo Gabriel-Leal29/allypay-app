@@ -4,12 +4,9 @@ import "package:allypay_app/core/network/api_exception.dart";
 import "package:allypay_app/widgets/error_message.dart";
 import "package:allypay_app/widgets/forms/app_text_field.dart";
 
-/// Bottom-sheet de **um campo de texto** — nome do grupo, e-mail de
-/// participante, e o que mais vier com essa cara.
-///
-/// O sheet é dono do próprio progresso e do próprio erro: ele só fecha quando a
-/// ação dá certo. Se fechasse antes, o erro apareceria numa tela onde o usuário
-/// já não tem o campo para corrigir.
+// O sheet é dono do próprio progresso e do próprio erro: ele só fecha quando a
+// ação dá certo. Se fechasse antes, o erro apareceria numa tela onde o usuário
+// já não tem o campo para corrigir.
 class FormTextoSheet extends StatefulWidget {
   const FormTextoSheet({
     super.key,
@@ -33,10 +30,10 @@ class FormTextoSheet extends StatefulWidget {
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
 
-  /// Ação que pode falhar — deve lançar [ApiException] como o resto do app.
+  // Ação que pode falhar — deve lançar [ApiException] como o resto do app.
   final Future<void> Function(String valor) aoConfirmar;
 
-  /// Abre o sheet. Devolve `true` quando a ação foi concluída.
+  // Abre o sheet. Devolve `true` quando a ação foi concluída.
   static Future<bool?> mostrar(
     BuildContext context, {
     required String titulo,

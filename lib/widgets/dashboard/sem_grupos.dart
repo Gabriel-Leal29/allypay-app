@@ -4,8 +4,6 @@ import "package:go_router/go_router.dart";
 import "package:allypay_app/app/router.dart";
 import "package:allypay_app/widgets/empty_state.dart";
 
-/// Usuário sem nenhum grupo. O `SliverFillRemaining` centraliza o conteúdo e
-/// ainda deixa o pull-to-refresh funcionar.
 class SemGrupos extends StatelessWidget {
   const SemGrupos({super.key});
 

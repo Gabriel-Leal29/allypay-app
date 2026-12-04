@@ -10,8 +10,6 @@ import "package:allypay_app/widgets/error_message.dart";
 import "package:allypay_app/widgets/forms/app_password_field.dart";
 import "package:allypay_app/widgets/forms/app_text_field.dart";
 
-/// Cadastro: nome, e-mail e senha. Em caso de sucesso o usuário já entra —
-/// quem cuida disso é o [AuthProvider.cadastrar].
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 

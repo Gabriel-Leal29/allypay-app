@@ -8,7 +8,7 @@ abstract final class Validators {
     return (valor?.trim().isEmpty ?? true) ? mensagem : null;
   }
 
-  /// Espelha o `@Positive` do back — barra aqui o que ele recusaria com 400.
+  // Espelha o `@Positive` do back — barra aqui o que ele recusaria com 400.
   static String? valorMonetario(String? texto) {
     final valor = Formatters.valorDeTexto(texto ?? "");
     if (valor == null) {
@@ -49,7 +49,7 @@ abstract final class Validators {
     return null;
   }
 
-  /// Mesma mensagem do `@NotBlank` do back na troca de senha.
+  // Mesma mensagem do `@NotBlank` do back na troca de senha.
   static String? senhaAtual(String? valor) {
     if (valor == null || valor.isEmpty) {
       return "A senha atual é obrigatória.";

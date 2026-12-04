@@ -20,7 +20,7 @@ class _PagamentoApiFake extends PagamentoApi {
 
   List<Pagamento> resposta = const [];
 
-  /// Quando preenchido, cada item é uma página e `resposta` é ignorada.
+  // Quando preenchido, cada item é uma página e `resposta` é ignorada.
   List<List<Pagamento>>? paginas;
 
   @override

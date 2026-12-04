@@ -14,13 +14,13 @@ class GrupoService {
   final GrupoApi _grupoApi;
   final GrupoRepository _gruposRepository;
 
-  /// O `usuarioId` atravessa a camada porque o cache é por conta: o aparelho
-  /// pode guardar o grupo de mais de uma pessoa ao mesmo tempo.
+  // O `usuarioId` atravessa a camada porque o cache é por conta: o aparelho
+  // pode guardar o grupo de mais de uma pessoa ao mesmo tempo.
   Future<List<Grupo>> lerCache(int usuarioId) => _gruposRepository.buscarGrupos(usuarioId);
 
   Future<Grupo?> lerCachePorId(int idLocal) => _gruposRepository.buscarGrupoPorIdLocal(idLocal);
 
-  /// Uma página, para a lista que carrega aos poucos.
+  // Uma página, para a lista que carrega aos poucos.
   Future<Pagina<Grupo>> sincronizar(int usuarioId, {int page = 0}) async {
     final noCache = await _gruposRepository.buscarIdsRemotosDosGrupos(usuarioId);
     final pagina = await _baixarPaginaESalvar(page, usuarioId);
@@ -31,7 +31,7 @@ class GrupoService {
     return pagina;
   }
 
-  /// Todas as páginas: o dashboard soma os saldos de todos os grupos.
+  // Todas as páginas: o dashboard soma os saldos de todos os grupos.
   Future<void> sincronizarTudo(int usuarioId) async {
     // Lido antes de baixar: o que entrar no cache durante a sincronização não
     // corre o risco de ser apagado por não estar nas páginas já baixadas.
@@ -52,7 +52,7 @@ class GrupoService {
     }
   }
 
-  /// Grupo que ainda não subiu não tem o que buscar: devolve o que está local.
+  // Grupo que ainda não subiu não tem o que buscar: devolve o que está local.
   Future<Grupo?> sincronizarUm(int idLocal) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(idLocal);
     if (idRemoto == null) {
@@ -64,8 +64,8 @@ class GrupoService {
     return salvo ?? await lerCachePorId(idLocal);
   }
 
-  /// Grupo que ainda não está no aparelho (quem acabou de ser adicionado) é
-  /// baixado na hora, para o push ter para onde levar.
+  // Grupo que ainda não está no aparelho (quem acabou de ser adicionado) é
+  // baixado na hora, para o push ter para onde levar.
   Future<int?> sincronizarIdLocal(int idRemoto, int usuarioId) async {
     final local = await _gruposRepository.buscarIdLocalDoGrupo(idRemoto, usuarioId);
     if (local != null) {
@@ -121,7 +121,7 @@ class GrupoService {
     return salvo ?? await _exigirCache(idLocal);
   }
 
-  /// Grupo que nunca subiu morre no aparelho, com o que estava dentro dele.
+  // Grupo que nunca subiu morre no aparelho, com o que estava dentro dele.
   Future<void> excluir(int idLocal) async {
     final idRemoto = await _gruposRepository.buscarIdRemotoDoGrupo(idLocal);
     if (idRemoto != null) {
@@ -130,11 +130,11 @@ class GrupoService {
     await _gruposRepository.apagarGrupoComFilhos(idLocal);
   }
 
-  /// As despesas e acertos do grupo esperam por este momento: sem id remoto,
-  /// eles não têm para onde ir.
-  ///
-  /// Diferente de despesa e acerto, aqui nunca devolve null: grupo não tem fila
-  /// de exclusão, então a linha não some no meio do envio.
+  // As despesas e acertos do grupo esperam por este momento: sem id remoto,
+  // eles não têm para onde ir.
+  //
+  // Diferente de despesa e acerto, aqui nunca devolve null: grupo não tem fila
+  // de exclusão, então a linha não some no meio do envio.
   Future<Grupo> enviarPendente(Grupo grupo) async {
     if (!grupo.pendente || grupo.id != null) {
       return grupo;
@@ -144,8 +144,8 @@ class GrupoService {
     return _gruposRepository.marcarGrupoSincronizado(grupo, criado);
   }
 
-  /// Para quem só tem o id em mãos — a tela, que segura um objeto que já pode
-  /// ter envelhecido.
+  // Para quem só tem o id em mãos — a tela, que segura um objeto que já pode
+  // ter envelhecido.
   Future<Grupo?> enviarPendentePorId(int idLocal) async {
     final grupo = await _gruposRepository.buscarGrupoPorIdLocal(idLocal);
     if (grupo == null) {

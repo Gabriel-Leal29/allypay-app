@@ -15,15 +15,13 @@ import "package:allypay_app/widgets/erro_carregamento.dart";
 import "package:allypay_app/widgets/resumo/item_divida.dart";
 import "package:allypay_app/widgets/resumo/item_saldo.dart";
 
-/// Aba "Resumo": totais, saldo de cada participante e quem paga quem para
-/// zerar tudo.
 class AbaResumo extends StatelessWidget {
   const AbaResumo({super.key, required this.usuarioId, required this.aoLancarDespesa, this.aoAcertar});
 
   final int? usuarioId;
   final VoidCallback aoLancarDespesa;
 
-  /// Null enquanto a tela não sabe registrar acerto.
+  // Null enquanto a tela não sabe registrar acerto.
   final ValueChanged<Divida>? aoAcertar;
 
   @override
@@ -87,8 +85,8 @@ class _Conteudo extends StatelessWidget {
   final VoidCallback aoLancarDespesa;
   final ValueChanged<Divida>? aoAcertar;
 
-  /// Conta excluída não tem para onde receber push, e lembrar a si mesmo não
-  /// existe. O resto da regra é o `devedoresDe`.
+  // Conta excluída não tem para onde receber push, e lembrar a si mesmo não
+  // existe. O resto da regra é o `devedoresDe`.
   bool _podeLembrar(UsuarioResumo pessoa, Set<int> meusDevedores) =>
       pessoa.ativo && pessoa.id != usuarioId && meusDevedores.contains(pessoa.id);
 
@@ -259,8 +257,6 @@ class _SemRateio extends StatelessWidget {
   }
 }
 
-/// Explica por que os saldos podem não bater com o que já foi pago: acerto só
-/// entra na conta depois que o recebedor confirma.
 class _AvisoNaoContabilizados extends StatelessWidget {
   const _AvisoNaoContabilizados({required this.quantidade});
 

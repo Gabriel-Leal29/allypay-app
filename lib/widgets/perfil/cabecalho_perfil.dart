@@ -9,7 +9,7 @@ class CabecalhoPerfil extends StatelessWidget {
   final Usuario? usuario;
   final bool enviandoFoto;
 
-  /// Tocar no avatar abre as ações da foto — o mesmo que o item da lista faz.
+  // Tocar no avatar abre as ações da foto — o mesmo que o item da lista faz.
   final VoidCallback? aoTocarNaFoto;
 
   @override

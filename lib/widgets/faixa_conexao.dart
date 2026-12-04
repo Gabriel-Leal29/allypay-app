@@ -3,8 +3,6 @@ import "package:provider/provider.dart";
 
 import "package:allypay_app/providers/conexao_provider.dart";
 
-/// Faixa fina no topo do app: diz que está offline e quantos lançamentos ainda
-/// esperam para subir. Some sozinha quando não há nada a avisar.
 class FaixaConexao extends StatelessWidget {
   const FaixaConexao({super.key});
 

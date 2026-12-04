@@ -14,8 +14,8 @@ class PagamentosProvider extends ChangeNotifier {
   final PagamentoService _pagamentoService;
   final int grupoId;
 
-  /// Quem paga é sempre o usuário logado; offline não há servidor para dizer
-  /// isso.
+  // Quem paga é sempre o usuário logado; offline não há servidor para dizer
+  // isso.
   final UsuarioResumo pagador;
 
   PagamentosStatus _status = PagamentosStatus.carregando;
@@ -31,13 +31,12 @@ class PagamentosProvider extends ChangeNotifier {
   bool get carregandoMais => _carregandoMais;
   bool get temMais => _proximaPagina != null;
 
-  /// Quantos acertos deste grupo esperam a decisão do usuário
   int aguardandoDecisaoDe(int? usuarioId) => _pagamentos.where((p) => p.podeDecidirRecebimento(usuarioId)).length;
 
   int get naoContabilizados =>
       _pagamentos.where((p) => p.id != null && p.status == StatusPagamento.aguardandoConfirmacao).length;
 
-  /// Cache primeiro, rede depois — a falha só ocupa a tela sem nada em cache.
+  // Cache primeiro, rede depois — a falha só ocupa a tela sem nada em cache.
   Future<void> carregar() async {
     _status = PagamentosStatus.carregando;
     _erro = null;
@@ -60,7 +59,7 @@ class PagamentosProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Pull-to-refresh: baixa a lista inteira e a falha sobe para a tela.
+  // Pull-to-refresh: baixa a lista inteira e a falha sobe para a tela.
   Future<void> atualizar() async {
     try {
       await _sincronizarTudo();
@@ -113,8 +112,8 @@ class PagamentosProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Decisão do recebedor. Vale offline: o saldo já abate e a linha fica na
-  /// fila; se o servidor recusar depois, o service desfaz.
+  // Decisão do recebedor. Vale offline: o saldo já abate e a linha fica na
+  // fila; se o servidor recusar depois, o service desfaz.
   Future<void> confirmarPagamento(Pagamento pagamento) => _decidirStatusPagamento(pagamento, confirmou: true);
 
   Future<void> rejeitarPagamento(Pagamento pagamento) => _decidirStatusPagamento(pagamento, confirmou: false);
@@ -137,7 +136,6 @@ class PagamentosProvider extends ChangeNotifier {
     }
   }
 
-  /// Reenvio manual de um acerto que ficou para trás.
   Future<void> reenviar(Pagamento pagamento) async {
     final idLocal = pagamento.idLocal;
     if (idLocal == null) {
@@ -151,7 +149,7 @@ class PagamentosProvider extends ChangeNotifier {
     }
   }
 
-  /// Novidade chegou por push e já está no cache. Não vai à rede.
+  // Novidade chegou por push e já está no cache. Não vai à rede.
   void atualizarEmSegundoPlano() {
     _recarregarDoBanco().catchError((Object erro) => debugPrint("Acertos não recarregaram: $erro"));
   }
@@ -161,8 +159,8 @@ class PagamentosProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Abrir a aba traz uma página só: ela precisa pintar rápido e o resto vem no
-  /// rolar da lista.
+  // Abrir a aba traz uma página só: ela precisa pintar rápido e o resto vem no
+  // rolar da lista.
   Future<void> _sincronizarPrimeiraPagina() async {
     // Sobe o pendente antes de baixar, senão a lista nova chegaria sem o acerto
     // que o usuário registrou offline.
@@ -171,9 +169,9 @@ class PagamentosProvider extends ChangeNotifier {
     await _lerDoBanco();
   }
 
-  /// Atualizar baixa todas as páginas: só com a lista inteira vista o que foi
-  /// estornado no servidor sai do cache. Com tudo baixado não sobra o que
-  /// carregar.
+  // Atualizar baixa todas as páginas: só com a lista inteira vista o que foi
+  // estornado no servidor sai do cache. Com tudo baixado não sobra o que
+  // carregar.
   Future<void> _sincronizarTudo() async {
     await _pagamentoService.enviarPendentes(grupoId);
     await _pagamentoService.sincronizarTudo(grupoId);

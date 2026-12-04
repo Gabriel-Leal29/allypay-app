@@ -8,8 +8,6 @@ import "package:allypay_app/service/despesa_service.dart";
 import "package:allypay_app/service/grupo_service.dart";
 import "package:allypay_app/service/pagamento_service.dart";
 
-/// Quando o aparelho entra e sai da lista de envio do backend, e como uma
-/// notificação vira um grupo do cache.
 class NotificacaoService {
   const NotificacaoService(
     this._mensageria,
@@ -25,7 +23,7 @@ class NotificacaoService {
   final DespesaService _despesaService;
   final PagamentoService _pagamentoService;
 
-  /// Roda a cada entrada
+  // Roda a cada entrada
   Future<void> registrarAparelho() async {
     await _mensageria.pedirPermissao();
     final token = await _mensageria.obterToken();
@@ -48,8 +46,8 @@ class NotificacaoService {
 
   Future<void> esquecerAparelho() => _mensageria.invalidarToken();
 
-  /// O push chega com o id do servidor; o grupo procurado é o da conta que
-  /// está no aparelho agora.
+  // O push chega com o id do servidor; o grupo procurado é o da conta que
+  // está no aparelho agora.
   Future<int?> sincronizarGrupoDaMensagem(MensagemPush mensagem, int usuarioId) async {
     final remoto = mensagem.grupoRemoto;
     return remoto == null ? null : _grupoService.sincronizarIdLocal(remoto, usuarioId);

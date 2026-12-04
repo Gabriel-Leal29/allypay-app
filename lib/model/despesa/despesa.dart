@@ -4,7 +4,7 @@ import "package:allypay_app/model/auth/usuario_resumo.dart";
 import "package:allypay_app/model/despesa/categoria.dart";
 import "package:allypay_app/model/sync/estado_sync.dart";
 
-/// Sentinela do [Despesa.copyWith]: separa "não passei" de "passei null".
+// Sentinela do [Despesa.copyWith]: separa "não passei" de "passei null".
 const Object _naoInformada = Object();
 
 class Despesa {
@@ -24,10 +24,10 @@ class Despesa {
     this.chaveIdempotencia,
   });
 
-  /// Id no servidor. Null enquanto a despesa não subiu.
+  // Id no servidor. Null enquanto a despesa não subiu.
   final int? id;
 
-  /// Id no banco do aparelho. Null só entre ler o JSON da API e gravar a linha.
+  // Id no banco do aparelho. Null só entre ler o JSON da API e gravar a linha.
   final int? idLocal;
 
   final String descricao;
@@ -36,35 +36,32 @@ class Despesa {
 
   final Categoria? categoria;
 
-  /// Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
+  // Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
   final int? grupoId;
 
-  /// Id do grupo no aparelho — é por ele que o envio descobre para qual grupo
-  /// a despesa vai, mesmo que o grupo ainda não exista na API.
+  // Id do grupo no aparelho — é por ele que o envio descobre para qual grupo
+  // a despesa vai, mesmo que o grupo ainda não exista na API.
   final int? grupoLocal;
   final String grupoNome;
   final UsuarioResumo pagoPor;
 
-  /// Quem divide **esta** despesa
+  // Quem divide **esta** despesa
   final List<int> participantesIds;
 
   final EstadoSync estadoSync;
 
-  /// Vai no header `Idempotency-Key` quando esta despesa subir.
+  // Vai no header `Idempotency-Key` quando esta despesa subir.
   final String? chaveIdempotencia;
 
-  /// Categoria para exibir — cai em "Outros 📦" quando não há uma.
   Categoria get categoriaExibida => categoria ?? Categoria.outros;
 
   bool get pendente => estadoSync.pendente;
 
   bool divide(int usuarioId) => participantesIds.contains(usuarioId);
 
-  /// Editar e excluir valem offline: o que exige dono é a autoria.
+  // Editar e excluir valem offline: o que exige dono é a autoria.
   bool podeEditar(int? usuarioId) => idLocal != null && pagoPor.id == usuarioId;
 
-  /// Só os campos que uma escrita muda. O resto é identidade da linha e não
-  /// muda depois que ela nasce.
   Despesa copyWith({
     int? id,
     String? descricao,

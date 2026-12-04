@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "package:allypay_app/widgets/empty_state.dart";
 
-/// Lista de grupos vazia. Rolável para o pull-to-refresh continuar valendo.
+// Rolável para o pull-to-refresh continuar valendo.
 class NenhumGrupo extends StatelessWidget {
   const NenhumGrupo({super.key, required this.aoCriar});
 

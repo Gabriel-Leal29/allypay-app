@@ -12,7 +12,7 @@ import "package:allypay_app/model/sync/estado_sync.dart";
 import "package:allypay_app/service/grupo_service.dart";
 import "package:allypay_app/service/api/grupo_api.dart";
 
-/// Quem está logado no aparelho: o cache é por conta.
+// Quem está logado no aparelho: o cache é por conta.
 const _usuarioLogado = 7;
 
 class _GrupoApiFake extends GrupoApi {
@@ -21,7 +21,7 @@ class _GrupoApiFake extends GrupoApi {
   List<Grupo> resposta = const [];
   Object? falha;
 
-  /// Quando preenchido, cada item é uma página e `resposta` é ignorada.
+  // Quando preenchido, cada item é uma página e `resposta` é ignorada.
   List<List<Grupo>>? paginas;
 
   @override

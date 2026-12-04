@@ -21,12 +21,10 @@ class GrupoDetalheProvider extends ChangeNotifier {
   Grupo? get grupo => _grupo;
   ApiException? get erro => _erro;
 
-  /// Escrita em andamento: a tela desabilita os botões para não disparar duas
-  /// vezes.
   bool get emAcao => _emAcao;
 
-  /// Cache primeiro: sem isso, a tela inteira (e as abas com dado em cache)
-  /// morre no erro de rede.
+  // Cache primeiro: sem isso, a tela inteira (e as abas com dado em cache)
+  // morre no erro de rede.
   Future<void> carregar() async {
     _status = GrupoDetalheStatus.carregando;
     _erro = null;
@@ -80,7 +78,7 @@ class GrupoDetalheProvider extends ChangeNotifier {
   Future<void> removerParticipante(int usuarioId) =>
       _aplicar(() => _grupoService.removerParticipante(grupoId, usuarioId));
 
-  /// `DELETE` é o único que não devolve grupo: depois dele não há mais tela.
+  // `DELETE` é o único que não devolve grupo: depois dele não há mais tela.
   Future<void> excluir() async {
     _emAcao = true;
     notifyListeners();
@@ -92,8 +90,8 @@ class GrupoDetalheProvider extends ChangeNotifier {
     }
   }
 
-  /// Renomear e mexer em participante devolvem o grupo **já atualizado** —
-  /// basta trocar o que está em memória, sem um GET depois.
+  // Renomear e mexer em participante devolvem o grupo **já atualizado** —
+  // basta trocar o que está em memória, sem um GET depois.
   Future<void> _aplicar(Future<Grupo> Function() acao) async {
     _emAcao = true;
     notifyListeners();

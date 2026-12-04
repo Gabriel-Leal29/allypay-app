@@ -12,12 +12,11 @@ class ItemGrupo extends StatelessWidget {
   final Grupo grupo;
   final int? usuarioId;
 
-  /// Saldo do usuário neste grupo. `null` enquanto a conta não terminou.
+  // Saldo do usuário neste grupo. `null` enquanto a conta não terminou.
   final double? saldo;
 
   final VoidCallback? onTap;
 
-  /// Tentar subir de novo este grupo. Só aparece quando ele está pendente.
   final VoidCallback? aoReenviar;
 
   @override
@@ -85,7 +84,6 @@ class ItemGrupo extends StatelessWidget {
   }
 }
 
-/// Quanto você tem a receber ou a pagar neste grupo.
 class _ChipSaldo extends StatelessWidget {
   const _ChipSaldo({required this.saldo});
 

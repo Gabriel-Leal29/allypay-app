@@ -4,15 +4,13 @@ import "package:allypay_app/app/theme/app_colors.dart";
 import "package:allypay_app/core/utils/formatters.dart";
 import "package:allypay_app/model/grupo/divida.dart";
 
-/// Uma transferência sugerida: "Você paga Bruna R$ 30,00". O botão de acertar
-/// só existe quando o devedor é o usuário logado.
 class ItemDivida extends StatelessWidget {
   const ItemDivida({super.key, required this.divida, required this.usuarioId, this.aoAcertar});
 
   final Divida divida;
   final int? usuarioId;
 
-  /// Null quando a dívida não é sua para pagar.
+  // Null quando a dívida não é sua para pagar.
   final VoidCallback? aoAcertar;
 
   @override

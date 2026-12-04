@@ -5,7 +5,7 @@ import "package:allypay_app/core/utils/formatters.dart";
 class CampoData extends StatelessWidget {
   const CampoData({super.key, required this.data, required this.aoTocar});
 
-  /// `null` = nenhuma data escolhida ainda.
+  // `null` = nenhuma data escolhida ainda.
   final DateTime? data;
 
   final VoidCallback aoTocar;
