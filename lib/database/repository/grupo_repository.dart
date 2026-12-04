@@ -10,7 +10,7 @@ class GrupoRepository {
 
   final AppDatabase _db;
 
-  /// Exclusão pendente fica de fora: para o usuário o grupo já sumiu.
+  // Exclusão pendente fica de fora: para o usuário o grupo já sumiu.
   Future<List<Grupo>> buscarGrupos(int usuarioId) async {
     final linhas =
         await (_db.select(_db.grupos)
@@ -62,8 +62,6 @@ class GrupoRepository {
     return _paraModelo(linha, await _buscarParticipantes(idLocal));
   }
 
-  /// Id do grupo no servidor, ou `null` se ele ainda não subiu. É o que os
-  /// outros services consultam para saber se já existe URL para onde mandar.
   Future<int?> buscarIdRemotoDoGrupo(int idLocal) async => (await _linha(idLocal))?.idRemoto;
 
   Future<List<int>> buscarIdsDosParticipantesDoGrupo(int grupoLocal) async {
@@ -73,7 +71,6 @@ class GrupoRepository {
     return [for (final linha in linhas) linha.usuarioId];
   }
 
-  /// O caminho inverso: o push chega com o id do servidor.
   Future<int?> buscarIdLocalDoGrupo(int idRemoto, int usuarioId) async {
     final linha = await (_db.select(
       _db.grupos,
@@ -88,7 +85,7 @@ class GrupoRepository {
     return {for (final linha in linhas) linha.idRemoto!};
   }
 
-  /// Quem cria já entra como participante — é o que a API faz do lado dela.
+  // Quem cria já entra como participante — é o que a API faz do lado dela.
   Future<Grupo> salvarCriacaoDoGrupo({
     required String nomeGrupo,
     required UsuarioResumo dono,
@@ -159,9 +156,9 @@ class GrupoRepository {
     );
   }
 
-  /// O nome do usuário está copiado em `participantes` e no dono do grupo.
-  /// Reescreve as duas quando ele se renomeia, para o cache não exibir o nome
-  /// antigo até a próxima sincronização.
+  // O nome do usuário está copiado em `participantes` e no dono do grupo.
+  // Reescreve as duas quando ele se renomeia, para o cache não exibir o nome
+  // antigo até a próxima sincronização.
   Future<void> salvarNomeDoUsuarioNosGrupos(int usuarioId, String nome) async {
     await (_db.update(
       _db.participantes,
@@ -178,9 +175,9 @@ class GrupoRepository {
     )..where((p) => p.usuarioId.equals(usuarioId))).write(ParticipantesCompanion(fotoUrl: Value(fotoUrl)));
   }
 
-  /// Apaga o grupo e tudo que pendurava nele. Despesas e acertos não têm chave
-  /// estrangeira de propósito — para nunca bloquear o que o usuário escreveu —
-  /// então a limpeza é explícita.
+  // Apaga o grupo e tudo que pendurava nele. Despesas e acertos não têm chave
+  // estrangeira de propósito — para nunca bloquear o que o usuário escreveu —
+  // então a limpeza é explícita.
   Future<void> apagarGrupoComFilhos(int idLocal) {
     return _db.transaction(() async {
       await (_db.delete(_db.despesas)..where((d) => d.grupoLocal.equals(idLocal))).go();
@@ -189,10 +186,10 @@ class GrupoRepository {
     });
   }
 
-  /// Procura a linha do grupo **deste usuário** e grava por cima.
-  ///
-  /// `null` quando a linha local está pendente: o rascunho do usuário vence e
-  /// nada foi gravado.
+  // Procura a linha do grupo **deste usuário** e grava por cima.
+  //
+  // `null` quando a linha local está pendente: o rascunho do usuário vence e
+  // nada foi gravado.
   Future<Grupo?> salvarGrupoDaApi(Grupo grupo, int usuarioId) {
     return _db.transaction(() async {
       final salvo = await _upsert(grupo, usuarioId);
@@ -203,8 +200,8 @@ class GrupoRepository {
     });
   }
 
-  /// Quando a linha já é conhecida (a tela veio dela), não há o que procurar:
-  /// grava direto, sem passar pelo dono.
+  // Quando a linha já é conhecida (a tela veio dela), não há o que procurar:
+  // grava direto, sem passar pelo dono.
   Future<Grupo?> salvarGrupoDaApiNaLinha(int idLocal, Grupo daApi) {
     return _db.transaction(() async {
       final existente = await _linha(idLocal);
@@ -220,7 +217,7 @@ class GrupoRepository {
     });
   }
 
-  /// Só grava: uma página sozinha não diz o que saiu do ar no servidor.
+  // Só grava: uma página sozinha não diz o que saiu do ar no servidor.
   Future<void> salvarGruposDaApi(List<Grupo> grupos, int usuarioId) async {
     await _db.transaction(() async {
       for (final grupo in grupos) {
@@ -232,8 +229,8 @@ class GrupoRepository {
     });
   }
 
-  /// Grupo sumido leva junto o que pendurava nele. Linha suja fica: ela ainda
-  /// tem o que mandar ao servidor.
+  // Grupo sumido leva junto o que pendurava nele. Linha suja fica: ela ainda
+  // tem o que mandar ao servidor.
   Future<void> apagarGruposSumidos(Set<int> idsRemotos, int usuarioId) async {
     if (idsRemotos.isEmpty) {
       return;
@@ -253,9 +250,9 @@ class GrupoRepository {
     }
   }
 
-  /// Devolve o grupo como ficou gravado, ou null quando a linha local está
-  /// pendente e não deve ser tocada: o que o usuário escreveu offline sobe
-  /// depois e é ele que deve prevalecer.
+  // Devolve o grupo como ficou gravado, ou null quando a linha local está
+  // pendente e não deve ser tocada: o que o usuário escreveu offline sobe
+  // depois e é ele que deve prevalecer.
   Future<Grupo?> _upsert(Grupo grupo, int usuarioId) async {
     final existente = await (_db.select(
       _db.grupos,

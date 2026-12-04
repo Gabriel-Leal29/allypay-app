@@ -9,20 +9,15 @@ import "package:allypay_app/widgets/error_message.dart";
 import "package:allypay_app/widgets/forms/app_text_field.dart";
 import "package:allypay_app/widgets/forms/campo_data.dart";
 
-/// O que o formulário devolve pronto para o service.
 typedef DadosDespesa = ({
   String descricao,
   double valor,
 
-  /// `null` = o usuário não escolheu data; quem decide é o back.
+  // `null` = o usuário não escolheu data; quem decide é o back.
   DateTime? data,
   Categoria? categoria,
 });
 
-/// Bottom-sheet de despesa — o mesmo para lançar e para editar.
-///
-/// Como o [FormTextoSheet], ele só fecha quando a ação dá certo: o erro da API
-/// aparece aqui dentro, com os campos ainda preenchidos.
 class FormDespesaSheet extends StatefulWidget {
   const FormDespesaSheet({
     super.key,
@@ -35,7 +30,7 @@ class FormDespesaSheet extends StatefulWidget {
   final String titulo;
   final String textoBotao;
 
-  /// Preenche os campos para edição; `null` = despesa nova.
+  // Preenche os campos para edição; `null` = despesa nova.
   final Despesa? despesa;
 
   final Future<void> Function(DadosDespesa dados) aoConfirmar;
@@ -73,9 +68,9 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
   late DateTime _data = widget.despesa?.data ?? DateTime.now();
   late Categoria? _categoria = widget.despesa?.categoria;
 
-  /// Despesa nova vai sem data e o back usa a **dele**: mandar o "hoje" do
-  /// aparelho daria 400 de "data no futuro" num fuso à frente do servidor. Ao
-  /// editar, a data já existe e vai junto.
+  // Despesa nova vai sem data e o back usa a **dele**: mandar o "hoje" do
+  // aparelho daria 400 de "data no futuro" num fuso à frente do servidor. Ao
+  // editar, a data já existe e vai junto.
   late bool _dataEscolhida = widget.despesa != null;
 
   bool _salvando = false;
@@ -232,9 +227,7 @@ class _FormDespesaSheetState extends State<FormDespesaSheet> {
   }
 }
 
-/// Grade de categorias, como no protótipo: emoji em cima, nome embaixo.
-///
-/// Tocar na selecionada desmarca — a categoria é opcional na API.
+// Tocar na selecionada desmarca — a categoria é opcional na API.
 class _SeletorCategoria extends StatelessWidget {
   const _SeletorCategoria({required this.selecionada, required this.aoSelecionar});
 

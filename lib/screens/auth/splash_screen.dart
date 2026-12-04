@@ -1,7 +1,5 @@
 import "package:flutter/material.dart";
 
-/// Tela de transição mostrada enquanto o app decide, no start, se há uma sessão
-/// salva para religar (`AuthStatus.unknown`). Some assim que o status resolve.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 

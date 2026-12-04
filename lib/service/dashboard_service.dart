@@ -4,8 +4,6 @@ import "package:allypay_app/service/despesa_service.dart";
 import "package:allypay_app/service/grupo_service.dart";
 import "package:allypay_app/service/pagamento_service.dart";
 
-/// Como o resumo do grupo, o dashboard é calculado sobre o banco local — a
-/// diferença é que ele soma **todos** os grupos.
 class DashboardService {
   const DashboardService(this._gruposService, this._despesasService, this._pagamentosService);
 

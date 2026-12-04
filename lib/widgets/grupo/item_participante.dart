@@ -16,7 +16,7 @@ class ItemParticipante extends StatelessWidget {
   final bool ehVoce;
   final bool ehDono;
 
-  /// Null quando o usuário logado não pode remover esta pessoa.
+  // Null quando o usuário logado não pode remover esta pessoa.
   final VoidCallback? aoRemover;
 
   @override

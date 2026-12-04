@@ -1,22 +1,18 @@
 import "package:flutter/material.dart";
 
 abstract final class AppColors {
-  // Marca
   static const Color ambarClaro = Color(0xFFE0A11C);
   static const Color ambarEscuro = Color(0xFFEBB542);
 
-  // Fundos
   static const Color fundoClaro = Color(0xFFEFEDE6);
   static const Color fundoEscuro = Color(0xFF0F110C);
   static const Color superficieClara = Color(0xFFFFFFFF);
   static const Color superficieEscura = Color(0xFF1B1E17);
 
-  // Semânticas — tema claro. Verde e vermelho do protótipo, mais dessaturados
-  // que os do Material: ao lado do âmbar da marca, os padrões brigavam.
+  // Mais dessaturados que os do Material: ao lado do âmbar da marca, os padrões brigavam.
   static const Color aReceberClaro = Color(0xFF12946A);
   static const Color aPagarClaro = Color(0xFFD8453F);
 
-  // Semânticas — tema escuro
   static const Color aReceberEscuro = Color(0xFF45C78B);
   static const Color aPagarEscuro = Color(0xFFF26B64);
 }

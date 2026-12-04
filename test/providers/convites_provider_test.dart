@@ -24,7 +24,6 @@ class _ConviteApiFake extends ConviteApi {
   List<Convite> pendentes = const [];
   ApiException? falhaAoResponder;
 
-  /// Quantas vezes a tela perguntou a lista ao servidor.
   int leituras = 0;
 
   @override

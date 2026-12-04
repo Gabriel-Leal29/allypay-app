@@ -2,11 +2,9 @@ import "package:flutter/material.dart";
 
 import "package:allypay_app/model/auth/usuario.dart";
 
-/// Avatar do usuário: a foto quando existe, a inicial do nome quando não.
-///
-/// A `fotoUrl` é assinada e temporária, e o app é offline-first — então falhar
-/// ao carregar é situação normal, não erro: sem rede, ou com a URL vencida,
-/// cai na inicial em vez de mostrar ícone quebrado.
+// A `fotoUrl` é assinada e temporária, e o app é offline-first — então falhar
+// ao carregar é situação normal, não erro: sem rede, ou com a URL vencida,
+// cai na inicial em vez de mostrar ícone quebrado.
 class AvatarPerfil extends StatelessWidget {
   const AvatarPerfil({super.key, required this.usuario, this.raio = 28, this.carregando = false});
 

@@ -3,7 +3,6 @@ import "package:flutter/material.dart";
 import "package:allypay_app/model/despesa/despesa.dart";
 import "package:allypay_app/widgets/despesa/item_despesa.dart";
 
-/// Lista paginada de despesas de um grupo.
 class ListaDespesas extends StatelessWidget {
   const ListaDespesas({
     super.key,

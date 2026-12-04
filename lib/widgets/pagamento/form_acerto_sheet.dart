@@ -7,11 +7,8 @@ import "package:allypay_app/widgets/error_message.dart";
 import "package:allypay_app/widgets/forms/app_text_field.dart";
 import "package:allypay_app/widgets/forms/campo_data.dart";
 
-/// O que o formulário devolve pronto para o service.
 typedef DadosAcerto = ({UsuarioResumo recebedor, double valor, DateTime? data});
 
-/// Bottom-sheet de "registrar acerto". Só fecha quando a API aceita: o erro
-/// aparece aqui dentro, com os campos preenchidos.
 class FormAcertoSheet extends StatefulWidget {
   const FormAcertoSheet({
     super.key,
@@ -21,10 +18,10 @@ class FormAcertoSheet extends StatefulWidget {
     this.valorInicial,
   });
 
-  /// Participantes do grupo menos o usuário logado: pagar a si mesmo é 400.
+  // Participantes do grupo menos o usuário logado: pagar a si mesmo é 400.
   final List<UsuarioResumo> candidatos;
 
-  /// Vêm preenchidos quando o acerto nasce de uma dívida do resumo.
+  // Vêm preenchidos quando o acerto nasce de uma dívida do resumo.
   final UsuarioResumo? recebedorInicial;
   final double? valorInicial;
 
@@ -234,8 +231,6 @@ class _FormAcertoSheetState extends State<FormAcertoSheet> {
   }
 }
 
-/// Acerto com quem saiu do app: não há do outro lado quem confirme, então o
-/// servidor já registra como confirmado.
 class _AvisoContaExcluida extends StatelessWidget {
   const _AvisoContaExcluida();
 

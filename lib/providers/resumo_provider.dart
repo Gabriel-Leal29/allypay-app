@@ -21,8 +21,8 @@ class ResumoProvider extends ChangeNotifier {
   List<Divida> _dividas = const [];
   ApiException? _erro;
 
-  /// Devedor → quando foi lembrado pela última vez, e quem está sendo lembrado
-  /// agora.
+  // Devedor → quando foi lembrado pela última vez, e quem está sendo lembrado
+  // agora.
   Map<int, DateTime> _lembretes = const {};
   int? _lembrando;
 
@@ -38,8 +38,8 @@ class ResumoProvider extends ChangeNotifier {
 
   bool estaLembrando(int devedorId) => _lembrando == devedorId;
 
-  /// Erro sobe para a tela: foi o usuário que pediu. O "já lembrou hoje" vem do
-  /// servidor como 429, com a mensagem pronta.
+  // Erro sobe para a tela: foi o usuário que pediu. O "já lembrou hoje" vem do
+  // servidor como 429, com a mensagem pronta.
   Future<void> lembrar(int devedorId) async {
     _lembrando = devedorId;
     notifyListeners();
@@ -96,9 +96,9 @@ class ResumoProvider extends ChangeNotifier {
     }
   }
 
-  /// Outra aba mexeu em despesa ou acerto. Não vai à rede: a alteração já está
-  /// no banco local, então refazer a conta em cima dele é instantâneo e —
-  /// principalmente — funciona offline, que é quando a despesa fica pendente.
+  // Outra aba mexeu em despesa ou acerto. Não vai à rede: a alteração já está
+  // no banco local, então refazer a conta em cima dele é instantâneo e —
+  // principalmente — funciona offline, que é quando a despesa fica pendente.
   void atualizarEmSegundoPlano() {
     _recalcular().catchError((Object erro) => debugPrint("Resumo não recalculou: $erro"));
   }

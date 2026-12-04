@@ -19,7 +19,7 @@ void main() {
   });
   tearDown(() => db.close());
 
-  /// Um grupo com participante, despesa (com quem divide) e acerto dentro.
+  // Um grupo com participante, despesa (com quem divide) e acerto dentro.
   Future<int> encherOCache({
     required int usuarioId,
     int idRemoto = 10,

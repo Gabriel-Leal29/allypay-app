@@ -6,8 +6,8 @@ import "package:allypay_app/core/utils/moeda_input_formatter.dart";
 
 const _mascara = MoedaInputFormatter();
 
-/// O que aparece no campo depois de digitar [teclas] em um campo vazio, tecla
-/// por tecla, como o Android faz.
+// O que aparece no campo depois de digitar [teclas] em um campo vazio, tecla
+// por tecla, como o Android faz.
 String _digitando(String teclas) {
   var valor = TextEditingValue.empty;
   for (final tecla in teclas.split("")) {

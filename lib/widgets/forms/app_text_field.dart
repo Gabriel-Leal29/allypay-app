@@ -78,7 +78,7 @@ class AppTextField extends StatelessWidget {
 
   final String? dica;
 
-  /// Texto fixo abaixo do campo, para a regra ser conhecida antes do erro.
+  // Texto fixo abaixo do campo, para a regra ser conhecida antes do erro.
   final String? ajuda;
 
   final Widget? sufixo;
@@ -98,7 +98,6 @@ class AppTextField extends StatelessWidget {
   final int? maxLength;
   final AutovalidateMode autovalidateMode;
 
-  /// Abre o teclado já no campo — para formulário em bottom-sheet.
   final bool autofocus;
 
   final List<TextInputFormatter>? textInputFormatter;

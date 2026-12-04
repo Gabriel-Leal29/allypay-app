@@ -3,8 +3,6 @@ import "package:flutter/material.dart";
 import "package:allypay_app/model/grupo/grupo.dart";
 import "package:allypay_app/widgets/grupo/item_grupo.dart";
 
-/// Lista paginada de grupos. O último item vira o botão "Carregar mais" quando
-/// ainda há página seguinte.
 class ListaGrupos extends StatelessWidget {
   const ListaGrupos({
     super.key,
@@ -26,7 +24,6 @@ class ListaGrupos extends StatelessWidget {
   final ValueChanged<Grupo> aoAbrir;
   final ValueChanged<Grupo>? aoReenviar;
 
-  /// Saldo do usuário em cada grupo, para o chip do card.
   final double? Function(Grupo grupo)? saldoDe;
 
   @override

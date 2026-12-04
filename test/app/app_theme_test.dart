@@ -5,8 +5,8 @@ import "package:allypay_app/app/theme/app_theme.dart";
 
 const _nomes = ["Gabriel", "Bruna Marquezine de Oliveira"];
 
-/// Um campo igual ao de "Quem recebeu" do acerto, com a mesma margem lateral do
-/// bottom-sheet.
+// Um campo igual ao de "Quem recebeu" do acerto, com a mesma margem lateral do
+// bottom-sheet.
 Widget _tela(ThemeData tema) {
   return MaterialApp(
     theme: tema,

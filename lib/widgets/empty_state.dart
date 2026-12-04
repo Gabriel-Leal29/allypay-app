@@ -1,7 +1,5 @@
 import "package:flutter/material.dart";
 
-/// Empty state amigável padrão do app: ícone na cor da marca, título e
-/// mensagem de apoio.
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.icon, required this.titulo, required this.mensagem, this.acao});
 
@@ -9,7 +7,6 @@ class EmptyState extends StatelessWidget {
   final String titulo;
   final String mensagem;
 
-  /// Botão opcional abaixo da mensagem (ex.: "Criar grupo").
   final Widget? acao;
 
   @override

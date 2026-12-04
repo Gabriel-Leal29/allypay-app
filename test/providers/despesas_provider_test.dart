@@ -22,12 +22,11 @@ const _autor = UsuarioResumo(id: 7, nome: "Gabriel");
 class _DespesaApiFake extends DespesaApi {
   _DespesaApiFake() : super(Dio());
 
-  /// Cada item é uma página da listagem do servidor.
+  // Cada item é uma página da listagem do servidor.
   List<List<Despesa>> paginas = const [[]];
 
   bool semRede = false;
 
-  /// Descrições que chegaram ao servidor pelo envio de pendentes.
   final List<String> criadas = [];
 
   @override

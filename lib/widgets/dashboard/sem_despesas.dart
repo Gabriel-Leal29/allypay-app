@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 
-/// Tem grupo, mas nenhuma despesa lançada ainda.
 class SemDespesas extends StatelessWidget {
   const SemDespesas({super.key});
 

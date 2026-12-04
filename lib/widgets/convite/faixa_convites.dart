@@ -3,11 +3,6 @@ import "package:provider/provider.dart";
 
 import "package:allypay_app/providers/convites_provider.dart";
 
-/// Entrada para os convites, no topo da lista de grupos.
-///
-/// Fica **fora** do estado da lista de propósito: quem foi convidado e ainda
-/// não aceitou nada costuma não ter grupo nenhum, e é justamente nessa tela
-/// vazia que o convite precisa aparecer.
 class FaixaConvites extends StatelessWidget {
   const FaixaConvites({super.key, required this.aoAbrir});
 

@@ -8,8 +8,8 @@ class ConviteApi {
 
   final Dio _dio;
 
-  /// Convite não entra no grupo: ele nasce pendente e dispara push para quem
-  /// foi convidado.
+  // Convite não entra no grupo: ele nasce pendente e dispara push para quem
+  // foi convidado.
   Future<Convite> enviarConviteParaGrupo(int grupoId, String email) {
     return chamarApi(() async {
       final resposta = await _dio.post<Map<String, dynamic>>("/grupos/$grupoId/convites", data: {"email": email});
@@ -17,7 +17,7 @@ class ConviteApi {
     });
   }
 
-  /// Os convites que **eu** recebi e ainda não respondi.
+  // Os convites que **eu** recebi e ainda não respondi.
   Future<List<Convite>> baixarMeusConvites() {
     return chamarApi(() async {
       final resposta = await _dio.get<List<dynamic>>("/me/convites");

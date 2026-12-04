@@ -15,7 +15,6 @@ class UsuarioApi {
     });
   }
 
-  /// 200 com o perfil já com a `fotoUrl` nova
   Future<Usuario> enviarFoto(String caminho) {
     return chamarApi(() async {
       final form = FormData.fromMap({"foto": await MultipartFile.fromFile(caminho)});
@@ -24,19 +23,18 @@ class UsuarioApi {
     });
   }
 
-  /// `DELETE /me/foto` → 204. Idempotente: remover sem ter foto também passa.
   Future<void> enviarExclusaoDaFoto() {
     return chamarApi(() => _dio.delete<void>("/me/foto"));
   }
 
-  /// `PUT /me/senha` → 204. O back **revoga todas as sessões** ao trocar, então
-  /// depois disso o refresh token deste aparelho não vale mais. Senha atual
-  /// errada vem como 400 (não 401), para não disparar o refresh do interceptor.
+  // `PUT /me/senha` → 204. O back **revoga todas as sessões** ao trocar, então
+  // depois disso o refresh token deste aparelho não vale mais. Senha atual
+  // errada vem como 400 (não 401), para não disparar o refresh do interceptor.
   Future<void> enviarTrocaDeSenha({required String senhaAtual, required String senhaNova}) {
     return chamarApi(() => _dio.put<void>("/me/senha", data: {"senhaAtual": senhaAtual, "senhaNova": senhaNova}));
   }
 
-  /// Senha errada vem como 400, e o servidor já revoga as sessões e os tokens de push.
+  // Senha errada vem como 400, e o servidor já revoga as sessões e os tokens de push.
   Future<void> enviarExclusaoDaConta(String senha) {
     return chamarApi(() => _dio.delete<void>("/me", data: {"senha": senha}));
   }

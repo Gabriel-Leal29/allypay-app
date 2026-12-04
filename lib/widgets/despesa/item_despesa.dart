@@ -16,15 +16,14 @@ class ItemDespesa extends StatelessWidget {
 
   final Despesa despesa;
 
-  /// Usuário logado — quando ele é quem pagou, o subtítulo mostra "Você".
+  // Usuário logado — quando ele é quem pagou, o subtítulo mostra "Você".
   final int? usuarioId;
 
-  /// Dentro de um grupo o nome dele é repetição; no dashboard é essencial.
+  // Dentro de um grupo o nome dele é repetição; no dashboard é essencial.
   final bool mostrarGrupo;
 
   final VoidCallback? onTap;
 
-  /// Tentar subir de novo esta despesa. Só aparece quando ela está pendente.
   final VoidCallback? aoReenviar;
 
   @override

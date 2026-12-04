@@ -24,12 +24,11 @@ const _dono = UsuarioResumo(id: 7, nome: "Gabriel");
 class _GrupoApiFake extends GrupoApi {
   _GrupoApiFake() : super(Dio());
 
-  /// Cada item é uma página da listagem do servidor.
+  // Cada item é uma página da listagem do servidor.
   List<List<Grupo>> paginas = const [[]];
 
   bool semRede = false;
 
-  /// Nomes que chegaram ao servidor pelo envio de pendentes.
   final List<String> criados = [];
 
   @override

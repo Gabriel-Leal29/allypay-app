@@ -11,7 +11,7 @@ class PagamentoRepository {
 
   final AppDatabase _db;
 
-  /// Exclusão pendente fica de fora: para o usuário ela já sumiu.
+  // Exclusão pendente fica de fora: para o usuário ela já sumiu.
   Future<List<Pagamento>> buscarPagamentosDoGrupo(int grupoLocal) async {
     final grupo = await _grupo(grupoLocal);
     if (grupo == null) {
@@ -142,7 +142,6 @@ class PagamentoRepository {
     return pagamento.copyWith(status: status, estadoSync: EstadoSync.sincronizado);
   }
 
-  /// O usuário aparece nos dois lados do acerto: quem pagou e quem recebeu.
   Future<void> salvarNomeDoUsuarioNosPagamentos(int usuarioId, String nome) async {
     await (_db.update(
       _db.pagamentos,
@@ -157,7 +156,7 @@ class PagamentoRepository {
     return (_db.delete(_db.pagamentos)..where((p) => p.idLocal.equals(idLocal))).go();
   }
 
-  /// Só grava: uma página sozinha não diz o que foi apagado no servidor.
+  // Só grava: uma página sozinha não diz o que foi apagado no servidor.
   Future<void> salvarPagamentosDaApi(int grupoLocal, List<Pagamento> pagamentos) async {
     if (await _grupo(grupoLocal) == null) {
       return;
@@ -170,7 +169,7 @@ class PagamentoRepository {
     });
   }
 
-  /// Linha suja fica: ela ainda tem o que mandar ao servidor.
+  // Linha suja fica: ela ainda tem o que mandar ao servidor.
   Future<void> apagarPagamentosSumidos(int grupoLocal, Set<int> idsRemotos) async {
     if (idsRemotos.isEmpty) {
       return;

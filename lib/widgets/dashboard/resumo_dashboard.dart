@@ -8,8 +8,6 @@ import "package:allypay_app/widgets/card_saldo.dart";
 import "package:allypay_app/widgets/dashboard/sem_despesas.dart";
 import "package:allypay_app/widgets/despesa/item_despesa.dart";
 
-/// Corpo do dashboard quando há dados: saldo, números do período e as últimas
-/// despesas.
 class ResumoDashboard extends StatelessWidget {
   const ResumoDashboard({super.key, required this.resumo, required this.usuarioId, this.aoVerGrupos});
 
@@ -106,7 +104,7 @@ class _ChipInfo extends StatelessWidget {
   final String rotulo;
   final String valor;
 
-  /// "3 grupos" lê melhor que "grupos 3".
+  // "3 grupos" lê melhor que "grupos 3".
   final bool valorPrimeiro;
 
   @override

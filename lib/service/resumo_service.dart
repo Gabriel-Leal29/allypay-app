@@ -7,8 +7,6 @@ import "package:allypay_app/service/pagamento_service.dart";
 
 typedef Fechamento = ({ResumoGrupo resumo, List<Divida> dividas});
 
-/// O resumo não é buscado na API: é calculado sobre o que está no banco local.
-/// Assim ele continua de pé offline e já conta a despesa que ainda não subiu.
 class ResumoService {
   const ResumoService(this._gruposService, this._despesasService, this._pagamentosService);
 
@@ -49,8 +47,8 @@ class ResumoService {
     return saldos;
   }
 
-  /// Puxa **todas** as páginas antes de calcular: conta feita sobre meia lista
-  /// de despesas daria um saldo errado
+  // Puxa **todas** as páginas antes de calcular: conta feita sobre meia lista
+  // de despesas daria um saldo errado
   Future<Fechamento> sincronizar(int idGrupoLocal) async {
     await _gruposService.sincronizarUm(idGrupoLocal);
     await _despesasService.sincronizarTudo(idGrupoLocal);

@@ -3,7 +3,6 @@ import "package:flutter/material.dart";
 import "package:allypay_app/app/theme/app_colors.dart";
 import "package:allypay_app/core/utils/formatters.dart";
 
-/// Cartão de destaque do dashboard: o saldo somado de todos os grupos.
 class CardSaldo extends StatelessWidget {
   const CardSaldo({super.key, required this.saldo});
 

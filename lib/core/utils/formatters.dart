@@ -1,9 +1,5 @@
 import "package:intl/intl.dart";
 
-/// Formatação pt-BR de dinheiro e datas.
-///
-/// Valores monetários são `BigDecimal` no back e chegam do JSON como `num` ou
-/// `String`.
 abstract final class Formatters {
   static final NumberFormat _moeda = NumberFormat.currency(locale: "pt_BR", symbol: r"R$");
   static final NumberFormat _valorSimples = NumberFormat("#,##0.00", "pt_BR");
@@ -23,10 +19,8 @@ abstract final class Formatters {
     return dinheiro(numero);
   }
 
-  /// Para dentro de um campo editável, sem o `R$`.
   static String valorParaEdicao(num valor) => _valorSimples.format(valor);
 
-  /// O que está no campo → número. `null` quando não dá para ler.
   static double? valorDeTexto(String texto) {
     var limpo = texto.trim().replaceAll(RegExp(r"[^\d,.]"), "");
     if (limpo.isEmpty) {

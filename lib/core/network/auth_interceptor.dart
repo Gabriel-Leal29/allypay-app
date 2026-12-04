@@ -7,10 +7,9 @@ import "package:allypay_app/model/auth/usuario.dart";
 enum ResultadoRefresh {
   sucesso,
 
-  /// O servidor recusou o refresh token (401/403).
   sessaoInvalida,
 
-  /// Não deu para saber: sem internet, timeout, API fora, 5xx.
+  // Não deu para saber: sem internet, timeout, API fora, 5xx.
   falhaDeRede,
 }
 
@@ -28,11 +27,9 @@ class AuthInterceptor extends Interceptor {
   final AuthStorage storage;
   final Dio _refreshDio;
 
-  /// Chamado só quando o servidor **recusa** o refresh — nunca por falha de rede.
+  // Chamado só quando o servidor **recusa** o refresh — nunca por falha de rede.
   void Function()? onSessionExpired;
 
-  /// Chamado a cada refresh bem-sucedido, com o usuário que veio na resposta.
-  /// É o que mantém a `fotoUrl` (assinada, ~60 min) viva ao longo da sessão.
   void Function(Usuario usuario)? onSessionRenewed;
 
   Future<ResultadoRefresh>? _refreshEmAndamento;

@@ -5,8 +5,6 @@ import "package:allypay_app/core/utils/formatters.dart";
 import "package:allypay_app/model/grupo/resumo_grupo.dart";
 import "package:allypay_app/widgets/avatar_iniciais.dart";
 
-/// Como está a conta de uma pessoa: quanto pagou e quanto sobra a receber ou
-/// a pagar.
 class ItemSaldo extends StatelessWidget {
   const ItemSaldo({
     super.key,
@@ -20,8 +18,8 @@ class ItemSaldo extends StatelessWidget {
   final ParticipanteResumo participante;
   final bool ehVoce;
 
-  /// Null quando não há o que lembrar: só quem paga você no "quem paga quem"
-  /// ganha o sininho.
+  // Null quando não há o que lembrar: só quem paga você no "quem paga quem"
+  // ganha o sininho.
   final VoidCallback? aoLembrar;
   final bool jaLembrouHoje;
   final bool enviandoLembrete;
@@ -81,8 +79,7 @@ class ItemSaldo extends StatelessWidget {
   }
 }
 
-/// Manda um push amigável para quem deve. Apagado depois de usado no dia —
-/// continua clicável para explicar por quê, em vez de virar botão morto.
+// Apagado depois de usado no dia, mas continua clicável para explicar por quê, em vez de virar botão morto.
 class _BotaoLembrar extends StatelessWidget {
   const _BotaoLembrar({required this.aoLembrar, required this.jaLembrouHoje, required this.enviando});
 

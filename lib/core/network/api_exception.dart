@@ -1,7 +1,5 @@
 import "package:dio/dio.dart";
 
-/// O que deu errado — é por aqui que a UI e o cache offline decidem o que
-/// fazer, sem depender do texto da mensagem.
 enum TipoFalha {
   semConexao,
   tempoEsgotado,
@@ -11,36 +9,26 @@ enum TipoFalha {
   dadoInvalido,
   servidor,
 
-  /// Status inesperado ou erro que não veio do Dio (falha de parse, bug).
+  // Status inesperado ou erro que não veio do Dio (falha de parse, bug).
   desconhecido,
 }
 
-/// Erro da API já traduzido para a UI.
-///
-/// A API devolve `{timestamp, status, error, message, path}`, com `message`
-/// amigável em pt-BR — usamos ele direto quando existe.
-///
-/// Regra de ouro: **401** = não autenticado → o interceptor tenta o refresh e,
-/// falhando, volta pro login. **403** = sem permissão → mostrar a mensagem e
-/// **não** deslogar.
 class ApiException implements Exception {
   const ApiException({required this.tipo, required this.message, this.statusCode, this.causa});
 
   final TipoFalha tipo;
 
-  /// Pronta para a tela — a da API quando existe.
   final String message;
 
   final int? statusCode;
 
-  /// Erro original, só para depuração.
   final Object? causa;
 
   bool get naoAutenticado => tipo == TipoFalha.naoAutenticado;
   bool get semPermissao => tipo == TipoFalha.semPermissao;
 
-  /// Não deu para saber o que o servidor pensa. Nunca apagar tokens nem
-  /// descartar cache por causa disso — é o gancho do modo offline.
+  // Não deu para saber o que o servidor pensa. Nunca apagar tokens nem
+  // descartar cache por causa disso — é o gancho do modo offline.
   bool get falhaDeRede => tipo == TipoFalha.semConexao || tipo == TipoFalha.tempoEsgotado;
 
   factory ApiException.fromDio(DioException erro) {
@@ -70,8 +58,6 @@ class ApiException implements Exception {
     return ApiException(tipo: tipo, message: mensagemDaApi ?? mensagemPadrao(tipo), statusCode: status, causa: erro);
   }
 
-  /// Erro que não veio do Dio (parse quebrado, bug): a camada de dados nunca
-  /// deixa vazar um erro cru para a UI.
   factory ApiException.inesperada(Object erro) =>
       ApiException(tipo: TipoFalha.desconhecido, message: mensagemPadrao(TipoFalha.desconhecido), causa: erro);
 

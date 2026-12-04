@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "package:allypay_app/widgets/empty_state.dart";
 
-/// Grupo sem nenhuma despesa lançada. Rolável para o pull-to-refresh valer.
+// Rolável para o pull-to-refresh valer.
 class NenhumaDespesa extends StatelessWidget {
   const NenhumaDespesa({super.key, required this.aoLancar});
 

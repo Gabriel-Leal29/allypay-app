@@ -2,9 +2,6 @@ import "package:allypay_app/core/utils/json_parse.dart";
 import "package:allypay_app/model/auth/usuario_resumo.dart";
 import "package:allypay_app/model/convite/status_convite.dart";
 
-/// Convite para entrar num grupo. Diferente do resto do app, não tem `idLocal`:
-/// convite não é gravado no cache — ele só existe enquanto não for respondido,
-/// e responder exige servidor.
 class Convite {
   const Convite({
     required this.id,
@@ -20,10 +17,8 @@ class Convite {
   final int grupoId;
   final String grupoNome;
 
-  /// Quem foi convidado — o que interessa na resposta do convite enviado.
   final UsuarioResumo convidado;
 
-  /// Quem convidou — o que interessa na lista de quem recebeu.
   final UsuarioResumo convidadoPor;
 
   final StatusConvite status;

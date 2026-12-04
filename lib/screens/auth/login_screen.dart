@@ -48,7 +48,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  /// Entrada com senha (com ou sem e-mail visível).
   Future<void> _entrar({required SavedAccount? conta}) async {
     final usaEmailDaConta = conta != null && !_usarOutraConta;
     setState(() => _erro = null);
@@ -71,8 +70,8 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  /// Falha de conexão não é culpa do que o usuário digitou: vira aviso
-  /// passageiro. O resto (senha errada, e-mail inválido) fica no formulário.
+  // Falha de conexão não é culpa do que o usuário digitou: vira aviso
+  // passageiro. O resto (senha errada, e-mail inválido) fica no formulário.
   void _mostrarErro(ApiException erro) {
     if (!mounted) {
       return;
@@ -84,8 +83,8 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _erro = erro.message);
   }
 
-  /// Falha que não veio da API (um plugin, o secure storage): sem mensagem
-  /// amigável para dar, então mostramos a genérica e deixamos o rastro no log.
+  // Falha que não veio da API (um plugin, o secure storage): sem mensagem
+  // amigável para dar, então mostramos a genérica e deixamos o rastro no log.
   void _mostrarErroInesperado(Exception erro) {
     debugPrint("Erro inesperado no login: $erro");
     if (!mounted) {
@@ -246,8 +245,6 @@ class _Marca extends StatelessWidget {
   }
 }
 
-/// Card da conta lembrada no aparelho. Com sessão salva ele é o próprio botão
-/// de entrar; sem sessão, é um atalho para o campo de senha.
 class _ContaSalvaCard extends StatelessWidget {
   const _ContaSalvaCard({required this.conta, required this.chamada, required this.onTap, this.carregando = false});
 

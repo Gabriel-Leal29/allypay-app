@@ -6,7 +6,6 @@ import "package:allypay_app/model/pagamento/pagamento.dart";
 import "package:allypay_app/model/pagamento/status_pagamento.dart";
 import "package:allypay_app/widgets/selo_pendente.dart";
 
-/// Linha da lista de acertos: "Você pagou Bruna · R$ 30,00 · 02/08".
 class ItemPagamento extends StatelessWidget {
   const ItemPagamento({
     super.key,
@@ -23,10 +22,9 @@ class ItemPagamento extends StatelessWidget {
   final int? usuarioId;
   final VoidCallback? onTap;
 
-  /// Tentar subir de novo este acerto. Só aparece quando ele está pendente.
   final VoidCallback? aoReenviar;
 
-  /// Decisão do recebedor — só aparecem quando é a vez dele.
+  // Decisão do recebedor — só aparecem quando é a vez dele.
   final VoidCallback? aoConfirmar;
   final VoidCallback? aoRejeitar;
   final bool decidindo;

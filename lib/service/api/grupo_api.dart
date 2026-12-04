@@ -34,7 +34,6 @@ class GrupoApi {
     });
   }
 
-  /// Só o dono renomeia; 403 para os demais.
   Future<Grupo> enviarEdicaoDeGrupo(int grupoId, String nomeGrupo) {
     return chamarApi(() async {
       final resposta = await _dio.put<Map<String, dynamic>>("/grupos/$grupoId", data: {"nomeGrupo": nomeGrupo});
@@ -46,11 +45,8 @@ class GrupoApi {
     return chamarApi(() => _dio.delete<void>("/grupos/$grupoId"));
   }
 
-  // Entrar no grupo agora passa por convite com aceite (`ConviteApi`): o
-  // servidor removeu o POST que adicionava direto.
-
-  /// Dono remove qualquer um; membro só a si mesmo (= sair do grupo).
-  /// 400 se o alvo tem despesas ou pagamentos no grupo.
+  // Dono remove qualquer um; membro só a si mesmo (= sair do grupo).
+  // 400 se o alvo tem despesas ou pagamentos no grupo.
   Future<Grupo> enviarRemocaoDeParticipante(int grupoId, int usuarioId) {
     return chamarApi(() async {
       final resposta = await _dio.delete<Map<String, dynamic>>("/grupos/$grupoId/participantes/$usuarioId");
