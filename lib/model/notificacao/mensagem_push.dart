@@ -1,6 +1,5 @@
 import "package:allypay_app/model/notificacao/tipo_mensagem_push.dart";
 
-/// Notificação recebida, já sem o tipo do SDK.
 class MensagemPush {
   const MensagemPush({this.titulo, this.corpo, this.tipo = TipoMensagemPush.desconhecido, this.grupoRemoto});
 
@@ -8,7 +7,7 @@ class MensagemPush {
   final String? corpo;
   final TipoMensagemPush tipo;
 
-  /// Id do grupo No servidor
+  // Id do grupo no servidor
   final int? grupoRemoto;
 
   factory MensagemPush.fromData({String? titulo, String? corpo, required Map<String, dynamic> data}) {

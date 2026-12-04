@@ -26,11 +26,11 @@ class Pagamento {
   final double valor;
   final DateTime data;
 
-  /// Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
+  // Id do grupo no servidor; null enquanto o grupo só existe no aparelho.
   final int? grupoId;
 
-  /// Id do grupo no aparelho — é por ele que o envio descobre para qual grupo
-  /// o acerto vai, mesmo que o grupo ainda não exista na API.
+  // Id do grupo no aparelho — é por ele que o envio descobre para qual grupo
+  // o acerto vai, mesmo que o grupo ainda não exista na API.
   final int? grupoLocal;
 
   final UsuarioResumo pagador;

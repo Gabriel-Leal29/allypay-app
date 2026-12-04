@@ -10,9 +10,6 @@ import "package:allypay_app/model/notificacao/tipo_mensagem_push.dart";
 import "package:allypay_app/providers/auth_provider.dart";
 import "package:allypay_app/service/notificacao_service.dart";
 
-/// Liga os eventos do FCM à tela: aviso com o app aberto, navegação pelo toque
-/// e reenvio do token renovado. Fica em `app/` porque precisa do router e do
-/// messenger, que só existem na raiz.
 class NotificacoesPush {
   NotificacoesPush({
     required MensageriaPush mensageria,
@@ -36,14 +33,14 @@ class NotificacoesPush {
   final _convitesAtualizados = StreamController<void>.broadcast();
   final _inscricoes = <StreamSubscription<Object?>>[];
 
-  /// O toque pode chegar com o app ainda no login: o grupo espera a entrada.
+  // O toque pode chegar com o app ainda no login: o grupo espera a entrada.
   MensagemPush? _toquePendente;
 
-  /// `idLocal` do grupo cuja novidade já está no cache.
+  // `idLocal` do grupo cuja novidade já está no cache.
   Stream<int> get gruposAtualizados => _gruposAtualizados.stream;
 
-  /// Chegou convite novo. Não tem id de grupo útil: convite não vive no cache,
-  /// quem relê é o provider.
+  // Chegou convite novo. Não tem id de grupo útil: convite não vive no cache,
+  // quem relê é o provider.
   Stream<void> get convitesAtualizados => _convitesAtualizados.stream;
 
   bool get _logado => _auth.status == AuthStatus.authenticated;
@@ -117,7 +114,6 @@ class NotificacoesPush {
     }
   }
 
-  /// Traz a novidade para o cache e avisa: quem mostra dados deste grupo só relê.
   Future<void> _sincronizarEAvisar(int idLocal, TipoMensagemPush tipo) async {
     try {
       await _notificacaoService.sincronizarNovidadeDoGrupo(idLocal, tipo);
@@ -162,7 +158,7 @@ class NotificacoesPush {
     _abrirToquePendente();
   }
 
-  /// Também ouve o [AuthProvider], para rodar de novo quando o usuário entra.
+  // Também ouve o [AuthProvider], para rodar de novo quando o usuário entra.
   void _abrirToquePendente() {
     final mensagem = _toquePendente;
     if (mensagem == null || !_logado) {
@@ -207,7 +203,7 @@ class NotificacoesPush {
     }
   }
 
-  /// Tipo que o app ainda não conhece abre o grupo na aba de sempre.
+  // Tipo que o app ainda não conhece abre o grupo na aba de sempre.
   String? _abaDo(TipoMensagemPush tipo) => switch (tipo) {
     TipoMensagemPush.despesa => AppRoutes.abaDespesas,
     TipoMensagemPush.pagamento => AppRoutes.abaAcertos,

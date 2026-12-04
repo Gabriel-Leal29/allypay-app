@@ -16,7 +16,7 @@ Grupo _grupo(List<UsuarioResumo> participantes) {
   return Grupo(id: 10, nomeGrupo: "teste", dono: gabriel, participantes: participantes);
 }
 
-/// Dividida entre Gabriel e Bruna por padrão, o grupo da maioria dos casos.
+// Dividida entre Gabriel e Bruna por padrão, o grupo da maioria dos casos.
 Despesa _despesa(double valor, UsuarioResumo quemPagou, {List<UsuarioResumo> entre = const [gabriel, bruna]}) {
   return Despesa(
     id: valor.toInt(),
@@ -31,8 +31,8 @@ Despesa _despesa(double valor, UsuarioResumo quemPagou, {List<UsuarioResumo> ent
   );
 }
 
-/// Confirmado por padrão: é o único status que entra na conta, então é o que
-/// os casos de saldo querem na maioria das vezes.
+// Confirmado por padrão: é o único status que entra na conta, então é o que
+// os casos de saldo querem na maioria das vezes.
 Pagamento _pagamento(
   double valor,
   UsuarioResumo de,

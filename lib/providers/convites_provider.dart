@@ -6,10 +6,6 @@ import "package:allypay_app/service/convite_service.dart";
 
 enum ConvitesStatus { carregando, pronto, erro }
 
-/// Convites que o usuário recebeu e ainda não respondeu.
-///
-/// Vive na casca junto com os providers das abas, porque a lista de grupos
-/// precisa saber que há convite esperando — o push pode não ter chegado.
 class ConvitesProvider extends ChangeNotifier {
   ConvitesProvider(this._conviteService);
 
@@ -27,8 +23,8 @@ class ConvitesProvider extends ChangeNotifier {
 
   bool estaRespondendo(int conviteId) => _respondendo == conviteId;
 
-  /// Falha silenciosa de propósito: convite é um extra da tela de grupos, e
-  /// quem não tem rede não pode ficar com a lista de grupos bloqueada por isso.
+  // Falha silenciosa de propósito: convite é um extra da tela de grupos, e
+  // quem não tem rede não pode ficar com a lista de grupos bloqueada por isso.
   Future<void> carregar() async {
     _status = ConvitesStatus.carregando;
     _erro = null;
@@ -45,7 +41,7 @@ class ConvitesProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Pull-to-refresh da tela de convites: a falha sobe.
+  // Pull-to-refresh da tela de convites: a falha sobe.
   Future<void> atualizar() async {
     try {
       _convites = await _conviteService.lerConvites();
@@ -86,8 +82,8 @@ class ConvitesProvider extends ChangeNotifier {
     }
   }
 
-  /// Relê sem passar por "carregando": usado ao voltar para o app, quando o
-  /// push pode não ter chegado. Falha mantém a lista que já estava.
+  // Relê sem passar por "carregando": usado ao voltar para o app, quando o
+  // push pode não ter chegado. Falha mantém a lista que já estava.
   Future<void> relerConvitesEmSilencio() async {
     try {
       _convites = await _conviteService.lerConvites();

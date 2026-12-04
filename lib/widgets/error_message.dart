@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 
-/// Caixa de erro padrão dos formulários — usada para a mensagem que veio da API.
 class ErrorMessage extends StatelessWidget {
   const ErrorMessage(this.mensagem, {super.key});
 

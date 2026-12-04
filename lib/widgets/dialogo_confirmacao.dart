@@ -1,7 +1,6 @@
 import "package:flutter/material.dart";
 
-/// Pergunta antes de uma ação que não dá para desfazer.
-/// Devolve `false` também quando o usuário fecha o diálogo por fora.
+// Devolve `false` também quando o usuário fecha o diálogo por fora.
 Future<bool> confirmarAcao(
   BuildContext context, {
   required String titulo,

@@ -23,12 +23,11 @@ const _bruna = UsuarioResumo(id: 8, nome: "Bruna");
 class _PagamentoApiFake extends PagamentoApi {
   _PagamentoApiFake() : super(Dio());
 
-  /// Cada item é uma página da listagem do servidor.
+  // Cada item é uma página da listagem do servidor.
   List<List<Pagamento>> paginas = const [[]];
 
   bool semRede = false;
 
-  /// Valores que chegaram ao servidor pelo envio de pendentes.
   final List<double> registrados = [];
 
   @override
@@ -66,7 +65,7 @@ class _PagamentoApiFake extends PagamentoApi {
   }
 }
 
-/// A Bruna pagou o Gabriel: quem decide é ele, que está logado no aparelho.
+// A Bruna pagou o Gabriel: quem decide é ele, que está logado no aparelho.
 Pagamento _acerto(int id, StatusPagamento status) {
   return Pagamento(
     id: id,
@@ -79,8 +78,8 @@ Pagamento _acerto(int id, StatusPagamento status) {
   );
 }
 
-/// O contrário: o acerto que o usuário do aparelho registra e manda para a
-/// Bruna confirmar.
+// O contrário: o acerto que o usuário do aparelho registra e manda para a
+// Bruna confirmar.
 Pagamento _acertoDoGabriel(int id, {double valor = 50}) {
   return Pagamento(
     id: id,

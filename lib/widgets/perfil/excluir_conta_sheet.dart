@@ -10,7 +10,7 @@ class ExcluirContaSheet extends StatefulWidget {
 
   final Future<void> Function(String senha) aoConfirmar;
 
-  /// Devolve `true` quando a API aceitou a exclusão.
+  // Devolve `true` quando a API aceitou a exclusão.
   static Future<bool?> mostrar(BuildContext context, {required Future<void> Function(String senha) aoConfirmar}) {
     return showModalBottomSheet<bool>(
       context: context,

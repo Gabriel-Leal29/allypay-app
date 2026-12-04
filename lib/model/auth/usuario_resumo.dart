@@ -7,8 +7,8 @@ class UsuarioResumo {
   final String nome;
   final String? fotoUrl;
 
-  /// Conta excluída continua aparecendo no histórico, como "Usuário excluído",
-  /// mas não entra em despesa nova.
+  // Conta excluída continua aparecendo no histórico, como "Usuário excluído",
+  // mas não entra em despesa nova.
   final bool ativo;
 
   factory UsuarioResumo.fromJson(Map<String, dynamic> json) {
@@ -20,7 +20,6 @@ class UsuarioResumo {
     );
   }
 
-  /// Primeira letra do nome, para o avatar circular das listas.
   String get inicial {
     final limpo = nome.trim();
     return limpo.isEmpty ? "?" : limpo[0].toUpperCase();

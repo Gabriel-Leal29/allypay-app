@@ -20,7 +20,7 @@ const _bruna = UsuarioResumo(id: 8, nome: "Bruna");
 class _ConviteApiFake extends ConviteApi {
   _ConviteApiFake() : super(Dio());
 
-  /// (grupo remoto, e-mail) que chegaram ao servidor.
+  // (grupo remoto, e-mail) que chegaram ao servidor.
   final List<(int, String)> convitesEnviados = [];
   final List<int> aceitos = [];
   final List<int> recusados = [];

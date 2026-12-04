@@ -14,8 +14,8 @@ class DespesasProvider extends ChangeNotifier {
   final DespesaService _despesaService;
   final int grupoId;
 
-  /// Sem servidor para preencher o "pago por", o app precisa saber de quem é a
-  /// despesa para desenhar a linha.
+  // Sem servidor para preencher o "pago por", o app precisa saber de quem é a
+  // despesa para desenhar a linha.
   final UsuarioResumo autor;
 
   DespesasStatus _status = DespesasStatus.carregando;
@@ -33,7 +33,7 @@ class DespesasProvider extends ChangeNotifier {
 
   bool get temPendentes => _despesas.any((d) => d.pendente);
 
-  /// Cache primeiro, rede depois — a falha só ocupa a tela sem nada em cache.
+  // Cache primeiro, rede depois — a falha só ocupa a tela sem nada em cache.
   Future<void> carregar() async {
     _status = DespesasStatus.carregando;
     _erro = null;
@@ -56,7 +56,7 @@ class DespesasProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Pull-to-refresh: baixa a lista inteira e a falha sobe para a tela.
+  // Pull-to-refresh: baixa a lista inteira e a falha sobe para a tela.
   Future<void> atualizar() async {
     try {
       await _sincronizarTudo();
@@ -109,7 +109,7 @@ class DespesasProvider extends ChangeNotifier {
     return despesa;
   }
 
-  /// Reordena junto: mudar a data de uma despesa muda o lugar dela na lista.
+  // Reordena junto: mudar a data de uma despesa muda o lugar dela na lista.
   Future<Despesa> editar(
     Despesa despesa, {
     required String descricao,
@@ -135,7 +135,6 @@ class DespesasProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Reenvio manual de uma despesa que ficou para trás.
   Future<void> reenviar(Despesa despesa) async {
     final idLocal = despesa.idLocal;
     if (idLocal == null) {
@@ -149,7 +148,7 @@ class DespesasProvider extends ChangeNotifier {
     }
   }
 
-  /// Novidade chegou por push e já está no cache. Não vai à rede.
+  // Novidade chegou por push e já está no cache. Não vai à rede.
   void atualizarEmSegundoPlano() {
     _recarregarDoBanco().catchError((Object erro) => debugPrint("Despesas não recarregaram: $erro"));
   }
@@ -159,8 +158,8 @@ class DespesasProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Abrir a aba traz uma página só: ela precisa pintar rápido e o resto vem no
-  /// rolar da lista.
+  // Abrir a aba traz uma página só: ela precisa pintar rápido e o resto vem no
+  // rolar da lista.
   Future<void> _sincronizarPrimeiraPagina() async {
     // Sobe o que ficou pendente antes de baixar: senão a lista nova chegaria
     // sem a despesa que o usuário lançou offline e ela pareceria perdida.
@@ -169,9 +168,9 @@ class DespesasProvider extends ChangeNotifier {
     await _lerDoBanco();
   }
 
-  /// Atualizar baixa todas as páginas: só com a lista inteira vista o que foi
-  /// apagado no servidor sai do cache. Com tudo baixado não sobra o que
-  /// carregar.
+  // Atualizar baixa todas as páginas: só com a lista inteira vista o que foi
+  // apagado no servidor sai do cache. Com tudo baixado não sobra o que
+  // carregar.
   Future<void> _sincronizarTudo() async {
     await _despesaService.enviarPendentes(grupoId);
     await _despesaService.sincronizarTudo(grupoId);

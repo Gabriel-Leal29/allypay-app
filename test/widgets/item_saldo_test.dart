@@ -8,7 +8,6 @@ import "package:allypay_app/widgets/resumo/item_saldo.dart";
 
 const _bruna = UsuarioResumo(id: 8, nome: "Bruna");
 
-/// A Bruna deve: saldo negativo.
 const _devendo = ParticipanteResumo(usuario: _bruna, pagou: 0, saldo: -17);
 
 Widget _tela({VoidCallback? aoLembrar, bool jaLembrouHoje = false, bool enviando = false}) {

@@ -22,11 +22,11 @@ class _DespesaApiFake extends DespesaApi {
 
   List<Despesa> resposta = const [];
 
-  /// Quando preenchido, cada item é uma página e `resposta` é ignorada.
+  // Quando preenchido, cada item é uma página e `resposta` é ignorada.
   List<List<Despesa>>? paginas;
   int? falharNaPagina;
 
-  /// O que acontece no aparelho enquanto a página vem da rede.
+  // O que acontece no aparelho enquanto a página vem da rede.
   Future<void> Function(int page)? enquantoBaixa;
 
   @override
@@ -212,8 +212,8 @@ void main() {
   });
 
   group("lista em várias páginas", () {
-    /// idRemoto → idLocal: id local igual prova que a linha não foi apagada e
-    /// gravada de novo (o AUTOINCREMENT nunca repete id).
+    // idRemoto → idLocal: id local igual prova que a linha não foi apagada e
+    // gravada de novo (o AUTOINCREMENT nunca repete id).
     Future<Map<int, int>> idsNoCache() async {
       final linhas = await db.select(db.despesas).get();
       return {for (final linha in linhas) linha.idRemoto!: linha.idLocal};

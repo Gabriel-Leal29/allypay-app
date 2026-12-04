@@ -8,7 +8,7 @@ class AvatarIniciais extends StatelessWidget {
   final UsuarioResumo usuario;
   final double raio;
 
-  /// Contorno na cor da superfície — usado quando os avatares se sobrepõem.
+  // Contorno na cor da superfície — usado quando os avatares se sobrepõem.
   final bool comBorda;
 
   static const _paleta = [

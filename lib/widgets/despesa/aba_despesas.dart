@@ -8,7 +8,6 @@ import "package:allypay_app/widgets/despesa/lista_despesas.dart";
 import "package:allypay_app/widgets/despesa/nenhuma_despesa.dart";
 import "package:allypay_app/widgets/erro_carregamento.dart";
 
-/// Aba "Despesas" do detalhe do grupo: os quatro estados da lista.
 class AbaDespesas extends StatelessWidget {
   const AbaDespesas({
     super.key,
@@ -22,7 +21,6 @@ class AbaDespesas extends StatelessWidget {
   final VoidCallback aoLancar;
   final ValueChanged<Despesa>? aoTocarDespesa;
 
-  /// Reenvio manual de uma despesa que ficou pendente.
   final ValueChanged<Despesa>? aoReenviarDespesa;
 
   @override

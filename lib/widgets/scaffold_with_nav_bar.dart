@@ -11,9 +11,6 @@ import "package:allypay_app/providers/dashboard_provider.dart";
 import "package:allypay_app/providers/grupos_provider.dart";
 import "package:allypay_app/widgets/faixa_conexao.dart";
 
-/// Casca com as bottom tabs (Início · Grupos · Perfil) usada pelo
-/// `StatefulShellRoute` do go_router. Cada aba mantém sua própria pilha de
-/// navegação.
 class ScaffoldWithNavBar extends StatefulWidget {
   const ScaffoldWithNavBar({super.key, required this.navigationShell});
 

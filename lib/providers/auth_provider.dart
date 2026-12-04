@@ -12,7 +12,6 @@ import "package:allypay_app/service/perfil_service.dart";
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
-/// Estado global de autenticação (via `provider`).
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
     required AuthApi api,
@@ -29,7 +28,7 @@ class AuthProvider extends ChangeNotifier {
   final NotificacaoService _notificacaoService;
   final AuthStorage _storage;
 
-  /// Sair não pode ficar preso esperando o FCM responder.
+  // Sair não pode ficar preso esperando o FCM responder.
   static const _limiteDoPush = Duration(seconds: 5);
 
   AuthStatus _status = AuthStatus.unknown;
@@ -45,8 +44,8 @@ class AuthProvider extends ChangeNotifier {
   bool get entrando => _entrando;
   bool get temSessaoSalva => _temSessaoSalva;
 
-  /// Só lê o storage: **não** chama a rede, para o app abrir instantaneamente.
-  /// Quem dispara o refresh é o toque no card da conta salva.
+  // Só lê o storage: **não** chama a rede, para o app abrir instantaneamente.
+  // Quem dispara o refresh é o toque no card da conta salva.
   Future<void> bootstrap() async {
     _contaSalva = await _storage.lerConta();
     _temSessaoSalva = await _storage.restaurarSessaoPersistida() != null;
@@ -160,8 +159,8 @@ class AuthProvider extends ChangeNotifier {
     _definirStatus(AuthStatus.unauthenticated);
   }
 
-  /// O service sobe o nome e acerta o cache; aqui fica só o que é estado de
-  /// sessão — o usuário em memória e a conta salva do card de login.
+  // O service sobe o nome e acerta o cache; aqui fica só o que é estado de
+  // sessão — o usuário em memória e a conta salva do card de login.
   Future<void> editarNome(String nome) async {
     final atualizado = await _perfilService.editarNome(nome);
     _usuario = atualizado;

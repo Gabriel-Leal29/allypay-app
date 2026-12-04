@@ -10,7 +10,7 @@ class FormSenhaSheet extends StatefulWidget {
 
   final Future<void> Function(String senhaAtual, String senhaNova) aoConfirmar;
 
-  /// Devolve `true` quando a API aceitou a troca.
+  // Devolve `true` quando a API aceitou a troca.
   static Future<bool?> mostrar(
     BuildContext context, {
     required Future<void> Function(String senhaAtual, String senhaNova) aoConfirmar,

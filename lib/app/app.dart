@@ -40,7 +40,7 @@ import "package:allypay_app/app/theme/app_theme.dart";
 class AllyPayApp extends StatefulWidget {
   const AllyPayApp({super.key, this.mensageria});
 
-  /// Null desliga o push: teste, ou Firebase que não subiu.
+  // Null desliga o push: teste, ou Firebase que não subiu.
   final MensageriaPush? mensageria;
 
   @override

@@ -3,10 +3,6 @@ import "package:flutter/material.dart";
 import "package:allypay_app/core/network/api_exception.dart";
 import "package:allypay_app/widgets/empty_state.dart";
 
-/// Tela de carga que falhou, com a opção de tentar de novo.
-///
-/// O `tipo` da falha decide o texto: "sem conexão" pede outra atitude do
-/// usuário do que "algo deu errado".
 class ErroCarregamento extends StatelessWidget {
   const ErroCarregamento({
     super.key,

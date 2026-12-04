@@ -5,15 +5,12 @@ import "package:allypay_app/model/despesa/despesa.dart";
 
 enum AcaoDespesa { editar, excluir }
 
-/// O que dá para fazer com uma despesa. Abre para qualquer uma do grupo: nas
-/// que não são suas, explica por que não há botões em vez de simplesmente não
-/// reagir ao toque.
 class AcoesDespesaSheet extends StatelessWidget {
   const AcoesDespesaSheet({super.key, required this.despesa, required this.podeEditar});
 
   final Despesa despesa;
 
-  /// Só quem pagou edita ou exclui — o back devolve 403 para os demais.
+  // Só quem pagou edita ou exclui — o back devolve 403 para os demais.
   final bool podeEditar;
 
   static Future<AcaoDespesa?> mostrar(BuildContext context, {required Despesa despesa, required bool podeEditar}) {

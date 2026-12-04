@@ -22,9 +22,9 @@ class AppDatabase extends _$AppDatabase {
   @override
   int get schemaVersion => 8;
 
-  /// O drift exige um valor para coluna nova obrigatória ao recriar a tabela.
-  /// Nenhuma linha sobrevive à v7 para receber isto, mas ele pede mesmo assim —
-  /// e id 0 não é de ninguém.
+  // O drift exige um valor para coluna nova obrigatória ao recriar a tabela.
+  // Nenhuma linha sobrevive à v7 para receber isto, mas ele pede mesmo assim —
+  // e id 0 não é de ninguém.
   Map<GeneratedColumn<Object>, Expression<Object>> get _semDono => {grupos.usuarioId: const Constant(0)};
 
   @override

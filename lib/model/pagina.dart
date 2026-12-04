@@ -1,10 +1,9 @@
 import "package:allypay_app/core/utils/json_parse.dart";
 
-/// Freio contra laço infinito se a API nunca disser que é a última página.
-/// 50 × 20 = 1.000 itens, bem acima do uso real.
+// Freio contra laço infinito se a API nunca disser que é a última página.
+// 50 × 20 = 1.000 itens, bem acima do uso real.
 const limiteDePaginas = 50;
 
-/// Envelope de paginação da API, igual para grupos, despesas e pagamentos.
 class Pagina<T> {
   const Pagina({
     required this.content,
@@ -26,17 +25,14 @@ class Pagina<T> {
 
   bool get vazia => content.isEmpty;
 
-  /// Página que nunca foi buscada: não há o que pedir ao servidor.
+  // Página que nunca foi buscada: não há o que pedir ao servidor.
   factory Pagina.vazia() =>
       Pagina(content: const [], page: 0, size: 0, totalElements: 0, totalPages: 0, first: true, last: true);
 
   int? get proximaPagina => last ? null : page + 1;
 
-  /// A lista inteira coube nesta página.
   bool get unica => first && last;
 
-  /// O `itemFromJson` sabe ler cada elemento — é o que torna o envelope
-  /// reaproveitável por qualquer lista da API.
   factory Pagina.fromJson(Map<String, dynamic> json, T Function(Map<String, dynamic>) itemFromJson) {
     final itens = json["content"] as List<dynamic>? ?? const [];
     return Pagina(

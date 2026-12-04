@@ -4,8 +4,6 @@ import "package:flutter/foundation.dart";
 
 import "package:allypay_app/database/repository/sincronizacao_repository.dart";
 
-/// Estado global do offline: se a API respondeu da última vez e quantos itens
-/// ainda esperam para subir.
 class ConexaoProvider extends ChangeNotifier {
   ConexaoProvider(this._sincronizacaoRepository);
 
@@ -13,8 +11,8 @@ class ConexaoProvider extends ChangeNotifier {
   StreamSubscription<int>? _inscricao;
   int? _observando;
 
-  /// A fila é por conta, e o provider nasce antes do login — então a raiz de
-  /// composição avisa quem entrou (e passa `null` quando a sessão acaba).
+  // A fila é por conta, e o provider nasce antes do login — então a raiz de
+  // composição avisa quem entrou (e passa `null` quando a sessão acaba).
   void observarPendentesDe(int? usuarioId) {
     if (usuarioId == _observando) {
       return;
@@ -47,7 +45,6 @@ class ConexaoProvider extends ChangeNotifier {
   int get pendentes => _pendentes;
   bool get temPendentes => _pendentes > 0;
 
-  /// Chamado pelo interceptor a cada requisição que termina.
   void registrar({required bool apiRespondeu}) {
     if (apiRespondeu == _apiRespondeu) {
       return;

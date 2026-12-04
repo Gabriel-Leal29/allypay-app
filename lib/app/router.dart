@@ -49,24 +49,23 @@ abstract final class AppRoutes {
   static const grupos = "grupos";
   static const perfil = "perfil";
 
-  /// Sub-rota da aba, para a bottom bar continuar visível. O id é o **local**:
-  /// grupo criado offline precisa abrir antes de existir no servidor.
+  // Sub-rota da aba, para a bottom bar continuar visível. O id é o **local**:
+  // grupo criado offline precisa abrir antes de existir no servidor.
   static const grupoDetalhe = "grupo-detalhe";
   static const grupoIdParam = "grupoId";
 
-  /// Convites recebidos. Mora debaixo de `/grupos` porque é de onde se entra
-  /// num grupo — e precisa ser declarada **antes** do `:grupoId`, senão
-  /// "convites" seria lido como id.
+  // Convites recebidos. Mora debaixo de `/grupos` porque é de onde se entra
+  // num grupo — e precisa ser declarada **antes** do `:grupoId`, senão
+  // "convites" seria lido como id.
   static const convites = "convites";
 
-  /// `?aba=` do detalhe, para o push abrir direto no que avisou.
   static const abaParam = "aba";
   static const abaDespesas = "despesas";
   static const abaAcertos = "acertos";
 }
 
-/// Telas que existem sem sessão. Deslogado, tudo fora daqui cai no login;
-/// logado, estar em qualquer uma delas manda para o início.
+// Telas que existem sem sessão. Deslogado, tudo fora daqui cai no login;
+// logado, estar em qualquer uma delas manda para o início.
 const _rotasDeEntrada = {
   AppRoutes.loginPath,
   AppRoutes.registroPath,
@@ -74,14 +73,13 @@ const _rotasDeEntrada = {
   AppRoutes.redefinirSenhaPath,
 };
 
-/// Quem está lançando: offline não há servidor para carimbar o "pago por".
-/// Estas rotas só existem autenticadas, então o fallback nunca é usado.
+// Quem está lançando: offline não há servidor para carimbar o "pago por".
+// Estas rotas só existem autenticadas, então o fallback nunca é usado.
 UsuarioResumo _autorLogado(BuildContext context) {
   final usuario = context.read<AuthProvider>().usuario;
   return UsuarioResumo(id: usuario?.id ?? 0, nome: usuario?.nome ?? "");
 }
 
-/// `refreshListenable` reavalia o redirect sempre que o status de auth muda.
 GoRouter createRouter(AuthProvider auth) {
   return GoRouter(
     initialLocation: "/",
@@ -97,7 +95,6 @@ GoRouter createRouter(AuthProvider auth) {
           return noSplash ? null : AppRoutes.splashPath;
         case AuthStatus.unauthenticated:
           return naEntrada ? null : AppRoutes.loginPath;
-        // Logado: tira das telas de entrada.
         case AuthStatus.authenticated:
           return (noSplash || naEntrada) ? "/" : null;
       }

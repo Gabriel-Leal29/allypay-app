@@ -11,7 +11,7 @@ class DespesaRepository {
 
   final AppDatabase _db;
 
-  /// Exclusão pendente fica de fora: para o usuário ela já sumiu.
+  // Exclusão pendente fica de fora: para o usuário ela já sumiu.
   Future<List<Despesa>> buscarDespesasDoGrupo(int grupoLocal) async {
     final grupo = await _grupo(grupoLocal);
     if (grupo == null) {
@@ -173,19 +173,19 @@ class DespesaRepository {
     );
   }
 
-  /// `pagoPorNome` é cópia do nome do usuário: acompanha a renomeação dele.
+  // `pagoPorNome` é cópia do nome do usuário: acompanha a renomeação dele.
   Future<void> salvarNomeDoUsuarioNasDespesas(int usuarioId, String nome) {
     return (_db.update(
       _db.despesas,
     )..where((d) => d.pagoPorId.equals(usuarioId))).write(DespesasCompanion(pagoPorNome: Value(nome)));
   }
 
-  /// Quem divide a despesa some junto, pela cascade da chave estrangeira.
+  // Quem divide a despesa some junto, pela cascade da chave estrangeira.
   Future<void> apagarDespesa(int idLocal) {
     return (_db.delete(_db.despesas)..where((d) => d.idLocal.equals(idLocal))).go();
   }
 
-  /// Só grava: uma página sozinha não diz o que foi apagado no servidor.
+  // Só grava: uma página sozinha não diz o que foi apagado no servidor.
   Future<void> salvarDespesasDaApi(int grupoLocal, List<Despesa> despesas) async {
     // Sem o grupo em cache não há onde pendurar a despesa. Acontece se alguém
     // abrir o detalhe sem a lista ter sincronizado antes.
@@ -200,7 +200,7 @@ class DespesaRepository {
     });
   }
 
-  /// Linha suja fica: ela ainda tem o que mandar ao servidor.
+  // Linha suja fica: ela ainda tem o que mandar ao servidor.
   Future<void> apagarDespesasSumidas(int grupoLocal, Set<int> idsRemotos) async {
     if (idsRemotos.isEmpty) {
       return;
@@ -310,7 +310,7 @@ class DespesaRepository {
     });
   }
 
-  /// Compara como conjunto: a ordem dos ids não importa para quem divide.
+  // Compara como conjunto: a ordem dos ids não importa para quem divide.
   bool _mesmosParticipantes(List<int> a, List<int> b) {
     final conjuntoA = a.toSet();
     final conjuntoB = b.toSet();

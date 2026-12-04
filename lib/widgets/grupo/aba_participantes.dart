@@ -4,8 +4,6 @@ import "package:allypay_app/model/auth/usuario_resumo.dart";
 import "package:allypay_app/model/grupo/grupo.dart";
 import "package:allypay_app/widgets/grupo/item_participante.dart";
 
-/// Aba "Participantes" do detalhe do grupo: identidade do grupo e quem está
-/// dentro dele.
 class AbaParticipantes extends StatelessWidget {
   const AbaParticipantes({
     super.key,

@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 
-/// Card pequeno de um número do resumo (rótulo + valor já formatado).
 class CardNumero extends StatelessWidget {
   const CardNumero({super.key, required this.rotulo, required this.texto, required this.icone, this.cor});
 
@@ -8,7 +7,7 @@ class CardNumero extends StatelessWidget {
   final String texto;
   final IconData icone;
 
-  /// Sem cor = número neutro; verde/vermelho só para "a receber"/"a pagar".
+  // Sem cor = número neutro; verde/vermelho só para "a receber"/"a pagar".
   final Color? cor;
 
   @override

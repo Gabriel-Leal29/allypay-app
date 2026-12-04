@@ -13,14 +13,13 @@ import "package:allypay_app/firebase_options.dart";
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Formatação pt-BR (R$ 1.234,56, dd/MM) disponível em todo o app.
   Intl.defaultLocale = "pt_BR";
   await initializeDateFormatting("pt_BR");
 
   runApp(AllyPayApp(mensageria: await _iniciarPush()));
 }
 
-/// Push é aviso, não requisito: sem Firebase o app sobe normalmente
+// Push é aviso, não requisito: sem Firebase o app sobe normalmente
 Future<MensageriaPush?> _iniciarPush() async {
   // Só o Android está configurado; o iOS depende da chave APNs.
   if (defaultTargetPlatform != TargetPlatform.android) {
