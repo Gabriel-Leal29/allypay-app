@@ -2,7 +2,7 @@
 
 App mobile de **divisão de despesas em grupo** (estilo Splitwise), em **pt-BR**, moeda **R$**.
 Frontend do TCC do Gabriel. O backend (Spring Boot) já está **pronto e estável** em
-`C:\Users\gabriel\Desktop\allypay-api\allypay-api` — não alterar a API a partir daqui;
+[allypay-api](https://github.com/Gabriel-Leal29/allypay-api) (localmente, na pasta irmã `../allypay-api/allypay-api`) — não alterar a API a partir daqui;
 se faltar algo no backend, avisar o usuário para tratar no projeto da API.
 
 ## Convenções de trabalho do usuário
@@ -220,7 +220,7 @@ Protótipo navegável: https://claude.ai/code/artifact/78ff8016-a201-4505-a39c-c
 - Participantes com foto (`AvatarIniciais`: mostra a `fotoUrl` e cai nas iniciais se não houver ou falhar).
 
 ## Stack e andamento
-- Flutter 3.41.9 (via **fvm**) / Dart 3.11.5. Projeto: `br.com.allypay.allypay_app`, Android + iOS (push só no Android por enquanto).
+- Flutter 3.41.9 (via **fvm**) / Dart 3.11.5. Projeto: `br.com.allypay.app`, Android + iOS (push só no Android por enquanto).
 - Pacotes: `dio`, `flutter_secure_storage`, `provider` (estado — simplicidade p/ TCC), `go_router`, `intl` (pt_BR), `drift` + `drift_flutter` (offline), `image_picker` (foto de perfil), `firebase_core` + `firebase_messaging` (push). Dev: `drift_dev` + `build_runner` (gera os `.g.dart`), `flutter_launcher_icons`, `flutter_native_splash`.
 - Depois de mudar uma tabela do drift: `fvm dart run build_runner build`, subir o `schemaVersion` e escrever a migração.
 - Feito: esqueleto + tema + navegação · auth completa (login/registro/refresh/conta salva/esqueci a senha) · dashboard · grupos · despesas · resumo + dívidas + acertos (com confirmação do recebedor) · perfil com foto · offline-first · push · rateio por despesa · convite com aceite · lembrete de cobrança.

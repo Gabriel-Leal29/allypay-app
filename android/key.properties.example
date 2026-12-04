@@ -17,7 +17,7 @@ keyPassword=SUA_SENHA_AQUI
 keyAlias=upload
 # Caminho absoluto do .jks. Duas regras do formato .properties:
 #  - use barra normal (/), NUNCA contrabarra: nele a \ é escape, e
-#    C:\Users\gabriel\... seria lido como C:Usersgabriel... sem dar erro;
+#    C:\Users\SEU_USUARIO\... seria lido como C:UsersSEU_USUARIO... sem dar erro;
 #  - o \: é opcional (o : depois do = já é literal), mas o IntelliJ reclama
 #    sem ele.
-storeFile=C\:/Users/gabriel/allypay-upload.jks
+storeFile=C\:/Users/SEU_USUARIO/allypay-upload.jks
